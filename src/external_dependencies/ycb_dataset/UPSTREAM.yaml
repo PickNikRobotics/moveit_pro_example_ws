@@ -1,0 +1,44 @@
+upstream:
+  repository: https://github.com/elpis-lab/YCB_Dataset.git
+  commit: 9e8c6488a2ff673d9aa48a91492fb89423c1b106
+  branch: main
+vendored_paths:
+  - LICENSE
+  - README.md
+  - ycb/apple
+  - ycb/apple.xml
+  - ycb/banana
+  - ycb/banana.xml
+  - ycb/bleach_cleanser
+  - ycb/bleach_cleanser.xml
+  - ycb/cracker_box
+  - ycb/cracker_box.xml
+  - ycb/gelatin_box
+  - ycb/gelatin_box.xml
+  - ycb/lemon
+  - ycb/lemon.xml
+  - ycb/master_chef_can
+  - ycb/master_chef_can.xml
+  - ycb/orange
+  - ycb/orange.xml
+  - ycb/pear
+  - ycb/pear.xml
+  - ycb/pitcher_base
+  - ycb/pitcher_base.xml
+  - ycb/potted_meat_can
+  - ycb/potted_meat_can.xml
+  - ycb/pudding_box
+  - ycb/pudding_box.xml
+  - ycb/sugar_box
+  - ycb/sugar_box.xml
+  - ycb/tomato_soup_can
+  - ycb/tomato_soup_can.xml
+  - ycb/tuna_fish_can
+  - ycb/tuna_fish_can.xml
+pruned_paths:
+  - the other 63 objects, every object's URDF file, the other objects' MuJoCo XML files, and the scripts folder
+notes:
+  - The 15 YCB objects market_sim stocks its shelves with. Each keeps its Google 16K textured mesh, texture map, CoACD collision hulls and MuJoCo XML, which holds its mass.
+  - market_sim's scripts/build_products.py reads these files and writes simplified meshes, texture atlases and a product catalog into src/market_sim/market_assets/products/. Nothing loads the files here at run time, so a refresh changes the store only after that script is run again.
+  - The scans, textures and masses come from the YCB Object and Model Set (https://www.ycbbenchmarks.com/), licensed under CC BY 4.0; LICENSE (MIT) covers elpis-lab's processing. src/market_sim/NOTICE carries the attribution for the files market_sim makes from them.
+  - Binary files matching workspace Git LFS patterns are stored as LFS objects; checked-out bytes match upstream.
