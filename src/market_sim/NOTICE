@@ -54,3 +54,26 @@ different terms and are covered by mjcf/assets/store_visuals/NOTICE.md.
     they load from the vendored franka_meshes over package:// in the same way.
     They are DAE conversions of the same franka_description geometry, and that
     package carries its own NOTICE.
+
+- Products, made by PickNik Inc. with scripts/build_products.py and
+  scripts/generate_market.py from 15 objects of the YCB Object and Model Set
+  (https://www.ycbbenchmarks.com/), as vendored from elpis-lab/YCB_Dataset in
+  src/external_dependencies/ycb_dataset/ (its UPSTREAM.yaml names the commit):
+  - The YCB scans and textures are licensed under the Creative Commons
+    Attribution 4.0 International License (CC BY 4.0,
+    https://creativecommons.org/licenses/by/4.0/).
+  - elpis-lab/YCB_Dataset, Copyright (c) 2025 Elpis Lab, is licensed under the
+    MIT License (src/external_dependencies/ycb_dataset/LICENSE). It supplies
+    each scan aligned and centred, and its mass from the YCB object list.
+  - mjcf/assets/products/<type>.obj are simplified from each object's
+    textured.obj, keeping its texture coordinates; master_chef_can is instead a
+    fitted cylinder with a texture baked from its scan. pitcher_base and
+    bleach_cleanser are turned to stand upright.
+  - mjcf/assets/products/products_color.png packs the objects' texture maps,
+    scaled, into one atlas, with the textures baked for the fitted boxes and
+    cylinders. mjcf/assets/products/products_orm.png is PickNik's own.
+  - products/far/<type>.obj are coarser versions: simplified scans, or fitted
+    boxes and cylinders. products/product_catalog.json holds their sizes, the
+    masses, and inertias computed from the collision shapes.
+  - mjcf/assets/market/pair_products.obj, unit_products.obj and
+    unit_stocked.obj place those coarse versions on the shelves.

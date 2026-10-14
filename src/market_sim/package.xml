@@ -13,6 +13,9 @@
   <license>BSD-3-Clause</license>
 
   <license>Apache-2.0</license>
+  <!-- The products derived from the YCB object set; see NOTICE. -->
+  <license>CC-BY-4.0</license>
+  <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
