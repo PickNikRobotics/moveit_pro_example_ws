@@ -29,9 +29,10 @@
 
 """Generate the market_sim supermarket from its text floor plan.
 
-Reads FLOOR_PLAN below and the shelf assets in ``market_assets/``, and writes the MuJoCo
-scene parts (``mjcf/market/``), their mesh and texture (``mjcf/assets/market/``), the Nav2
-map (``maps/market.{png,yaml}``), the SICK-plane geometry reference
+Reads FLOOR_PLAN below, the shelf assets in ``market_assets/`` and the product catalog and
+coarse product meshes that ``scripts/build_products.py`` writes to ``products/``. Writes the
+MuJoCo scene parts (``mjcf/market/``), their meshes and textures (``mjcf/assets/market/``), the
+Nav2 map (``maps/market.{png,yaml}``), the SICK-plane geometry reference
 (``maps/market_localization.{png,yaml}``) and the Navigate to Aisle Objectives.
 
 Run from anywhere, with numpy installed:
@@ -143,6 +144,42 @@ ROBOT_CTRL = (
 # Distance from a shelf's front face to the base centre in a "Navigate to Aisle" goal. It keeps
 # the stowed-arms Nav2 footprint clear of both racks while it turns to face the shelf.
 AISLE_STANDOFF = 0.96
+
+# Product data and coarse meshes, written by scripts/build_products.py.
+PRODUCT_DIR = PACKAGE_DIR / "products"
+# One shelf unit's stock per surface, west to east: (type, facings, rows, stack, loose).
+# loose: the front-row facings, from the block's west end, whose whole stack is graspable.
+STOCK = {
+    "base_deck": [
+        ("pitcher_base", 2, 1, 1, 0),
+        ("bleach_cleanser", 4, 2, 1, 0),
+        ("pitcher_base", 2, 1, 1, 0),
+    ],
+    "shelf_1": [("master_chef_can", 5, 2, 1, 2), ("tomato_soup_can", 7, 2, 1, 2)],
+    "shelf_2": [("cracker_box", 4, 2, 1, 3), ("sugar_box", 5, 2, 1, 3)],
+    "shelf_3": [
+        ("tuna_fish_can", 2, 1, 2, 0),
+        ("potted_meat_can", 4, 1, 1, 2),
+        ("gelatin_box", 3, 1, 2, 1),
+        ("pudding_box", 2, 1, 2, 1),
+    ],
+}
+# Produce trays on the top shelf, west to east: (fruit, columns, rows). Trays are visual only.
+TRAY_SHELF = "shelf_4"
+TRAYS = (
+    ("apple", 2, 2),
+    ("orange", 2, 2),
+    ("lemon", 3, 3),
+    ("pear", 3, 2),
+    ("banana", 3, 1),
+)
+TRAY_SIZE = (0.225, 0.36, 0.06)
+TRAY_WALL = 0.008
+# Space between neighbouring products, and above whatever a product stands on.
+PRODUCT_GAP = 0.006
+STACK_GAP = 0.001
+# Grippy enough for the simulated Franka Hand's light squeeze to hold a product, as in lab_sim.
+LOOSE_FRICTION = "2.0 0.1 0.01"
 
 # Gondolas draw the shelf from its collision boxes only, to cut triangles.
 LOW_SHELF_BOX_MATERIALS = {
@@ -466,6 +503,58 @@ def box_mesh(half):
     return v, np.array(f)
 
 
+def load_textured_obj(path):
+    """Vertices, faces, texture coordinates and each face's texture-coordinate indices."""
+    vertices, faces, uvs, uv_faces = [], [], [], []
+    for line in path.read_text().splitlines():
+        parts = line.split()
+        if not parts:
+            continue
+        if parts[0] == "v":
+            vertices.append([float(v) for v in parts[1:4]])
+        elif parts[0] == "vt":
+            uvs.append([float(v) for v in parts[1:3]])
+        elif parts[0] == "f":
+            refs = [p.split("/") for p in parts[1:]]
+            assert len(refs) == 3, path
+            faces.append([int(r[0]) - 1 for r in refs])
+            uv_faces.append([int(r[1]) - 1 for r in refs])
+    return np.array(vertices), np.array(faces), np.array(uvs), np.array(uv_faces)
+
+
+class TexturedMeshBuilder:
+    """Merges textured triangles into one OBJ that maps into the product atlas."""
+
+    def __init__(self):
+        self.vertices = []
+        self.uvs = []
+        self.faces = []
+        self.count = 0
+        self.uv_count = 0
+
+    def add(self, part):
+        vertices, faces, uvs, uv_faces = part
+        self.vertices.append(vertices)
+        self.uvs.append(uvs)
+        self.faces.append((faces + self.count, uv_faces + self.uv_count))
+        self.count += len(vertices)
+        self.uv_count += len(uvs)
+
+    def write(self, path, header):
+        lines = [f"# {header}"]
+        for block in self.vertices:
+            lines += [f"v {x:.5f} {y:.5f} {z:.5f}" for x, y, z in block]
+        for block in self.uvs:
+            lines += [f"vt {u:.6f} {v:.6f}" for u, v in block]
+        for faces, uv_faces in self.faces:
+            lines += [
+                f"f {a + 1}/{ta + 1} {b + 1}/{tb + 1} {c + 1}/{tc + 1}"
+                for (a, b, c), (ta, tb, tc) in zip(faces, uv_faces)
+            ]
+        path.write_text("\n".join(lines) + "\n")
+        return sum(len(f) for f, _ in self.faces)
+
+
 class MeshBuilder:
     """Merges triangles into one OBJ whose faces index a colour-palette texture."""
 
@@ -582,6 +671,10 @@ def load_shelf():
     # Deepen the decks, backs and brackets together; the paired backs still meet.
     depth_scale = shelf_depth_scale(geometry)
     geometry["overall"]["y"] = [y * depth_scale for y in geometry["overall"]["y"]]
+    # The products stand on the deepened decks, so their surface edges scale too.
+    for surface in geometry["surfaces"]:
+        surface["y_front"] *= depth_scale
+        surface["y_back"] *= depth_scale
     for geom in collisions:
         for attribute in ("pos", "size"):
             values = [float(value) for value in geom.get(attribute).split()]
@@ -602,11 +695,18 @@ def load_shelf():
 
 
 def gondola_parts(parts, back_depth):
-    """Two copies of a unit, back to back: one facing -Y of the gondola frame, one facing +Y."""
-    front = [(v + np.array([0.0, -back_depth, 0.0]), f, rgb) for v, f, rgb in parts]
+    """Two copies of a unit, back to back: one facing -Y of the gondola frame, one facing +Y.
+
+    Each part is a tuple whose first item is its vertices; the rest is carried unchanged.
+    """
+    front = [
+        (part[0] + np.array([0.0, -back_depth, 0.0]),) + tuple(part[1:])
+        for part in parts
+    ]
     turned = np.array([-1.0, -1.0, 1.0])
     back = [
-        (v * turned + np.array([0.0, back_depth, 0.0]), f, rgb) for v, f, rgb in parts
+        (part[0] * turned + np.array([0.0, back_depth, 0.0]),) + tuple(part[1:])
+        for part in parts
     ]
     return front + back
 
@@ -734,6 +834,165 @@ def rack_urdf(layout, shelf, world):
     return text
 
 
+def textured_builder(parts):
+    builder = TexturedMeshBuilder()
+    for part in parts:
+        builder.add(part)
+    return builder
+
+
+# ---------------------------------------------------------------- products
+
+
+def load_products():
+    catalog = json.loads((PRODUCT_DIR / "product_catalog.json").read_text())
+    far = {
+        name: load_textured_obj(PRODUCT_DIR / "far" / f"{name}.obj")
+        for name in catalog["products"]
+    }
+    return catalog, far
+
+
+def footprint(size, yaw):
+    """Width along the shelf and depth into it of a product turned by a multiple of 90 deg."""
+    turned = round(yaw / 90) % 2
+    return (size[1], size[0]) if turned else (size[0], size[1])
+
+
+def stock_unit(geometry, catalog):
+    """Every product on one shelf unit, in the unit frame, and the produce trays' boxes."""
+    products = catalog["products"]
+    surfaces = {s["name"]: s for s in geometry["surfaces"]}
+    entries = []
+    for name, blocks in STOCK.items():
+        surface = surfaces[name]
+        sizes = [
+            footprint(products[kind]["size"], products[kind]["front_yaw"])
+            for kind, *_ in blocks
+        ]
+        spans = [b[1] * (w + PRODUCT_GAP) for b, (w, _) in zip(blocks, sizes)]
+        spare = (surface["x_max"] - surface["x_min"] - sum(spans)) / (len(blocks) + 1)
+        assert spare >= 0, f"{name} is overfull"
+        x = surface["x_min"] + spare
+        for (kind, facings, rows, stack, loose), (width, depth), span in zip(
+            blocks, sizes, spans
+        ):
+            height = products[kind]["size"][2]
+            # A convex mesh rocks on a shelf and never sleeps, so graspables need a primitive.
+            assert not loose or products[kind]["collision"]["type"] != "mesh", kind
+            room = surface["clear_height_above"]
+            assert room is None or stack * (height + STACK_GAP) < room, kind
+            assert rows * (depth + PRODUCT_GAP) < surface["y_back"] - surface["y_front"]
+            for f in range(facings):
+                cx = x + (f + 0.5) * (width + PRODUCT_GAP)
+                for r in range(rows):
+                    cy = surface["y_front"] + PRODUCT_GAP + depth / 2
+                    cy += r * (depth + PRODUCT_GAP)
+                    for s in range(stack):
+                        cz = surface["z"] + STACK_GAP + height / 2
+                        cz += s * (height + STACK_GAP)
+                        entries.append(
+                            {
+                                "type": kind,
+                                "pos": (cx, cy, cz),
+                                "yaw": products[kind]["front_yaw"],
+                                "surface": name,
+                                "loose": r == 0 and f < loose,
+                            }
+                        )
+            x += span + spare
+    trays, fruit = stock_trays(surfaces[TRAY_SHELF], products)
+    return entries + fruit, trays
+
+
+def stock_trays(surface, products):
+    """Produce trays across a shelf, as boxes (centre, half size), and the fruit in them."""
+    tx, ty, tz = TRAY_SIZE
+    wall = TRAY_WALL
+    spare = (surface["x_max"] - surface["x_min"] - len(TRAYS) * tx) / (len(TRAYS) + 1)
+    assert spare >= 0, "the trays do not fit"
+    cy = surface["y_front"] + PRODUCT_GAP + ty / 2
+    z = surface["z"]
+    boxes, fruit = [], []
+    for k, (kind, columns, rows) in enumerate(TRAYS):
+        cx = surface["x_min"] + spare + k * (tx + spare) + tx / 2
+        boxes.append(((cx, cy, z + wall / 2), (tx / 2, ty / 2, wall / 2)))
+        for side in (-1, 1):
+            boxes.append(
+                (
+                    (cx + side * (tx - wall) / 2, cy, z + tz / 2),
+                    (wall / 2, ty / 2, tz / 2),
+                )
+            )
+            boxes.append(
+                (
+                    (cx, cy + side * (ty - wall) / 2, z + tz / 2),
+                    (tx / 2 - wall, wall / 2, tz / 2),
+                )
+            )
+        size = products[kind]["size"]
+        yaw = products[kind]["front_yaw"]
+        width, depth = footprint(size, yaw)
+        pitch_x, pitch_y = (tx - 2 * wall) / columns, (ty - 2 * wall) / rows
+        assert width < pitch_x and depth < pitch_y, kind
+        for c in range(columns):
+            for r in range(rows):
+                position = (
+                    cx - tx / 2 + wall + (c + 0.5) * pitch_x,
+                    cy - ty / 2 + wall + (r + 0.5) * pitch_y,
+                    z + wall + STACK_GAP + size[2] / 2,
+                )
+                fruit.append(
+                    {
+                        "type": kind,
+                        "pos": position,
+                        "yaw": yaw,
+                        "surface": TRAY_SHELF,
+                        "loose": False,
+                    }
+                )
+    return boxes, fruit
+
+
+def hidden_from_aisle(entries, products):
+    """Products a view from the aisle cannot see: behind a front-row one on the same level.
+
+    The trays' fruit is never hidden: a view from above sees every row.
+    """
+    hidden = set()
+    for index, entry in enumerate(entries):
+        if entry["surface"] == TRAY_SHELF:
+            continue
+        x, y, z = entry["pos"]
+        width, _ = footprint(products[entry["type"]]["size"], entry["yaw"])
+        for other in entries:
+            ox, oy, oz = other["pos"]
+            same_level = other["surface"] == entry["surface"] and abs(oz - z) < 0.01
+            if same_level and oy < y - 0.01 and abs(ox - x) < width / 2:
+                hidden.add(index)
+                break
+    return hidden
+
+
+def product_part(far, entry):
+    vertices, faces, uvs, uv_faces = far[entry["type"]]
+    rotation = quat_to_matrix(yaw_quat(math.radians(entry["yaw"])))
+    return (vertices @ rotation.T + np.array(entry["pos"]), faces, uvs, uv_faces)
+
+
+def tray_parts(boxes, catalog):
+    """The trays' boxes, every corner mapped to the middle of the atlas's tray tile."""
+    atlas = catalog["atlas"]
+    tile = catalog["tray"]["tile"]
+    col, row = tile % atlas["columns"], tile // atlas["columns"]
+    uv = np.array([[(col + 0.5) / atlas["columns"], 1 - (row + 0.5) / atlas["rows"]]])
+    parts = []
+    for centre, half in boxes:
+        vertices, faces = box_mesh(half)
+        parts.append((vertices + np.array(centre), faces, uv, np.zeros_like(faces)))
+    return parts
+
+
 # ---------------------------------------------------------------- world
 
 
@@ -761,15 +1020,37 @@ def transform(pose, yaw, local):
     return (pose[0] + c * x - s * y, pose[1] + s * x + c * y, pose[2] + z)
 
 
-def build_world(layout, shelf):
-    """Return the worldbody XML lines and the map footprints."""
-    _, _, geometry = shelf
+def visual(mesh, material):
+    return element(
+        "geom",
+        [
+            ("type", "mesh"),
+            ("mesh", mesh),
+            ("material", material),
+            ("contype", "0"),
+            ("conaffinity", "0"),
+            ("group", "2"),
+        ],
+    )
+
+
+def build_world(layout, shelf, stock):
+    """Return the worldbody XML lines, the graspable products and the map footprints.
+
+    The two shelf units at each Navigate to Aisle goal are separate bodies that collide part
+    by part; the one facing the goal holds the graspable products. The rest are solid boxes.
+    """
+    _, collisions, geometry = shelf
     overall = geometry["overall"]
+    back_depth = overall["y"][1]
     gondola_half_depth = overall["y"][1] - overall["y"][0]
     assert abs(2 * gondola_half_depth - GONDOLA_DEPTH) < 1e-6
     half_x = (overall["x"][1] - overall["x"][0]) / 2
     half_z = (overall["z"][1] - overall["z"][0]) / 2
-    nodes, footprints = [], []
+    at_goals = {
+        g["name"] for gondolas in goal_gondolas(layout).values() for g in gondolas
+    }
+    nodes, loose, footprints = [], [], []
 
     for gondola in layout.gondolas:
         pose, yaw = gondola_pose(layout, gondola)
@@ -780,29 +1061,58 @@ def build_world(layout, shelf):
                 for sy in (-1, 1)
             ]
         )
-        visual = element(
-            "geom",
-            [
-                ("type", "mesh"),
-                ("mesh", "market_pair_empty"),
-                ("material", "market_palette"),
-                ("contype", "0"),
-                ("conaffinity", "0"),
-                ("group", "2"),
-            ],
-        )
-        box = element(
-            "geom",
-            [
-                ("type", "box"),
-                ("pos", fmt((0.0, 0.0, half_z))),
-                ("size", fmt((half_x, gondola_half_depth, half_z))),
-                ("group", "3"),
-            ],
-        )
-        attrs = [("name", gondola["name"]), ("pos", fmt(pose))]
-        attrs.append(("quat", fmt(yaw_quat(yaw))))
-        nodes.append(element("body", attrs, [visual, box]))
+        if gondola["name"] not in at_goals:
+            box = element(
+                "geom",
+                [
+                    ("type", "box"),
+                    ("pos", fmt((0.0, 0.0, half_z))),
+                    ("size", fmt((half_x, gondola_half_depth, half_z))),
+                    ("group", "3"),
+                ],
+            )
+            attrs = [("name", gondola["name"]), ("pos", fmt(pose))]
+            attrs.append(("quat", fmt(yaw_quat(yaw))))
+            geoms = [visual("market_pair_empty", "market_palette")]
+            geoms += [visual("market_pair_products", "market_products"), box]
+            nodes.append(element("body", attrs, geoms))
+            continue
+        units = zip(("front", "back"), unit_poses(layout, gondola, back_depth))
+        for side, (unit_pose, unit_yaw) in units:
+            products = (
+                "market_unit_products" if side == "front" else "market_unit_stocked"
+            )
+            geoms = [visual("market_unit_real", "market_palette")]
+            geoms.append(visual(products, "market_products"))
+            for geom in collisions:
+                geoms.append(
+                    element(
+                        "geom",
+                        [
+                            ("type", "box"),
+                            ("pos", geom.get("pos")),
+                            ("size", geom.get("size")),
+                            ("group", "3"),
+                        ],
+                    )
+                )
+            name = f"{gondola['name']}_{side}"
+            attrs = [("name", name), ("pos", fmt(unit_pose))]
+            attrs.append(("quat", fmt(yaw_quat(unit_yaw))))
+            nodes.append(element("body", attrs, geoms))
+            if side != "front":
+                continue
+            counts = {}
+            for entry in (e for e in stock if e["loose"]):
+                counts[entry["type"]] = counts.get(entry["type"], 0) + 1
+                loose.append(
+                    {
+                        "name": f"{name}_{entry['type']}_{counts[entry['type']]}",
+                        "type": entry["type"],
+                        "pos": transform(unit_pose, unit_yaw, entry["pos"]),
+                        "quat": yaw_quat(unit_yaw + math.radians(entry["yaw"])),
+                    }
+                )
 
     for register in layout.registers:
         cx = register["x"]
@@ -876,11 +1186,24 @@ def build_world(layout, shelf):
         footprints.append(
             [(cx + sx * hx, cy + sy * hy, 0) for sx in (-1, 1) for sy in (-1, 1)]
         )
-    return nodes, footprints
+    return nodes, loose, footprints
 
 
-def localization_footprints(layout, shelf, footprints):
-    """SICK-plane geometry reference: crossing shelf boxes, registers, the dock and walls.
+def plane_section(mesh, height):
+    """The (x, y) points where a horizontal plane at ``height`` cuts a mesh's triangles."""
+    vertices, faces = mesh[0], mesh[1]
+    points = []
+    for tri in vertices[faces]:
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            za, zb = tri[a][2] - height, tri[b][2] - height
+            if za * zb < 0:
+                points.append(tri[a][:2] + (tri[b][:2] - tri[a][:2]) * za / (za - zb))
+    return np.array(points)
+
+
+def localization_footprints(layout, shelf, footprints, stock, products, far):
+    """SICK-plane geometry reference: crossing shelf boxes and fixed products, registers, the
+    dock and walls.
 
     The scan plane passes over the bottom deck to the back panel, so the full gondola footprint
     that Nav2 keeps the base out of is not a match for this plane.
@@ -893,6 +1216,23 @@ def localization_footprints(layout, shelf, footprints):
         half = [float(v) for v in geom.get("size").split()]
         if pos[2] - half[2] <= LIDAR_HEIGHT <= pos[2] + half[2]:
             boxes.append((pos, half))
+    for entry in stock:
+        x, y, z = entry["pos"]
+        half_height = products[entry["type"]]["size"][2] / 2
+        if not z - half_height <= LIDAR_HEIGHT <= z + half_height:
+            continue
+        # Graspable products would leave a gap in the scan once picked.
+        assert not entry["loose"], entry["type"]
+        # The bounds of the product's cut at lidar height, not of the whole product.
+        section = plane_section(far[entry["type"]], LIDAR_HEIGHT - z)
+        yaw = math.radians(entry["yaw"])
+        c, s = math.cos(yaw), math.sin(yaw)
+        turned = section @ np.array([[c, s], [-s, c]])
+        low, high = turned.min(axis=0), turned.max(axis=0)
+        centre = (x + (low[0] + high[0]) / 2, y + (low[1] + high[1]) / 2, z)
+        boxes.append(
+            (centre, ((high[0] - low[0]) / 2, (high[1] - low[1]) / 2, half_height))
+        )
     seen = []
     for gondola in layout.gondolas:
         for pose, yaw in unit_poses(layout, gondola, back_depth):
@@ -912,13 +1252,51 @@ def localization_footprints(layout, shelf, footprints):
     return seen + footprints[len(layout.gondolas) :]
 
 
-def keyframes():
-    """Return the default key: the robot's default pose, at the start."""
-    attrs = [("name", "default"), ("qpos", fmt(ROBOT_QPOS)), ("ctrl", fmt(ROBOT_CTRL))]
+def loose_item_body(item, product):
+    """A graspable product: a drawn mesh, and a collision shape no camera draws."""
+    collide = product["collision"]
+    shape = [("type", collide["type"]), ("size", fmt(collide["size"]))]
+    inertial = [("pos", fmt(product["com"])), ("mass", f"{product['mass']:.6g}")]
+    inertial.append(("fullinertia", fmt(product["inertia"])))
+    attrs = [("name", item["name"]), ("pos", fmt(item["pos"]))]
+    attrs.append(("quat", fmt(item["quat"])))
+    return element(
+        "body",
+        attrs,
+        [
+            element("freejoint"),
+            element("inertial", inertial),
+            visual(f"product_{item['type']}", "market_products"),
+            element("geom", shape + [("friction", LOOSE_FRICTION), ("group", "3")]),
+        ],
+    )
+
+
+def keyframes(loose):
+    """The default key: the robot's default pose at the start, and every product at rest."""
+    qpos = list(ROBOT_QPOS)
+    for item in loose:
+        qpos += list(item["pos"]) + list(item["quat"])
+    attrs = [("name", "default"), ("qpos", fmt(qpos)), ("ctrl", fmt(ROBOT_CTRL))]
     return [element("key", attrs)]
 
 
 # ---------------------------------------------------------------- objectives
+
+
+def goal_gondolas(layout):
+    """The gondolas each real aisle's goal faces: its middle ones, or its goal column."""
+    goals = {}
+    for aisle in REAL_AISLES:
+        if aisle in AD_REAL:
+            middle = [AD_GOAL_COLUMNS[aisle]]
+        else:
+            count = sum(g["aisle"] == aisle for g in layout.gondolas)
+            middle = [(count + 1) // 2] if count % 2 else [count // 2, count // 2 + 1]
+        goals[aisle] = [
+            g for g in layout.gondolas if g["aisle"] == aisle and g["index"] in middle
+        ]
+    return goals
 
 
 def aisle_goals(layout, back_depth):
@@ -928,17 +1306,8 @@ def aisle_goals(layout, back_depth):
     others from their south side.
     """
     goals = {}
-    for aisle in REAL_AISLES:
-        if aisle in AD_REAL:
-            middle = [AD_GOAL_COLUMNS[aisle]]
-        else:
-            count = sum(g["aisle"] == aisle for g in layout.gondolas)
-            middle = [(count + 1) // 2] if count % 2 else [count // 2, count // 2 + 1]
-        poses = [
-            unit_poses(layout, g, back_depth)[0]
-            for g in layout.gondolas
-            if g["aisle"] == aisle and g["index"] in middle
-        ]
+    for aisle, gondolas in goal_gondolas(layout).items():
+        poses = [unit_poses(layout, g, back_depth)[0] for g in gondolas]
         x = sum(p[0][0] for p in poses) / len(poses)
         y = sum(p[0][1] for p in poses) / len(poses)
         # The robot's +X points into the shelf, along the unit's +Y.
@@ -1101,21 +1470,44 @@ def main(output_root=PACKAGE_DIR):
     urdf_out = Path(output_root) / URDF_OUT
     layout = Layout(FLOOR_PLAN)
     shelf = load_shelf()
+    catalog, far = load_products()
+    products = catalog["products"]
     for folder in (mjcf_out, mesh_out, map_out, objectives_out, urdf_out):
         folder.mkdir(parents=True, exist_ok=True)
 
     back_depth = shelf[2]["overall"]["y"][1]
+    stock, trays = stock_unit(shelf[2], catalog)
+    hidden = hidden_from_aisle(stock, products)
+    trays = tray_parts(trays, catalog)
+    seen = [product_part(far, e) for i, e in enumerate(stock) if i not in hidden]
+    fixed = [product_part(far, e) for e in stock if not e["loose"]]
+    textured = {
+        "pair_products": gondola_parts(seen + trays, back_depth),
+        "unit_products": fixed + trays,
+        "unit_stocked": seen + trays,
+    }
+    faces = {}
+    for name, parts in textured.items():
+        faces[name] = textured_builder(parts).write(mesh_out / f"{name}.obj", GENERATED)
+    # Write the palette meshes only once both have added their colours to the palette.
     palette = Palette()
     pair_empty = mesh_builder(palette, gondola_parts(shelf[0]["low"], back_depth))
-    faces = pair_empty.write(mesh_out / "pair_empty.obj", GENERATED)
+    unit_real = mesh_builder(palette, shelf[0]["full"])
+    faces["pair_empty"] = pair_empty.write(mesh_out / "pair_empty.obj", GENERATED)
+    faces["unit_real"] = unit_real.write(mesh_out / "unit_real.obj", GENERATED)
     palette.write_png(mesh_out / "palette.png")
 
-    world, footprints = build_world(layout, shelf)
+    world, loose, footprints = build_world(layout, shelf, stock)
+    world += [loose_item_body(item, products[item["type"]]) for item in loose]
     write_xml(mjcf_out / "market_world.xml", world)
     write_xml(mjcf_out / "store_visuals_world.xml", store_visuals(layout, world))
     (urdf_out / "market_racks.urdf").write_text(rack_urdf(layout, shelf, world))
 
     shiny = [("specular", "0.3"), ("shininess", "0.4")]
+    product_textures = (
+        ("market_products", "products_color.png", []),
+        ("market_products_orm", "products_orm.png", [("colorspace", "linear")]),
+    )
     assets = [
         element(
             "texture",
@@ -1129,6 +1521,24 @@ def main(output_root=PACKAGE_DIR):
             "material",
             [("name", "market_palette"), ("texture", "market_palette")] + shiny,
         ),
+    ]
+    assets += [
+        element(
+            "texture",
+            [("name", name), ("type", "2d"), ("file", f"assets/products/{file}")]
+            + extra,
+        )
+        for name, file, extra in product_textures
+    ]
+    assets += [
+        element(
+            "material",
+            [("name", "market_products")] + shiny,
+            [
+                element("layer", [("texture", "market_products"), ("role", "rgb")]),
+                element("layer", [("texture", "market_products_orm"), ("role", "orm")]),
+            ],
+        ),
         element(
             "material",
             [
@@ -1140,21 +1550,28 @@ def main(output_root=PACKAGE_DIR):
         ),
         # market_wall, store_ceiling and ceiling_light_panel are declared in scene.xml,
         # beside the texture images they layer.
-        element(
-            "mesh",
-            [("name", "market_pair_empty"), ("file", "market/pair_empty.obj")],
-        ),
+    ]
+    assets += [
+        element("mesh", [("name", f"market_{name}"), ("file", f"market/{name}.obj")])
+        for name in ["pair_empty", "unit_real"] + list(textured)
+    ]
+    assets += [
+        element("mesh", [("name", f"product_{name}"), ("file", f"products/{name}.obj")])
+        for name in products
     ]
     write_xml(mjcf_out / "market_assets.xml", [element("asset", children=assets)])
-    write_xml(mjcf_out / "keyframes.xml", [element("keyframe", children=keyframes())])
+    write_xml(
+        mjcf_out / "keyframes.xml", [element("keyframe", children=keyframes(loose))]
+    )
 
     width, height = write_map(footprints, map_out)
-    seen = localization_footprints(layout, shelf, footprints)
+    seen = localization_footprints(layout, shelf, footprints, stock, products, far)
     write_map(seen, map_out, "market_localization")
     for aisle, goal in aisle_goals(layout, back_depth).items():
         path = objectives_out / f"navigate_to_aisle_{aisle.lower()}.xml"
         write_aisle_objective(path, aisle, goal)
     print(f"gondolas: {len(layout.gondolas)}, registers: {len(layout.registers)}")
+    print(f"graspable products: {len(loose)}, stocked per unit: {len(stock)}")
     print(f"mesh faces: {faces}, palette colours: {len(palette.colors)}")
     print(f"map: {width} x {height} cells")
     print(

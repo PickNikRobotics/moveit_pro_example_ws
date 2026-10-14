@@ -20,6 +20,8 @@ hardware:
     urdf_params:
       - mujoco_model: "mjcf/scene.xml"
       - mujoco_viewer: "False"
+      # Hundreds of graspable products; their TF frames would only load the TF tree.
+      - publish_object_tf: "false"
 
 ros_global_params:
   use_sim_time: false

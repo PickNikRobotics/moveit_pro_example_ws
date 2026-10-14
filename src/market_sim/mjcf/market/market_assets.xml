@@ -8,6 +8,21 @@
       specular="0.3"
       shininess="0.4"
     />
+    <texture
+      name="market_products"
+      type="2d"
+      file="assets/products/products_color.png"
+    />
+    <texture
+      name="market_products_orm"
+      type="2d"
+      file="assets/products/products_orm.png"
+      colorspace="linear"
+    />
+    <material name="market_products" specular="0.3" shininess="0.4">
+      <layer texture="market_products" role="rgb" />
+      <layer texture="market_products_orm" role="orm" />
+    </material>
     <material
       name="market_steel"
       rgba="0.62 0.64 0.67 1"
@@ -15,5 +30,24 @@
       shininess="0.7"
     />
     <mesh name="market_pair_empty" file="market/pair_empty.obj" />
+    <mesh name="market_unit_real" file="market/unit_real.obj" />
+    <mesh name="market_pair_products" file="market/pair_products.obj" />
+    <mesh name="market_unit_products" file="market/unit_products.obj" />
+    <mesh name="market_unit_stocked" file="market/unit_stocked.obj" />
+    <mesh name="product_cracker_box" file="products/cracker_box.obj" />
+    <mesh name="product_sugar_box" file="products/sugar_box.obj" />
+    <mesh name="product_gelatin_box" file="products/gelatin_box.obj" />
+    <mesh name="product_pudding_box" file="products/pudding_box.obj" />
+    <mesh name="product_potted_meat_can" file="products/potted_meat_can.obj" />
+    <mesh name="product_master_chef_can" file="products/master_chef_can.obj" />
+    <mesh name="product_tomato_soup_can" file="products/tomato_soup_can.obj" />
+    <mesh name="product_tuna_fish_can" file="products/tuna_fish_can.obj" />
+    <mesh name="product_pitcher_base" file="products/pitcher_base.obj" />
+    <mesh name="product_bleach_cleanser" file="products/bleach_cleanser.obj" />
+    <mesh name="product_apple" file="products/apple.obj" />
+    <mesh name="product_orange" file="products/orange.obj" />
+    <mesh name="product_lemon" file="products/lemon.obj" />
+    <mesh name="product_pear" file="products/pear.obj" />
+    <mesh name="product_banana" file="products/banana.obj" />
   </asset>
 </mujocoinclude>

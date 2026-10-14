@@ -302,10 +302,27 @@ which can hit a shelf deck while publishing the return as horizontal.
 The cameras and lidars render at most 2000 objects. `test/test_market_scene.py` keeps the compiled
 store and robot below that limit with a margin.
 
+## Products
+
+Every shelf unit is stocked the same way with 15 product types from the YCB object set: boxes and
+cans on the middle shelves, pitchers and bleach bottles on the bottom deck, and produce trays of
+fruit on the top shelf. `STOCK` and `TRAYS` in `scripts/generate_market.py` set the layout; each
+product's printed front faces the aisle.
+
+- **Most products are drawn only.** Each gondola is a static body that collides as one box, and
+  its products are baked into one mesh with a coarse version of each product.
+- **The products at the Navigate to Aisle goals can be grasped.** At each goal, the two shelf units
+  are separate bodies that collide shelf by shelf. On the unit that faces the goal, the front row
+  of boxes and cans is loose: each is a free body with the YCB mass, drawn with a finer mesh and
+  colliding as a box or a cylinder. The pitchers, the bleach bottles and the fruit stay fixed.
+- **The surfaces are ready for a physically based renderer.** The meshes keep the texture
+  coordinates of their YCB scans, and share one colour atlas and one ORM atlas (occlusion,
+  roughness and metalness), with each product type's own roughness and metalness.
+
 ## The keyframe and resets
 
-The store is empty: every gondola is a static pair of shelf units that collides as one box, and
-the scene has one keyframe, `default`, with the robot at the start pose.
+The scene has one keyframe, `default`, with the robot at the start pose and every graspable product
+at rest on its shelf.
 
 `Reset MuJoCo Sim` returns to `default`. `reset_controller_guard.py` snapshots active command controllers through `/market_sim/prepare_reset_controllers` and verifies deactivation before the keyframe reset. The snapshot survives failed Objective instances and partial manual reactivation; empty controller switches are skipped. The Objective calls `/market_sim/synchronize_localization`, then `/market_sim/restore_reset_controllers` verifies restoration of the original set and clears the snapshot only on success. No controller set is guessed if all command controllers were intentionally inactive. Do not restart the guard to recover a failed reset: its snapshot is process-local. `reset_relocalizer.py` uses the
 explicit reset truth pose to reset the EKF, waits for fresh fused odometry and planar TF, then seeds
@@ -327,27 +344,45 @@ leaves SLAM's map state under slam_toolbox control; restart mapping after a rese
 its trajectory.
 
 The scene keeps `lab_sim`'s grasp settings (`impratio` and `noslip_iterations`), multi-point
-collision detection and MuJoCo sleeping for objects at rest.
+collision detection and MuJoCo sleeping for objects at rest, so resting products cost almost
+nothing per step.
 
 ## Regenerating
 
-```bash
-python3 src/market_sim/scripts/generate_market.py
-```
+Two scripts write the generated files. Never edit those files by hand.
 
-It needs numpy. It writes `mjcf/market/`, `mjcf/assets/market/`, the generated `market` and
-`market_localization` maps in `maps/`, `description/market_racks.urdf` and the `Navigate to Aisle`
-objectives. Never edit those generated files by hand: a test fails when they differ from what the
-script writes. Regenerate after changing the scene geometry or the lidar mounts. It does **not**
-regenerate or overwrite the survey-built `market_livox_h170` map; re-survey after a scene change.
+1. `scripts/build_products.py` makes the products from the vendored YCB objects. It writes
+   `mjcf/assets/products/` (the graspable meshes and the two atlases) and `products/` (the coarse
+   meshes and `product_catalog.json`). Run it only after a change to the vendored copy or to its
+   settings. It needs pymeshlab, trimesh, rtree, scipy and Pillow, which the build does not:
 
-## Asset source
+   ```bash
+   pip install pymeshlab trimesh rtree scipy pillow
+   python3 src/market_sim/scripts/build_products.py
+   ```
 
-`market_assets/` holds the shelf models, made in Blender by PickNik and licensed BSD-3-Clause
-(`market_assets/LICENSE`). The shelf meshes and their XML were made in Blender once; no build
-script is included, and nothing in the build needs Blender. `market_assets/` is input for
-`scripts/generate_market.py`, and is installed because the scene and the planning-scene URDF also
-reference its cart materials, cart body and shelf meshes at runtime.
+2. `scripts/generate_market.py` builds the store from the floor plan, the shelf models and the
+   product catalog. It needs numpy. It writes `mjcf/market/`, `mjcf/assets/market/`, the generated
+   `market` and `market_localization` maps in `maps/`, `description/market_racks.urdf` and the
+   `Navigate to Aisle` objectives. A test fails when they differ from what the script writes.
+   Regenerate after changing the scene geometry, the products or the lidar mounts. It does **not**
+   regenerate or overwrite the survey-built `market_livox_h170` map; re-survey after a scene change.
+
+   ```bash
+   python3 src/market_sim/scripts/generate_market.py
+   ```
+
+## Asset sources
+
+- `market_assets/` holds the shelf models, made in Blender by PickNik and licensed BSD-3-Clause
+  (`market_assets/LICENSE`). The shelf meshes and their XML were made in Blender once; no build
+  script is included, and nothing in the build needs Blender. `market_assets/` is input for
+  `scripts/generate_market.py`, and is installed because the scene and the planning-scene URDF
+  also reference its cart materials, cart body and shelf meshes at runtime.
+- The products come from 15 objects of the YCB object set, vendored from elpis-lab/YCB_Dataset in
+  `src/external_dependencies/ycb_dataset/` (its `UPSTREAM.yaml` names the commit). `NOTICE` gives
+  their licences and what `scripts/build_products.py` changes. `products/` is input for
+  `scripts/generate_market.py` only.
 
 ## Camera renderer
 

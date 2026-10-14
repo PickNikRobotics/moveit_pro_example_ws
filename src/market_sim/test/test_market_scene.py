@@ -33,6 +33,7 @@ ship in the MoveIt Pro image).
 """
 
 import filecmp
+import json
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -49,6 +50,7 @@ sys.path.insert(0, str(PACKAGE / "scripts"))
 import generate_market  # noqa: E402
 
 SCENE = PACKAGE / "mjcf" / "scene.xml"
+PRODUCTS = PACKAGE / "products"
 URDF = PACKAGE / "description" / "mobile_fr3_duo.urdf.xacro"
 # picknik_mujoco_ros renders cameras and lidars into a fixed 2000-geom scene and drops the rest.
 RENDER_GEOM_LIMIT = 2000
@@ -153,11 +155,70 @@ def test_default_keyframe_is_the_only_key_and_starts_the_robot_at_the_origin(mod
     assert model.nkey == 1
     default = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_KEY, "default")
     assert default == 0
-    assert model.nq == ROBOT_NQ
+    # The robot's joints lead qpos; each graspable product's free joint adds a pose.
+    products = int(np.sum(model.jnt_type == mujoco.mjtJoint.mjJNT_FREE))
+    assert products > 0
+    assert model.nq == ROBOT_NQ + 7 * products
     np.testing.assert_allclose(model.key_qpos[default][:3], 0.0)
     np.testing.assert_allclose(
-        model.key_qpos[default], generate_market.ROBOT_QPOS, atol=1e-4
+        model.key_qpos[default][:ROBOT_NQ], generate_market.ROBOT_QPOS, atol=1e-4
     )
+
+
+def test_graspable_products_settle_and_sleep(model):
+    mujoco = pytest.importorskip("mujoco")
+    data = mujoco.MjData(model)
+    mujoco.mj_resetDataKeyframe(model, data, 0)
+    for _ in range(int(3.0 / model.opt.timestep)):
+        mujoco.mj_step(model, data)
+    start = model.key_qpos[0][ROBOT_NQ:].reshape(-1, 7)[:, :3]
+    end = data.qpos[ROBOT_NQ:].reshape(-1, 7)[:, :3]
+    assert np.max(np.linalg.norm(end - start, axis=1)) < 0.01
+    # Only the robot's kinematic tree stays awake; resting products cost nothing.
+    assert data.ntree_awake == 1
+
+
+def test_product_meshes_map_inside_their_atlas_tiles():
+    catalog = json.loads((PRODUCTS / "product_catalog.json").read_text())
+    atlas = catalog["atlas"]
+    width, height = atlas["columns"] * atlas["tile"], atlas["rows"] * atlas["tile"]
+
+    def bounds(tile):
+        col, row = tile % atlas["columns"], tile // atlas["columns"]
+        x0, y0 = (
+            col * atlas["tile"] + atlas["margin"],
+            row * atlas["tile"] + atlas["margin"],
+        )
+        x1, y1 = (
+            x0 + atlas["tile"] - 2 * atlas["margin"],
+            y0 + atlas["tile"] - 2 * atlas["margin"],
+        )
+        return np.array([x0 / width, 1 - y1 / height]), np.array(
+            [x1 / width, 1 - y0 / height]
+        )
+
+    meshes = {
+        "tile": PACKAGE / "mjcf" / "assets" / "products",
+        "far_tile": PRODUCTS / "far",
+    }
+    for name, product in catalog["products"].items():
+        for key, folder in meshes.items():
+            path = folder / f"{name}.obj"
+            lines = path.read_text().splitlines()
+            uvs = np.array(
+                [
+                    [float(v) for v in l.split()[1:3]]
+                    for l in lines
+                    if l.startswith("vt ")
+                ]
+            )
+            faces = [l.split()[1:] for l in lines if l.startswith("f ")]
+            assert len(uvs) and faces, path
+            assert all(
+                len(f) == 3 and all(c.count("/") == 1 for c in f) for f in faces
+            ), path
+            low, high = bounds(product[key])
+            assert np.all(uvs >= low - 1e-6) and np.all(uvs <= high + 1e-6), path
 
 
 def test_only_robot_joints_are_named(model):
@@ -199,14 +260,23 @@ def test_map_marks_every_shelf_and_frees_the_start(model):
     assert cell(0.0, 0.0) == 254
     # Take the gondolas by the names the generator gave them, rather than by shape: the
     # stocking carts are also joint-free bodies on the world body, and are deliberately
-    # absent from the maps.
+    # absent from the maps. A gondola at a Navigate to Aisle goal is two shelf-unit bodies,
+    # each with its frame on its front face.
     layout = generate_market.Layout(generate_market.FLOOR_PLAN)
-    names = [gondola["name"] for gondola in layout.gondolas]
+    at_goals = {
+        g["name"]
+        for gondolas in generate_market.goal_gondolas(layout).values()
+        for g in gondolas
+    }
+    names = []
+    for gondola in layout.gondolas:
+        name = gondola["name"]
+        names += [f"{name}_front", f"{name}_back"] if name in at_goals else [name]
     shelves = [
         mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, name) for name in names
     ]
     assert all(b >= 0 for b in shelves), "a gondola body is missing from the model"
-    assert len(shelves) == 404
+    assert len(shelves) == len(layout.gondolas) + len(at_goals)
     poses = [(model.body_pos[b], model.body_quat[b]) for b in shelves]
     for (x, y, _), rotation in poses:
         # A point 0.3 m into the shelf, along its +Y axis.

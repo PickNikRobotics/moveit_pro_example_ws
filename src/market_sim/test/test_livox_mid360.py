@@ -378,7 +378,9 @@ def test_a2_optical_window_is_not_an_opaque_lidar_obstacle(model):
 
 def test_added_sensor_has_no_dof_and_stays_inside_existing_navigation_footprint(model):
     data = stowed_data(model)
-    assert model.nq == 31
+    # Each graspable product's free joint adds a pose; the rest of qpos is the robot.
+    products = int(np.sum(model.jnt_type == mujoco.mjtJoint.mjJNT_FREE))
+    assert model.nq - 7 * products == 31
     for name in ("livox_mid360_mount", "livox_frame"):
         body = model.body(name).id
         assert model.body_jntnum[body] == 0
