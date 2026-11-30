@@ -1,6 +1,6 @@
 upstream:
   repository: https://github.com/clearpathrobotics/clearpath_common.git
-  commit: aafb717151a263a5f7a39231a79f59590772953e
+  commit: 67927098fbb366c82f9b0289618e53df27f3a3a3
   branch: jazzy
 vendored_paths:
   - LICENSE
