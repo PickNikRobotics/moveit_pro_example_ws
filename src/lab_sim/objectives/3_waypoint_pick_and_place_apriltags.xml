@@ -42,7 +42,7 @@
         translation_xyz="0;0;0"
       />
 
-      <Decorator ID="KeepRunningUntilFailure">
+      <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
         <Control ID="Sequence">
           <!--Detect tag 2 on the table and pick it at its current pose.-->
           <Control ID="Sequence" name="Detect and pick from table">

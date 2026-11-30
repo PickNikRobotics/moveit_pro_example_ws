@@ -91,9 +91,9 @@
           quaternion_xyzw="0;0;0;1"
           translation_xyz="0;0;0"
         />
-        <Decorator ID="Repeat" num_cycles="{num_columns}">
+        <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="{num_columns}">
           <Control ID="Sequence" name="column/y increments">
-            <Decorator ID="Repeat" num_cycles="{num_rows}">
+            <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="{num_rows}">
               <Control ID="Sequence" name="row/x increments and angle">
                 <Action
                   ID="TransformPose"
@@ -102,7 +102,10 @@
                   quaternion_xyzw="0;0;0;1"
                   translation_xyz="0;0;0"
                 />
-                <Decorator ID="Repeat" num_cycles="{num_45_deg_rotations}">
+                <Decorator
+                  ID="RepeatUnlessFailureEachTick"
+                  num_cycles="{num_45_deg_rotations}"
+                >
                   <Action
                     ID="TransformPose"
                     input_pose="{x_incremental_pose_rotated}"

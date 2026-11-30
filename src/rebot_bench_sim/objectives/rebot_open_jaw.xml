@@ -4,30 +4,34 @@
     ID="reBot Open Jaw"
     _description="Open the jaw and confirm the measured joint7 reached at least 5.1 rad, 0.15 rad short of the open command and within the controller's 0.16 rad start tolerance. The controller can report a canceled opening as success, so a short opening is retried once and then fails."
   >
-    <RetryUntilSuccessful num_attempts="2">
-      <Sequence>
-        <SubTree
-          ID="Move reBot Gripper"
-          waypoint_name="Stack Gripper Open"
-          velocity_scale_factor="{gripper_velocity_scale_factor}"
-          acceleration_scale_factor="{gripper_acceleration_scale_factor}"
-          commanded_state="{commanded_state}"
-        />
-        <Action ID="GetCurrentPlanningScene" planning_scene_msg="{scene}" />
-        <Action
-          ID="GetJointState"
-          planning_group_name="gripper"
-          planning_scene="{scene}"
-          joint_state="{measured_gripper}"
-        />
-        <Action
-          ID="IsJointAtLeast"
-          joint_state="{measured_gripper}"
-          joint_name="joint7"
-          minimum="5.1"
-        />
-      </Sequence>
-    </RetryUntilSuccessful>
+    <Inverter>
+      <RepeatUnlessFailureEachTick num_cycles="2">
+        <Inverter>
+          <Sequence>
+            <SubTree
+              ID="Move reBot Gripper"
+              waypoint_name="Stack Gripper Open"
+              velocity_scale_factor="{gripper_velocity_scale_factor}"
+              acceleration_scale_factor="{gripper_acceleration_scale_factor}"
+              commanded_state="{commanded_state}"
+            />
+            <Action ID="GetCurrentPlanningScene" planning_scene_msg="{scene}" />
+            <Action
+              ID="GetJointState"
+              planning_group_name="gripper"
+              planning_scene="{scene}"
+              joint_state="{measured_gripper}"
+            />
+            <Action
+              ID="IsJointAtLeast"
+              joint_state="{measured_gripper}"
+              joint_name="joint7"
+              minimum="5.1"
+            />
+          </Sequence>
+        </Inverter>
+      </RepeatUnlessFailureEachTick>
+    </Inverter>
   </BehaviorTree>
   <TreeNodesModel>
     <SubTree ID="reBot Open Jaw">

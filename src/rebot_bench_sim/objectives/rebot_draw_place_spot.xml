@@ -10,97 +10,104 @@
          clearance is the smallest centre distance from red: the open jaw
          straddling either cube stays clear of the other. -->
     <Fallback>
-      <RetryUntilSuccessful num_attempts="20">
-        <Sequence>
-          <Action
-            ID="DrawPlaceSpot"
-            x_range="0.35;0.46"
-            y_range="0.02;0.20"
-            keep_clear_of="{red_top}"
-            clearance="0.11"
-            spot="{spot}"
-          />
-          <!-- The next stack must be able to pick blue up from the spot. Its
+      <Inverter>
+        <RepeatUnlessFailureEachTick num_cycles="20">
+          <Inverter>
+            <Sequence>
+              <Action
+                ID="DrawPlaceSpot"
+                x_range="0.35;0.46"
+                y_range="0.02;0.20"
+                keep_clear_of="{red_top}"
+                clearance="0.11"
+                spot="{spot}"
+              />
+              <!-- The next stack must be able to pick blue up from the spot. Its
                place on red is the unstack's own grasp, checked before the draw. -->
-          <Action
-            ID="TransformPose"
-            input_pose="{spot}"
-            translation_xyz="0;0;0.05"
-            output_pose="{spot_top}"
-          />
-          <SubTree
-            ID="reBot Check Pick Reach"
-            cube_top="{spot_top}"
-            pick_hover="{next_pick_hover}"
-            pick="{next_pick}"
-          />
-          <!-- Aim 5 mm toward the base to compensate the tilted release.
+              <Action
+                ID="TransformPose"
+                input_pose="{spot}"
+                translation_xyz="0;0;0.05"
+                output_pose="{spot_top}"
+              />
+              <SubTree
+                ID="reBot Check Pick Reach"
+                cube_top="{spot_top}"
+                pick_hover="{next_pick_hover}"
+                pick="{next_pick}"
+              />
+              <!-- Aim 5 mm toward the base to compensate the tilted release.
                Check this actual release support before any motion. The next
                pick check above remains at the expected landing spot. -->
-          <Action
-            ID="TransformPose"
-            input_pose="{spot}"
-            translation_xyz="-0.005;0;0"
-            output_pose="{release_spot}"
-          />
-          <SubTree
-            ID="reBot Plan Place"
-            support_top="{release_spot}"
-            place_hover="{place_hover}"
-            place="{place}"
-          />
-          <!-- The carry crosses at about the lift's height and descends only
+              <Action
+                ID="TransformPose"
+                input_pose="{spot}"
+                translation_xyz="-0.005;0;0"
+                output_pose="{release_spot}"
+              />
+              <SubTree
+                ID="reBot Plan Place"
+                support_top="{release_spot}"
+                place_hover="{place_hover}"
+                place="{place}"
+              />
+              <!-- The carry crosses at about the lift's height and descends only
                over the spot: a carry that descended along the way clipped red. -->
-          <Action
-            ID="TransformPose"
-            input_pose="{spot}"
-            translation_xyz="0;0;0.05"
-            output_pose="{raised_spot}"
-          />
-          <SubTree
-            ID="reBot Select Place Hover"
-            red_top="{raised_spot}"
-            place_hover="{travel}"
-          />
-          <Action ID="GetCurrentPlanningScene" planning_scene_msg="{scene}" />
-          <Action ID="ResetVector" vector="{path}" />
-          <Action
-            ID="PushBackVector"
-            input_vector="{path}"
-            element="{place}"
-            output_vector="{path}"
-          />
-          <Action
-            ID="ComputeInverseKinematics"
-            target_poses="{path}"
-            tip_links="gripper_end"
-            planning_scene_msg="{scene}"
-            planning_group_name="manipulator"
-            ik_timeout_s="0.5"
-            solve_mode="optimize_distance"
-            optimization_timeout_s="0.1"
-            collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
-            solution="{checked_goal}"
-          />
-          <!-- Bound planned joint2 reach; motor-temperature protection is independent. -->
-          <Action
-            ID="IsPlannedJointAtMost"
-            robot_state="{checked_goal}"
-            joint_name="joint2"
-            maximum="2.4"
-            reason="heat budget: too far from the base"
-          />
-          <!-- Show the accepted spot in the 3D view and on /visual_markers. -->
-          <Action
-            ID="TransformPose"
-            input_pose="{spot}"
-            output_pose="{spot}"
-            visualize_pose="true"
-            marker_text="place spot"
-            marker_size="0.05"
-          />
-        </Sequence>
-      </RetryUntilSuccessful>
+              <Action
+                ID="TransformPose"
+                input_pose="{spot}"
+                translation_xyz="0;0;0.05"
+                output_pose="{raised_spot}"
+              />
+              <SubTree
+                ID="reBot Select Place Hover"
+                red_top="{raised_spot}"
+                place_hover="{travel}"
+              />
+              <Action
+                ID="GetCurrentPlanningScene"
+                planning_scene_msg="{scene}"
+              />
+              <Action ID="ResetVector" vector="{path}" />
+              <Action
+                ID="PushBackVector"
+                input_vector="{path}"
+                element="{place}"
+                output_vector="{path}"
+              />
+              <Action
+                ID="ComputeInverseKinematics"
+                target_poses="{path}"
+                tip_links="gripper_end"
+                planning_scene_msg="{scene}"
+                planning_group_name="manipulator"
+                ik_timeout_s="0.5"
+                solve_mode="optimize_distance"
+                optimization_timeout_s="0.1"
+                collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
+                solution="{checked_goal}"
+              />
+              <!-- Bound planned joint2 reach; motor-temperature protection is independent. -->
+              <Action
+                ID="IsPlannedJointAtMost"
+                robot_state="{checked_goal}"
+                joint_name="joint2"
+                maximum="2.4"
+                reason="heat budget: too far from the base"
+              />
+              <!-- Show the accepted spot in the 3D view and on /visual_markers. -->
+              <Action
+                ID="TransformPose"
+                input_pose="{spot}"
+                output_pose="{spot}"
+                visualize_pose="true"
+                marker_text="place spot"
+                marker_size="0.05"
+              />
+            </Sequence>
+          </Inverter>
+        </RepeatUnlessFailureEachTick>
+      </Inverter>
       <Sequence>
         <Action
           ID="LogMessage"
