@@ -36,9 +36,9 @@
 #include <string>
 
 #include <fmt/format.h>
-#include <moveit_msgs/msg/planning_scene.hpp>
+#include <moveit_core_msgs/msg/planning_scene.hpp>
+#include <moveit_mtc_msgs/msg/solution.hpp>
 #include <moveit_pro_behavior_interface/get_required_ports.hpp>
-#include <moveit_task_constructor_msgs/msg/solution.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
 #include <tl/expected.hpp>
 
@@ -46,8 +46,9 @@ namespace
 {
 constexpr std::array kArmJoints{ "joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6" };
 
-[[nodiscard]] tl::expected<void, std::string> checkStart(const moveit_task_constructor_msgs::msg::Solution& solution,
-                                                         const moveit_msgs::msg::PlanningScene& scene, double tolerance)
+[[nodiscard]] tl::expected<void, std::string> checkStart(const moveit_mtc_msgs::msg::Solution& solution,
+                                                         const moveit_core_msgs::msg::PlanningScene& scene,
+                                                         double tolerance)
 {
   if (!std::isfinite(tolerance) || tolerance < 0.0)
     return tl::make_unexpected("Bracket pick position_tolerance must be finite and nonnegative, in radians.");
@@ -100,8 +101,9 @@ namespace factory_sim
 {
 BT::PortsList IsBracketPickStartCurrent::providedPorts()
 {
-  return { BT::InputPort<moveit_task_constructor_msgs::msg::Solution>("solution", "Prepared bracket pick solution."),
-           BT::InputPort<moveit_msgs::msg::PlanningScene>("planning_scene", "Fresh full scene at the stopped handoff."),
+  return { BT::InputPort<moveit_mtc_msgs::msg::Solution>("solution", "Prepared bracket pick solution."),
+           BT::InputPort<moveit_core_msgs::msg::PlanningScene>("planning_scene",
+                                                               "Fresh full scene at the stopped handoff."),
            BT::InputPort<sensor_msgs::msg::JointState>("joint_state", "Fresh measured positions and velocities."),
            BT::InputPort<double>("current_time", "ROS-clock time when the feedback was received, in seconds."),
            BT::InputPort<double>("maximum_state_age_s", 0.2, "Maximum feedback age, in seconds."),
@@ -121,8 +123,8 @@ BT::KeyValueVector IsBracketPickStartCurrent::metadata()
 BT::NodeStatus IsBracketPickStartCurrent::tick()
 {
   const auto inputs = moveit_pro::behaviors::getRequiredInputs(
-      getInput<moveit_task_constructor_msgs::msg::Solution>("solution"),
-      getInput<moveit_msgs::msg::PlanningScene>("planning_scene"), getInput<double>("position_tolerance"),
+      getInput<moveit_mtc_msgs::msg::Solution>("solution"),
+      getInput<moveit_core_msgs::msg::PlanningScene>("planning_scene"), getInput<double>("position_tolerance"),
       getInput<sensor_msgs::msg::JointState>("joint_state"), getInput<double>("current_time"),
       getInput<double>("maximum_state_age_s"), getInput<double>("velocity_tolerance"));
   std::string reason;
@@ -145,7 +147,7 @@ BT::NodeStatus IsBracketPickStartCurrent::tick()
         reason = "Bracket pick feedback must contain a velocity for each named joint.";
       else
       {
-        moveit_msgs::msg::PlanningScene measured;
+        moveit_core_msgs::msg::PlanningScene measured;
         measured.robot_state.joint_state = feedback;
         if (const auto result = checkStart(solution, measured, tolerance); !result)
           reason = result.error();

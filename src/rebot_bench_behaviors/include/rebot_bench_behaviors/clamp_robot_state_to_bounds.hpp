@@ -54,8 +54,8 @@ tl::expected<void, std::string> clampToBounds(const moveit_pro::base::RobotModel
  *
  * | Data Port Name | Port Type | Object Type                  |
  * | -------------- | --------- | ---------------------------- |
- * | robot_state    | input     | moveit_msgs::msg::RobotState |
- * | bounded_state  | output    | moveit_msgs::msg::RobotState |
+ * | robot_state    | input     | moveit_core_msgs::msg::RobotState |
+ * | bounded_state  | output    | moveit_core_msgs::msg::RobotState |
  */
 class ClampRobotStateToBounds final : public moveit_pro::behaviors::SharedResourcesNode<BT::SyncActionNode>
 {

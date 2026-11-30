@@ -107,7 +107,7 @@
       <inout_port
         name="commanded_state"
         default="{commanded_state}"
-        type="moveit_msgs::msg::RobotState"
+        type="moveit_core_msgs::msg::RobotState"
       >
         The controller's command for all seven joints after the last leg.
       </inout_port>

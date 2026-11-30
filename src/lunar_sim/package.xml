@@ -60,7 +60,7 @@
   <test_depend>geometry_msgs</test_depend>
   <test_depend>moveit_pro_test_utils</test_depend>
   <test_depend>moveit_pro_nav_msgs</test_depend>
-  <test_depend>moveit_msgs</test_depend>
+  <test_depend>moveit_core_msgs</test_depend>
   <test_depend>moveit_studio_sdk_msgs</test_depend>
   <test_depend>nav2_msgs</test_depend>
   <test_depend>nav_msgs</test_depend>

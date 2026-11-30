@@ -217,11 +217,11 @@
       <input_port name="carry_acceleration" type="double" />
       <output_port
         name="pickup_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
       />
       <output_port
         name="carry_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
       />
     </SubTree>
   </TreeNodesModel>

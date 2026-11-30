@@ -36,7 +36,7 @@
 #include <behaviortree_cpp/bt_factory.h>
 #include <filesystem>
 #include <fstream>
-#include <moveit_msgs/msg/robot_state.hpp>
+#include <moveit_core_msgs/msg/robot_state.hpp>
 #include <moveit_pro_behavior_interface/behavior_context.hpp>
 #include <moveit_pro_behavior_interface/shared_resources_node_loader.hpp>
 #include <rclcpp/rclcpp.hpp>
@@ -74,10 +74,10 @@ constexpr double kTolerance = 1e-12;
   return trajectory;
 }
 
-[[nodiscard]] moveit_msgs::msg::RobotState state(const std::vector<std::string>& names,
-                                                 const std::vector<double>& positions)
+[[nodiscard]] moveit_core_msgs::msg::RobotState state(const std::vector<std::string>& names,
+                                                      const std::vector<double>& positions)
 {
-  moveit_msgs::msg::RobotState robot_state;
+  moveit_core_msgs::msg::RobotState robot_state;
   robot_state.joint_state.name = names;
   robot_state.joint_state.position = positions;
   return robot_state;
@@ -93,7 +93,7 @@ protected:
     moveit_pro::behaviors::registerBehavior<AnchorTrajectoryToCommand>(factory_, "AnchorTrajectoryToCommand", context_);
   }
 
-  BT::NodeStatus anchor(const moveit_msgs::msg::RobotState& commanded, const std::string& ports = "")
+  BT::NodeStatus anchor(const moveit_core_msgs::msg::RobotState& commanded, const std::string& ports = "")
   {
     tree_ = factory_.createTreeFromText(
         R"(
@@ -120,7 +120,7 @@ protected:
   BT::BehaviorTreeFactory factory_;
   BT::Tree tree_;
   trajectory_msgs::msg::JointTrajectory planned_ = plannedTrajectory();
-  moveit_msgs::msg::RobotState measured_ = state({ "joint1", "joint2", "joint7" }, { 1.0, 2.0, 2.8 });
+  moveit_core_msgs::msg::RobotState measured_ = state({ "joint1", "joint2", "joint7" }, { 1.0, 2.0, 2.8 });
 };
 
 TEST_F(AnchorTrajectoryToCommandTest, StartsAtTheCommandAndHoldsTheJointsTheTrajectoryLeavesOut)
@@ -148,8 +148,8 @@ TEST_F(AnchorTrajectoryToCommandTest, StartsAtTheCommandAndHoldsTheJointsTheTraj
   }
 
   // The command for the next leg is the exact endpoint, including held joints.
-  const auto endpoint = tree_.rootBlackboard()->get<moveit_msgs::msg::RobotState>("end_state");
-  EXPECT_EQ(tree_.rootBlackboard()->get<moveit_msgs::msg::RobotState>("committed"), endpoint);
+  const auto endpoint = tree_.rootBlackboard()->get<moveit_core_msgs::msg::RobotState>("end_state");
+  EXPECT_EQ(tree_.rootBlackboard()->get<moveit_core_msgs::msg::RobotState>("committed"), endpoint);
   EXPECT_FALSE(endpoint.is_diff);
   EXPECT_EQ(endpoint.joint_state.name, trajectory.joint_names);
   EXPECT_EQ(endpoint.joint_state.position, trajectory.points.back().positions);
@@ -243,7 +243,8 @@ TEST_F(AnchorTrajectoryToCommandTest, AlreadyOpenJawStillHasAnExecutableHoldAndE
   ASSERT_EQ(anchor(state({}, {})), BT::NodeStatus::SUCCESS);
   EXPECT_EQ(anchored().points.size(), 2u);
   EXPECT_DOUBLE_EQ(anchored().points.front().positions[0], 5.25);
-  EXPECT_DOUBLE_EQ(tree_.rootBlackboard()->get<moveit_msgs::msg::RobotState>("end_state").joint_state.position[0], 5.25);
+  EXPECT_DOUBLE_EQ(tree_.rootBlackboard()->get<moveit_core_msgs::msg::RobotState>("end_state").joint_state.position[0],
+                   5.25);
 }
 
 TEST_F(AnchorTrajectoryToCommandTest, RecordsEveryTrajectoryAndRefusesUnwritableAudit)

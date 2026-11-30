@@ -139,7 +139,7 @@
       <inout_port name="cache_ready" type="bool" default="{cache_ready}" />
       <inout_port
         name="cached_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{cached_solution}"
       />
       <input_port name="minimum_padding_m" type="double" default="0.01" />

@@ -29,7 +29,7 @@
 
 #include <algorithm>
 #include <cmath>
-#include <moveit_msgs/msg/robot_state.hpp>
+#include <moveit_core_msgs/msg/robot_state.hpp>
 #include <moveit_pro_behavior_interface/get_required_ports.hpp>
 #include <moveit_pro_behavior_interface/metadata_fields.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
@@ -76,7 +76,8 @@ BT::NodeStatus IsJointAtLeast::tick()
 
 BT::PortsList IsPlannedJointAtMost::providedPorts()
 {
-  return { BT::InputPort<moveit_msgs::msg::RobotState>("robot_state", "Planned robot state, such as an IK solution."),
+  return { BT::InputPort<moveit_core_msgs::msg::RobotState>("robot_state",
+                                                            "Planned robot state, such as an IK solution."),
            BT::InputPort<std::string>("joint_name", "Joint to check."),
            BT::InputPort<double>("maximum", "Highest acceptable planned position, radians."),
            BT::InputPort<std::string>("reason", "What the maximum protects, for the failure message.") };
@@ -97,7 +98,7 @@ BT::NodeStatus IsPlannedJointAtMost::tick()
     return BT::NodeStatus::FAILURE;
   };
   const auto inputs =
-      moveit_pro::behaviors::getRequiredInputs(getInput<moveit_msgs::msg::RobotState>("robot_state"),
+      moveit_pro::behaviors::getRequiredInputs(getInput<moveit_core_msgs::msg::RobotState>("robot_state"),
                                                getInput<std::string>("joint_name"), getInput<double>("maximum"),
                                                getInput<std::string>("reason"));
   if (!inputs)

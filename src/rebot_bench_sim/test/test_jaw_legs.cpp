@@ -32,8 +32,8 @@
 #include <yaml-cpp/yaml.h>
 #include <geometry_msgs/msg/pose_stamped.hpp>
 #include <moveit_collision/planning_scene/planning_scene.hpp>
-#include <moveit_msgs/msg/planning_scene.hpp>
-#include <moveit_msgs/msg/robot_state.hpp>
+#include <moveit_core_msgs/msg/planning_scene.hpp>
+#include <moveit_core_msgs/msg/robot_state.hpp>
 #include <moveit_pro_behavior/behaviors/core/plan_to_joint_goal.hpp>
 #include <moveit_pro_behavior_interface/behavior_context.hpp>
 #include <moveit_pro_behavior_interface/service_client_interface.hpp>
@@ -90,9 +90,9 @@ std::string readFile(const std::string& path)
   return { std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>() };
 }
 
-moveit_msgs::msg::RobotState robotState(const Positions& positions)
+moveit_core_msgs::msg::RobotState robotState(const Positions& positions)
 {
-  moveit_msgs::msg::RobotState state;
+  moveit_core_msgs::msg::RobotState state;
   for (const auto& [joint, position] : positions)
   {
     state.joint_state.name.push_back(joint);
@@ -182,7 +182,7 @@ double peakJawSpeed(const trajectory_msgs::msg::JointTrajectory& trajectory)
 class MeasuredScene final : public moveit_pro::behaviors::ClientInterfaceBase<moveit_pro::behaviors::GetPlanningScene>
 {
 public:
-  MeasuredScene(const moveit_msgs::msg::PlanningScene& scene, const Positions& measured)
+  MeasuredScene(const moveit_core_msgs::msg::PlanningScene& scene, const Positions& measured)
     : scene_(scene), measured_(measured)
   {
   }
@@ -206,7 +206,7 @@ public:
   }
 
 private:
-  const moveit_msgs::msg::PlanningScene& scene_;
+  const moveit_core_msgs::msg::PlanningScene& scene_;
   const Positions& measured_;
 };
 
@@ -219,8 +219,8 @@ class JawLegs : public testing::Test
 protected:
   void SetUp() override
   {
-    using moveit_msgs::msg::PlanningScene;
-    using moveit_msgs::msg::RobotState;
+    using moveit_core_msgs::msg::PlanningScene;
+    using moveit_core_msgs::msg::RobotState;
     using trajectory_msgs::msg::JointTrajectory;
     const auto urdf = urdf::parseURDF(readFile(TEST_URDF));
     ASSERT_TRUE(urdf);
@@ -456,7 +456,7 @@ protected:
 
   Positions committed()
   {
-    return positionsOf(tree.rootBlackboard()->get<moveit_msgs::msg::RobotState>("commanded_state").joint_state);
+    return positionsOf(tree.rootBlackboard()->get<moveit_core_msgs::msg::RobotState>("commanded_state").joint_state);
   }
 
   std::shared_ptr<moveit_pro::behaviors::BehaviorContext> context =
@@ -464,7 +464,7 @@ protected:
   BT::BehaviorTreeFactory factory;
   BT::Tree tree;
   Positions measured;
-  moveit_msgs::msg::PlanningScene scene;
+  moveit_core_msgs::msg::PlanningScene scene;
   std::vector<trajectory_msgs::msg::JointTrajectory> executed;
   int cancels = 0;
   int validations = 0;

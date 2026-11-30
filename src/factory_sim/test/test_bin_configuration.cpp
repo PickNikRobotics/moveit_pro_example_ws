@@ -102,11 +102,11 @@ public:
     // confine it to the share, so a `..` path reaches the temporary file through the Objective's own code path.
     // A Core change that rejects traversal would fail every test here at this line.
     board->set("configuration_file", std::filesystem::relative(configuration, share).string());
-    moveit_msgs::msg::PlanningScene initial;
-    moveit_msgs::msg::CollisionObject fixture;
+    moveit_core_msgs::msg::PlanningScene initial;
+    moveit_core_msgs::msg::CollisionObject fixture;
     fixture.id = "unrelated_fixture";
     initial.world.collision_objects.push_back(fixture);
-    moveit_msgs::msg::AttachedCollisionObject held;
+    moveit_core_msgs::msg::AttachedCollisionObject held;
     held.object.id = "held_tool";
     initial.robot_state.attached_collision_objects.push_back(held);
     board->set("planning_scene", initial);
@@ -134,9 +134,9 @@ public:
     tree.haltTree();
     return status;
   }
-  moveit_msgs::msg::PlanningScene scene()
+  moveit_core_msgs::msg::PlanningScene scene()
   {
-    return board->get<moveit_msgs::msg::PlanningScene>("planning_scene");
+    return board->get<moveit_core_msgs::msg::PlanningScene>("planning_scene");
   }
   geometry_msgs::msg::PoseStamped pose(const std::string& key)
   {

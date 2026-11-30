@@ -117,7 +117,7 @@
       />
       <inout_port
         name="right_bin_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{right_bin_solution}"
       />
     </SubTree>

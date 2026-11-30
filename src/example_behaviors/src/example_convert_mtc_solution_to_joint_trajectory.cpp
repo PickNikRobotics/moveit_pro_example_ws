@@ -25,8 +25,8 @@ ExampleConvertMtcSolutionToJointTrajectory::ExampleConvertMtcSolutionToJointTraj
 BT::PortsList ExampleConvertMtcSolutionToJointTrajectory::providedPorts()
 {
   return {
-    BT::InputPort<moveit_task_constructor_msgs::msg::Solution>(kPortIDSolution, "{mtc_solution}",
-                                                               "MoveIt Task Constructor solution."),
+    BT::InputPort<moveit_mtc_msgs::msg::Solution>(kPortIDSolution, "{mtc_solution}",
+                                                  "MoveIt Task Constructor solution."),
     BT::InputPort<std::string>(kPortIDJointGroup, "manipulator", "Joint group name used in the MTC solution."),
     BT::InputPort<double>(kPortIDVelocityScalingFactor, 1.0, "Velocity scaling factor for trajectory generation."),
     BT::InputPort<double>(kPortIDAccelerationScalingFactor, 1.0,
@@ -49,7 +49,7 @@ BT::NodeStatus ExampleConvertMtcSolutionToJointTrajectory::tick()
   using namespace moveit_pro::behaviors;
 
   // Load data from the behavior input ports.
-  const auto solution = getInput<moveit_task_constructor_msgs::msg::Solution>(kPortIDSolution);
+  const auto solution = getInput<moveit_mtc_msgs::msg::Solution>(kPortIDSolution);
   const auto joint_group_name = getInput<std::string>(kPortIDJointGroup);
   const auto velocity_scaling_factor = getInput<double>(kPortIDVelocityScalingFactor);
   const auto acceleration_scaling_factor = getInput<double>(kPortIDAccelerationScalingFactor);
@@ -109,8 +109,8 @@ BT::NodeStatus ExampleConvertMtcSolutionToJointTrajectory::tick()
   return BT::NodeStatus::SUCCESS;
 }
 
-const std::vector<Eigen::VectorXd>& ExampleConvertMtcSolutionToJointTrajectory::extractJointPositions(
-    const moveit_task_constructor_msgs::msg::Solution& solution)
+const std::vector<Eigen::VectorXd>&
+ExampleConvertMtcSolutionToJointTrajectory::extractJointPositions(const moveit_mtc_msgs::msg::Solution& solution)
 {
   static std::vector<Eigen::VectorXd> waypoints;
   waypoints.clear();

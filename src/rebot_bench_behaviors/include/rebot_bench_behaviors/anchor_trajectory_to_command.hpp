@@ -56,12 +56,12 @@ namespace rebot_bench_behaviors
  * | Data Port Name      | Port Type | Object Type                           |
  * | ------------------- | --------- | ------------------------------------- |
  * | joint_trajectory    | input     | trajectory_msgs::msg::JointTrajectory |
- * | measured_state      | input     | moveit_msgs::msg::RobotState          |
- * | commanded_state     | input     | moveit_msgs::msg::RobotState          |
+ * | measured_state      | input     | moveit_core_msgs::msg::RobotState          |
+ * | commanded_state     | input     | moveit_core_msgs::msg::RobotState          |
  * | fade_out            | input     | bool                                  |
  * | measured_joints     | input     | std::vector<std::string>              |
  * | anchored_trajectory | output    | trajectory_msgs::msg::JointTrajectory |
- * | end_state           | output    | moveit_msgs::msg::RobotState          |
+ * | end_state           | output    | moveit_core_msgs::msg::RobotState          |
  */
 class AnchorTrajectoryToCommand final : public moveit_pro::behaviors::SharedResourcesNode<BT::SyncActionNode>
 {

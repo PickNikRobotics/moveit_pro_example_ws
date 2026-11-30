@@ -42,13 +42,10 @@
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Planning" />
       </MetadataFields>
-      <input_port
-        name="solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
-      />
+      <input_port name="solution" type="moveit_mtc_msgs::msg::Solution" />
       <output_port
         name="planning_scene"
-        type="moveit_msgs::msg::PlanningScene"
+        type="moveit_core_msgs::msg::PlanningScene"
       />
       <output_port name="reason" type="std::string" />
     </SubTree>
