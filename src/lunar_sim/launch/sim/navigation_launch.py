@@ -26,7 +26,7 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-# Loads the Nav2 navigation servers and semantic keep-out servers into the container
+# Loads the Nav2 navigation servers and semantic keep-out and speed-zone servers into the container
 # robot_drivers_to_persist_sim.launch.py starts.
 
 import os
@@ -49,6 +49,8 @@ def generate_launch_description():
     lifecycle_nodes = [
         "keepout_filter_mask_server",
         "keepout_costmap_filter_info_server",
+        "speed_filter_mask_server",
+        "speed_costmap_filter_info_server",
         "controller_server",
         "smoother_server",
         "planner_server",
@@ -94,6 +96,29 @@ def generate_launch_description():
                 package="nav2_map_server",
                 plugin="nav2_map_server::CostmapFilterInfoServer",
                 name="keepout_costmap_filter_info_server",
+                parameters=[configured_params],
+                remappings=remappings,
+            ),
+            ComposableNode(
+                package="nav2_map_server",
+                plugin="nav2_map_server::MapServer",
+                name="speed_filter_mask_server",
+                parameters=[
+                    configured_params,
+                    {
+                        "yaml_filename": os.path.join(
+                            get_package_share_directory("lunar_sim"),
+                            "maps",
+                            "lunar_speed_mask.yaml",
+                        )
+                    },
+                ],
+                remappings=remappings,
+            ),
+            ComposableNode(
+                package="nav2_map_server",
+                plugin="nav2_map_server::CostmapFilterInfoServer",
+                name="speed_costmap_filter_info_server",
                 parameters=[configured_params],
                 remappings=remappings,
             ),
