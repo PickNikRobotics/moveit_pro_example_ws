@@ -434,9 +434,17 @@
                           solution="{solution}"
                           task="{task}"
                         />
+                        <!--The approach ends in contact. On a box tilted 30 degrees, the cups pointed straight down
+                          stop a joint up to 0.06 rad short of its planned position, past the controller's 0.05 rad
+                          default, and the controller then waits with no time limit. 0.1 rad applies to every segment of
+                          this solution; the simulated suction seals on contact, so the box is still picked.-->
                         <SubTree
-                          ID="Execute MTC Solution (JTC)"
+                          ID="Execute MTC Solution"
                           solution="{solution}"
+                          execution_pipeline="jtc"
+                          controller_names="joint_trajectory_controller"
+                          controller_action_name="/joint_trajectory_controller/follow_joint_trajectory"
+                          goal_position_tolerance="0.1"
                           goal_duration_tolerance="-1.0"
                         />
                       </Control>
