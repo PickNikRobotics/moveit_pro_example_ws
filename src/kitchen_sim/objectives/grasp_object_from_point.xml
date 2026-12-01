@@ -30,7 +30,9 @@
           <Action ID="AlwaysFailure" />
         </Control>
       </Control>
-      <Action ID="ResetPlanningSceneObjects" />
+      <!-- Clears only the object a previous run of this Objective added, leaving other planning-scene objects. -->
+      <Action ID="DetachObject" object_id="object_0" />
+      <Action ID="RemoveCollisionObject" object_id="object_0" />
       <SubTree ID="Open Gripper" _collapsed="true" />
       <SubTree ID="Take Scene Camera Snapshot" _collapsed="true" />
       <Action
