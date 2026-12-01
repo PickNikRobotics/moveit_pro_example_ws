@@ -69,6 +69,9 @@ repos:
     rev: v3.14.1
     hooks:
       - id: markdown-link-check
+        # Treat 503 as alive: github.com blob links intermittently return it on CI runners, and
+        # the hook retries only 429. A removed page still returns 404 and fails.
+        args: [--alive, "200,503"]
 
   # NOTE: Broken on arm64. Will need to bump once https://github.com/hadolint/hadolint/issues/840 is fixed.
   - repo: https://github.com/hadolint/hadolint
