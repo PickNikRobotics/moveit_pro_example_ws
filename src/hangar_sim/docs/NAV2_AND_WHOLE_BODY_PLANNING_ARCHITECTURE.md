@@ -53,12 +53,18 @@ mj_world ── map ── odom ── ridgeback_base_link ── (robot_state_p
 | --- | --- | --- |
 | `mj_world → map` | static identity | Anchors the Nav2 map to the simulated world. |
 | `map → odom` | beluga AMCL (default), slam_toolbox with `slam:=true`, or a static identity when both are off | The localization correction. |
-| `odom → ridgeback_base_link` | MuJoCo's odom publisher (`odom_publish_tf`) | Ground truth: `odom` coincides with `mj_world`. The only edge that places the robot. |
+| `odom → ridgeback_base_link` | Fuse `state_estimator` (`config/fuse/fuse.yaml`, `publish_tf`) | Wheel odometry fused with the IMU, so it drifts from ground truth as the base drives. The only edge that places the robot. |
 | `odom → world` | static identity | Alias for Objectives and the UI that still name `world`. Not a separate frame. |
 
-`odom_planar` is off, so the odom edge carries the base's 0.0251 m ride height. The MJCF base moves only in x, y and yaw, so the pose stays planar without it. With `odom_planar` on, every link would sit 2.5 cm below where the MoveIt Pro Simulator has it; `test/test_base_geometry.py` and the integration test fail on that.
+The odom edge carries the base's 0.0251 m ride height: the launch file sets Fuse's initial z from the MJCF base anchor, and resets copy it from MuJoCo's ground truth, which has `odom_planar` off. The MJCF base moves only in x, y and yaw, so the pose stays planar without it. With `odom_planar` on, every link would sit 2.5 cm below where the MoveIt Pro Simulator has it after a reset; `test/test_base_geometry.py` fails on that.
 
-MuJoCo also publishes `/odom` (`nav_msgs/Odometry`), which Nav2's `bt_navigator` and `controller_server` consume (`params/nav2_params.yaml`). It is exact, so there is no state estimator: AMCL corrects `map → odom` against the map, and nothing corrects `odom` itself.
+Odometry topics:
+
+- `/odom`: `src/wheel_odometry.cpp` integrates the measured wheel velocities from `/joint_states`, so it runs whichever controller drives the wheels. Fuse fuses it with `/imu_sensor_broadcaster/imu`.
+- `/odom_filtered`: Fuse's estimate, which Nav2's `bt_navigator` and `controller_server` consume (`params/nav2_params.yaml`).
+- `/ground_truth/odom`: MuJoCo's exact base pose, published without TF. It initializes the wheel odometry, and `Reset MuJoCo Sim` calls `/reset_fuse_odometry/reset` to re-seed the wheel odometry and Fuse from it after the keyframe reset; the node also seeds both once at startup. Reset the simulation only through that Objective, and run it after a `state_estimator` respawn (`use_respawn:=true`), which restarts Fuse at its configured origin.
+
+AMCL corrects `map → odom` against the map; Fuse's drift in `odom` is what it corrects.
 
 ## Whole-body motion
 
@@ -81,7 +87,7 @@ Nav2 runs in `nav2_container` from `launch/sim/navigation_launch.py`:
 - Sensing: `script/lidar_flattener.py` turns the two simulated TIM571 point clouds into `/scan_front` and `/scan_rear`, which the laser filters, AMCL, slam_toolbox and the costmaps consume.
 - Control: MPPI (`FollowPath`). The velocity smoother publishes unstamped body-frame twists on `/platform_velocity_controller_nav2/cmd_vel_unstamped`.
 
-`platform_velocity_controller_nav2` is a `clearpath_mecanum_drive_controller/MecanumDriveController` (vendored in `src/external_dependencies`) with `body_frame_control: true`. Its odometry output is unused, since MuJoCo's `/odom` is the reference.
+`platform_velocity_controller_nav2` is a `clearpath_mecanum_drive_controller/MecanumDriveController` (vendored in `src/external_dependencies`) with `body_frame_control: true`. Its odometry output is unused: `/odom` comes from `wheel_odometry`, which keeps integrating while other controllers drive the wheels.
 
 The Nav Objectives (`Navigate Hangar Loop`, `Navigate to Clicked Point`, `Navigate to Clicked Point with Replanning`, and `Navigate Base to Pose`, the SubTree the manipulation Objectives drive the base with) follow one pattern:
 
@@ -92,7 +98,7 @@ The Nav Objectives (`Navigate Hangar Loop`, `Navigate to Clicked Point`, `Naviga
 
 Step 4 is what lets a whole-body Objective run right after navigation. After a failed clicked-point navigation, the next whole-body Objective's own `SwitchController` hands the wheels back. Planning reads the robot pose from TF, so it starts wherever Nav2 left the base, with no state to reset.
 
-`Localize Robot` asks the operator to place a marker on the robot. The marker works in the robot model frame, `odom`. In sim it starts at `odom → ridgeback_base_link`, which is the simulated ground truth, and `odom` coincides with `map`, so accepting it unmoved seeds AMCL with the true pose.
+`Localize Robot` asks the operator to place a marker on the robot. The marker works in the robot model frame, `odom`. In sim it starts at `odom → ridgeback_base_link`, Fuse's estimate, which `Reset MuJoCo Sim` re-seeds from the simulated ground truth, so right after a reset accepting it unmoved seeds AMCL with the true pose.
 
 ## Base teleoperation
 
@@ -101,7 +107,7 @@ Step 4 is what lets a whole-body Objective run right after navigation. After a f
 ## Known gaps
 
 - **No hangar geometry in the planning scene.** The URDF holds the robot only, and the planning scene has no static model of the hangar or the aircraft. Each Objective that plans a whole-body path near the aircraft captures a wrist-camera point cloud into the octomap right before planning, so the hangar is seen only through that capture: anything outside the camera's view at that moment is invisible to the collision check.
-- **AMCL sits several centimeters off the simulated truth.** The true `map → odom` is the identity, but AMCL has been measured at 5–12 cm and up to 3.4° off, including right after startup. Once that failed the localization check after whole-body motion, with the rear lidar fitting 47.7% of beams against a 50% threshold; seeding AMCL with the true pose recovered it. The cause is not yet known.
+- **AMCL sits several centimeters off the simulated truth.** With ground-truth odometry, where the true `map → odom` is the identity, AMCL was measured at 5–12 cm and up to 3.4° off, including right after startup. Once that failed the localization check after whole-body motion, with the rear lidar fitting 47.7% of beams against a 50% threshold; seeding AMCL with the true pose recovered it. The cause is not yet known.
 
 ## Diagnostics
 

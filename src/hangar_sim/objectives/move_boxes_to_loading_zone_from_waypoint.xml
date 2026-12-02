@@ -30,7 +30,7 @@
       -->
       <Action
         ID="Script"
-        code="picked_box := false; graspable_candidate_count := 0"
+        code="picked_box := false; graspable_candidate_count := 0; released_box := false"
       />
       <Action
         ID="MoveGripperAction"
@@ -247,6 +247,8 @@
               >
                 <Decorator ID="Inverter">
                   <Control ID="Sequence">
+                    <!--A completed release ends candidate recovery even if the gripper retreat fails.-->
+                    <Action ID="ScriptCondition" code="!released_box" />
                     <!--
                       `grasp_link` sits exactly at the suction-cup tip plane
                       (vacuum_urdf.xacro places it at the collision-mesh tip),
@@ -847,39 +849,75 @@
                       timeout="10.000000"
                       gripper_command_action_name="/vacuum_gripper/gripper_cmd"
                     />
-                    <!--Lift the gripper off the released box with the arm alone before the next drive, so the
+                    <Action
+                      ID="Script"
+                      code="released_box := true; placed_count := placed_count + 1; picked_box := true"
+                    />
+                    <Control
+                      ID="Fallback"
+                      name="Retreat or record the released box and fail"
+                    >
+                      <Control
+                        ID="Sequence"
+                        name="Retreat before adding the obstacle"
+                      >
+                        <!--Lift the gripper off the released box with the arm alone before the next drive, so the
                       base does not drag the cups across it.-->
-                    <Action
-                      ID="CreatePoseStamped"
-                      reference_frame="grasp_link"
-                      pose_stamped="{lift_pose}"
-                      position_xyz="0;0;-0.15"
-                    />
-                    <Action ID="ResetPoseStampedVector" vector="{lift_path}" />
-                    <Action
-                      ID="PushBackVector"
-                      input_vector="{lift_path}"
-                      element="{lift_pose}"
-                      output_vector="{lift_path}"
-                    />
-                    <Action
-                      ID="PlanCartesianPath"
-                      blending_radius="0.020000"
-                      ik_cartesian_space_density="0.010000"
-                      ik_joint_space_density="0.100000"
-                      joint_trajectory_msg="{joint_trajectory_msg}"
-                      path="{lift_path}"
-                      planning_group_name="arm_only"
-                      cartesian_constraint="[{constraint_type: position_and_orientation}]"
-                      tip_links="grasp_link"
-                      trajectory_timing="[{mode: time_optimal}]"
-                    />
-                    <Action
-                      ID="ExecuteTrajectory"
-                      execution_pipeline="jtc"
-                      controller_action_name="/joint_trajectory_controller/follow_joint_trajectory"
-                      joint_trajectory_msg="{joint_trajectory_msg}"
-                    />
+                        <Action
+                          ID="CreatePoseStamped"
+                          reference_frame="grasp_link"
+                          pose_stamped="{lift_pose}"
+                          position_xyz="0;0;-0.15"
+                        />
+                        <Action
+                          ID="ResetPoseStampedVector"
+                          vector="{lift_path}"
+                        />
+                        <Action
+                          ID="PushBackVector"
+                          input_vector="{lift_path}"
+                          element="{lift_pose}"
+                          output_vector="{lift_path}"
+                        />
+                        <Action
+                          ID="PlanCartesianPath"
+                          blending_radius="0.020000"
+                          ik_cartesian_space_density="0.010000"
+                          ik_joint_space_density="0.100000"
+                          joint_trajectory_msg="{joint_trajectory_msg}"
+                          path="{lift_path}"
+                          planning_group_name="arm_only"
+                          cartesian_constraint="[{constraint_type: position_and_orientation}]"
+                          tip_links="grasp_link"
+                          trajectory_timing="[{mode: time_optimal}]"
+                        />
+                        <Action
+                          ID="ExecuteTrajectory"
+                          execution_pipeline="jtc"
+                          controller_action_name="/joint_trajectory_controller/follow_joint_trajectory"
+                          joint_trajectory_msg="{joint_trajectory_msg}"
+                        />
+                      </Control>
+                      <Control
+                        ID="Sequence"
+                        name="Record a completed release after retreat failure"
+                      >
+                        <Action
+                          ID="AddCollisionMesh"
+                          object_id="{placed_box_id}"
+                          mesh_file_path="package://hangar_sim/objectives/box.stl"
+                          pose="{placed_box_pose}"
+                          scale="1;1;1"
+                          overwrite="true"
+                        />
+                        <Action
+                          ID="LogMessage"
+                          log_level="error"
+                          message="Released the box, but the gripper could not retreat from it, so no further boxes were attempted. Run Reset MuJoCo Sim before running again."
+                        />
+                        <Action ID="AlwaysFailure" />
+                      </Control>
+                    </Control>
                     <!--Add the placed box only now: the place and lift plans end and start with the cups on
                       its top face. Later plans stay clear of it.-->
                     <Action
@@ -890,16 +928,6 @@
                       scale="1;1;1"
                       overwrite="true"
                     />
-                    <Action
-                      ID="Script"
-                      code="placed_count := placed_count + 1"
-                    />
-                    <!--
-                      A full pick+place cycle completed. The parent Objective reads
-                      picked_box to decide whether to continue the outer loop or exit
-                      cleanly when both view waypoints stop yielding picks.
-                    -->
-                    <Action ID="Script" code="picked_box := true" />
                   </Control>
                 </Decorator>
               </Decorator>
@@ -920,6 +948,8 @@
               code="graspable_candidate_count == 0"
             />
             <Control ID="Sequence">
+              <!--After a release, the failing step (the retreat or the obstacle update) reports its own cause.-->
+              <Action ID="ScriptCondition" code="!released_box" />
               <Action
                 ID="LogMessage"
                 log_level="error"

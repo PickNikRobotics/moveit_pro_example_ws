@@ -24,8 +24,8 @@ hardware:
           path: "config/moveit/joint_limits.yaml"
       - mujoco_model: "description/hangar_scene.xml"
       - mujoco_viewer: false  # set to true locally to open the MuJoCo viewer window
-      # Publishes /odom messages for Nav2 and the odom -> ridgeback_base_link TF edge,
-      # which is the only transform that places the robot (the URDF is rooted there).
+      # Publishes MuJoCo's ground-truth base pose on /ground_truth/odom, without TF, which
+      # wheel_odometry starts from and Reset MuJoCo Sim re-seeds Fuse from.
       # Rebuild hangar_sim after changing this value.
       - publish_odom: true
       # Publishes the forward stereo pair for visual odometry. Off because it adds two unusable entries to the

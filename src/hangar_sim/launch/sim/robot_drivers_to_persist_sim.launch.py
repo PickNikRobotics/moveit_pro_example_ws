@@ -320,7 +320,7 @@ def generate_launch_description():
     )
 
     # Static TF keeping 'world' as an alias of 'odom', MoveIt's planning frame. The
-    # robot is placed by MuJoCo's odom -> ridgeback_base_link edge, and Objectives
+    # robot is placed by Fuse's odom -> ridgeback_base_link edge, and Objectives
     # and the UI (pose-utils.ts) still name 'world' for poses, which this link keeps
     # transformable to 'odom' and 'map'.
     static_tf_odom_to_world = Node(
@@ -515,6 +515,7 @@ def generate_launch_description():
                     ],
                     "wheel_radius": 0.0756,
                     "wheel_geometry": 0.59,
+                    "use_sim_time": use_sim_time,
                 }
             ],
         )
@@ -524,6 +525,8 @@ def generate_launch_description():
             package="fuse_optimizers",
             executable="fixed_lag_smoother_node",
             name="state_estimator",
+            respawn=use_respawn,
+            respawn_delay=2.0,
             output="screen",
             parameters=[
                 fuse_path,
@@ -539,6 +542,7 @@ def generate_launch_description():
             package="hangar_sim",
             executable="reset_fuse_odometry.py",
             output="screen",
+            parameters=[{"use_sim_time": use_sim_time}],
         )
     )
     ld.add_action(static_tf_world_to_map)

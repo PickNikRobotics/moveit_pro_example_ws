@@ -46,7 +46,7 @@ state_estimator:
       initial_sigma: [0.1, 0.1, 0.001, 0.01, 0.01, 0.1, 0.1, 0.1, 0.001, 0.01, 0.01, 0.1, 0.001, 0.001, 0.001]
 
     # Wheel odometry — provides translation (x, y) and yaw
-    # Using differential mode because platform_velocity_controller/odom is
+    # Using differential mode because /odom (wheel_odometry) is
     # wheel-integrated odometry that drifts over time. Differential mode fuses
     # only the relative change between consecutive messages, preventing
     # accumulated drift from corrupting the estimate.
@@ -65,7 +65,7 @@ state_estimator:
       differential: true
       independent: false
       use_twist_covariance: true
-      # ~/odom arrives at ~390 Hz, not the configured 50; unthrottled the optimizer falls behind and odom_filtered freezes.
+      # Bounds the optimizer's input rate; unthrottled it falls behind and odom_filtered freezes.
       throttle_period: 0.02
 
     # IMU sensor — provides orientation and yaw rate

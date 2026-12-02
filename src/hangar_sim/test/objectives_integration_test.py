@@ -342,9 +342,10 @@ def test_base_link_has_single_tf_parent(
     Regression guard for the three-parent TF conflict (MuJoCo lidar fill-in
     chain, MuJoCo odom TF, and robot_state_publisher all claiming the frame),
     which made the robot oscillate below base_link in the web UI.
-    MuJoCo's odom publisher owns the edge, since the URDF is rooted at
-    ridgeback_base_link; a second parent appearing here means another MuJoCo TF
-    publisher was re-enabled (check base_link_name in the ros2_control xacro).
+    Fuse's state_estimator owns the edge, since the URDF is rooted at
+    ridgeback_base_link; a second parent appearing here means a MuJoCo TF
+    publisher was re-enabled (check odom_publish_tf and base_link_name in the
+    ros2_control xacro).
     """
     node = execute_objective_resource.node
     parents: set[str] = set()
@@ -389,12 +390,12 @@ def test_base_link_has_single_tf_parent(
     node.destroy_subscription(subscription)
     node.destroy_subscription(odom_subscription)
     assert parents == {"odom"}, (
-        f"Expected MuJoCo's odom as the sole TF parent of {BASE_LINK_FRAME}, "
+        f"Expected Fuse's odom as the sole TF parent of {BASE_LINK_FRAME}, "
         f"saw parents: {sorted(parents)}"
     )
     assert (
         odom_z_samples
-    ), "No /odom messages observed; MuJoCo odom publisher may be off."
+    ), "No /odom messages observed; the wheel_odometry node may be off."
     ride_height = _mjcf_base_ride_height()
     assert all(abs(z - ride_height) < 1e-6 for z in odom_z_samples), (
         f"/odom pose z should stay at the MJCF base's {ride_height:.6f} m ride "
@@ -405,7 +406,7 @@ def test_base_link_has_single_tf_parent(
 
 # --- Placed-box obstacles ---
 #
-# Register each placed box only after release and gripper lift, so its obstacle cannot block the descent or lift. Exercise the real placement bookkeeping against the live planning scene, replacing motion and release with checked stand-ins.
+# Register released boxes after retreat or retreat failure. Exercise the real placement bookkeeping against the live planning scene, replacing motion and release with checked stand-ins.
 OBJECTIVES_DIR = Path(__file__).parent.parent / "objectives"
 SUCCEED = '<Action ID="AlwaysSuccess" />'
 FAIL = '<Action ID="AlwaysFailure" />'
@@ -502,7 +503,9 @@ def _place_two_boxes_xml(hover: str, release: str, lift: str) -> str:
 
     return _objective_xml(
         place_pose,
-        ET.Element("Action", ID="Script", code="placed_count := 0"),
+        ET.Element(
+            "Action", ID="Script", code="placed_count := 0; released_box := false"
+        ),
         placement(NO_CURRENT_BOX, NO_CURRENT_BOX, NO_CURRENT_BOX),
         placement(hover, release, lift),
     )
@@ -589,13 +592,13 @@ def _test_scene_objects(
             _checked_stand_in(HOVER_MARKER, SUCCEED),
             _checked_stand_in(RELEASE_MARKER, SUCCEED),
             _checked_stand_in(LIFT_MARKER, FAIL),
-            PLACED_BOXES[:1],
+            PLACED_BOXES,
             (HOVER_MARKER, RELEASE_MARKER, LIFT_MARKER),
         ),
     ],
     ids=["placed", "hover_fails", "release_fails", "lift_fails"],
 )
-def test_box_obstacle_is_added_only_after_release_and_lift(
+def test_box_obstacle_is_retained_after_release(
     hover: str,
     release: str,
     lift: str,
@@ -603,7 +606,7 @@ def test_box_obstacle_is_added_only_after_release_and_lift(
     expected_markers: tuple[str, ...],
     execute_objective_resource: ExecuteObjectiveResource,
 ) -> None:
-    """Register completed placements, preserving prior boxes when hover, release or lift fails."""
+    """Preserve prior boxes on failure and register a released box even if its retreat fails."""
     try:
         result = _run_objective_xml(
             execute_objective_resource, _place_two_boxes_xml(hover, release, lift)
@@ -628,7 +631,9 @@ def test_box_obstacle_is_added_only_after_release_and_lift(
             if primary_error is None:
                 raise
             print(f"placed_box cleanup failed: {cleanup_error}")
-    placed = expected_boxes == PLACED_BOXES
+    placed = expected_boxes == PLACED_BOXES and lift == _checked_stand_in(
+        LIFT_MARKER, SUCCEED
+    )
     assert (
         result.error_code.val == MoveItErrorCodes.SUCCESS
     ) == placed, result.error_message
@@ -674,3 +679,260 @@ def test_all_objectives(
             f"Objective '{objective_id}' hit an unexpected error during {mode}: "
             f"{type(e).__name__}: {e}"
         )
+
+
+@pytest.mark.parametrize("fail_after_release", [True, False])
+def test_detection_loop_stops_after_release(
+    fail_after_release: bool,
+    execute_objective_resource: ExecuteObjectiveResource,
+) -> None:
+    """A failed post-release retreat records the placement and never enters a second pick."""
+    root = ET.parse(OBJECTIVES_DIR / "move_boxes_to_loading_zone_from_waypoint.xml")
+    # The real pick-loop Fallback decides whether a failed attempt fails the SubTree.
+    loop_path = "./Decorator[@ID='Inverter']/Decorator[@ID='ForEach'][@vector_in='{graspable_objects}']"
+    pick_loop = next(
+        (
+            node
+            for node in root.iter("Control")
+            if node.get("ID") == "Fallback" and node.find(loop_path) is not None
+        ),
+        None,
+    )
+    assert (
+        pick_loop is not None
+    ), "Move Boxes has no Fallback around the graspable_objects ForEach"
+    pick_loop = copy.deepcopy(pick_loop)
+    loop = pick_loop.find(loop_path)
+    assert loop is not None
+    attempt = loop.find("./Decorator/Control")
+    assert attempt is not None
+    # Keep the real retry controls, release guard and placement bookkeeping; no robot motion is performed.
+    replacements = {
+        "PlanCartesianPath",
+        "ExecuteTrajectory",
+        "GetCurrentPlanningScene",
+        "GenerateVacuumGraspPoses",
+        "ResetPoseStampedVector",
+        "ResetVector",
+        "PushBackVector",
+        "OverridePoseOrientation",
+        "CropPosesInBox",
+        "GetSizeOfVector",
+        "AveragePoseStampedVector",
+        "TransformPose",
+        "InitializeMTCTask",
+        "SetupMTCCurrentState",
+        "SetupMTCSetCollisionRule",
+        "SetupMTCBatchPathIK",
+        "ValidateTrajectory",
+    }
+    for parent in list(loop.iter()):
+        for index, child in enumerate(list(parent)):
+            node_id = child.get("ID")
+            if (
+                node_id == "Parallel"
+                or child.tag == "SubTree"
+                or node_id in replacements
+            ):
+                parent[index] = ET.fromstring(SUCCEED)
+            elif node_id == "CreatePoseStamped":
+                parent[index] = ET.fromstring(SUCCEED)
+            elif node_id == "MoveGripperAction":
+                parent[index] = ET.fromstring(SUCCEED)
+            elif node_id == "ForEach":
+                parent[index] = ET.fromstring(SUCCEED)
+            elif node_id == "ScriptCondition" and child.get("code") != "!released_box":
+                parent[index] = ET.fromstring(SUCCEED)
+    # The count is placed after the actual guard, so a prevented second attempt cannot increment it.
+    insertion = 1 if len(attempt) and attempt[0].get("code") == "!released_box" else 0
+    attempt.insert(
+        insertion,
+        ET.Element("Action", ID="Script", code="attempt_count := attempt_count + 1"),
+    )
+    retreat = loop.find(".//Control[@name='Retreat before adding the obstacle']")
+    assert retreat is not None
+    retreat.clear()
+    retreat.set("ID", "Sequence")
+    retreat.append(ET.fromstring(FAIL if fail_after_release else SUCCEED))
+    setup = [
+        ET.Element(
+            "Action",
+            ID="Script",
+            code="placed_count := 0; picked_box := false; released_box := false; graspable_candidate_count := 0; attempt_count := 0; candidate := 1",
+        ),
+        ET.Element("Action", ID="ResetVector", vector="{graspable_objects}"),
+        ET.Element(
+            "Action",
+            ID="PushBackVector",
+            input_vector="{graspable_objects}",
+            element="{candidate}",
+            output_vector="{graspable_objects}",
+        ),
+        ET.Element(
+            "Action",
+            ID="PushBackVector",
+            input_vector="{graspable_objects}",
+            element="{candidate}",
+            output_vector="{graspable_objects}",
+        ),
+        ET.Element(
+            "Action",
+            ID="CreatePoseStamped",
+            reference_frame="world",
+            position_xyz="-4.5;8.4;0.125",
+            pose_stamped="{placed_box_pose}",
+        ),
+    ]
+    outcome = (
+        ET.Element("Decorator", ID="Inverter")
+        if fail_after_release
+        else ET.Element("Control", ID="Sequence")
+    )
+    outcome.append(pick_loop)
+    check = ET.Element(
+        "Action",
+        ID="ScriptCondition",
+        code="attempt_count == 1 && placed_count == 1 && picked_box && released_box",
+    )
+    try:
+        assert "placed_box_0" not in _test_scene_objects(execute_objective_resource)
+        result = _run_objective_xml(
+            execute_objective_resource, _objective_xml(*setup, outcome, check)
+        )
+        assert result.error_code.val == MoveItErrorCodes.SUCCESS, result.error_message
+        # Both the clean and the failed retreat must leave the released box in the scene.
+        assert "placed_box_0" in _test_scene_objects(execute_objective_resource)
+    finally:
+        primary_error = sys.exc_info()[1]
+        try:
+            cleanup = _run_objective_xml(
+                execute_objective_resource,
+                _objective_xml(
+                    ET.Element(
+                        "Action", ID="RemoveCollisionObject", object_id="placed_box_0"
+                    )
+                ),
+            )
+            assert (
+                cleanup.error_code.val == MoveItErrorCodes.SUCCESS
+            ), cleanup.error_message
+        except Exception as cleanup_error:
+            if primary_error is None:
+                raise
+            print(f"placed_box cleanup failed: {cleanup_error}")
+
+
+def test_rejected_whole_body_trajectory_never_executes(
+    execute_objective_resource: ExecuteObjectiveResource,
+) -> None:
+    """An obstacle intersecting the chassis prevents the post-validation execution marker."""
+    root = ET.parse(OBJECTIVES_DIR / "move_tip_forward_-_whole_body.xml")
+    sequence = root.find("./BehaviorTree/Control")
+    assert sequence is not None
+    steps = list(sequence)
+    plan = next(node for node in steps if node.get("ID") == "PlanCartesianPath")
+    plan_index = steps.index(plan)
+    # Use the real plan, scene fetch and validation, omitting perception and replacing execution with a marker.
+    tested = copy.deepcopy(steps[plan_index:])
+    for index, node in enumerate(tested):
+        if node.get("ID") == "ExecuteTrajectory":
+            tested[index] = ET.Element("Action", ID="Script", code="executed := true")
+    scene_index = next(
+        (
+            index
+            for index, node in enumerate(tested)
+            if node.get("ID") == "GetCurrentPlanningScene"
+        ),
+        None,
+    )
+    assert (
+        scene_index is not None
+    ), "Move Tip Forward - Whole Body fetches no planning scene after planning"
+    # Planning and the scene fetch must succeed, so only validation can stop the marker.
+    plan_and_scene, validate_and_execute = (
+        tested[: scene_index + 1],
+        tested[scene_index + 1 :],
+    )
+    obstacle = "validation_test_chassis"
+    start = [
+        ET.Element("Action", ID="ResetPlanningSceneObjects"),
+        ET.Element("Action", ID="Script", code="executed := false"),
+        ET.Element(
+            "Action",
+            ID="CreatePoseStamped",
+            reference_frame="grasp_link",
+            position_xyz="0;0;0.03",
+            pose_stamped="{target_pose}",
+        ),
+        ET.Element(
+            "Action",
+            ID="TransformPoseFrame",
+            input_pose="{target_pose}",
+            target_frame_id="world",
+            output_pose="{target_pose}",
+        ),
+        ET.Element("Action", ID="ResetVector", vector="{path}"),
+        ET.Element(
+            "Action",
+            ID="PushBackVector",
+            input_vector="{path}",
+            element="{target_pose}",
+            output_vector="{path}",
+        ),
+    ]
+    add_obstacle = [
+        ET.Element(
+            "Action",
+            ID="CreatePoseStamped",
+            reference_frame="chassis_link",
+            pose_stamped="{obstacle_pose}",
+        ),
+        ET.Element(
+            "Action",
+            ID="AddCollisionMesh",
+            object_id=obstacle,
+            mesh_file_path="package://hangar_sim/objectives/box.stl",
+            pose="{obstacle_pose}",
+            scale="1;1;1",
+            overwrite="true",
+        ),
+    ]
+    # Control: the same trajectory validates and reaches the marker before the obstacle exists.
+    control = copy.deepcopy(validate_and_execute) + [
+        ET.Element("Action", ID="ScriptCondition", code="executed"),
+        ET.Element("Action", ID="Script", code="executed := false"),
+    ]
+    attempt = ET.Element("Control", ID="Sequence")
+    attempt.extend(validate_and_execute)
+    expect_failure = ET.Element("Decorator", ID="Inverter")
+    expect_failure.append(attempt)
+    try:
+        result = _run_objective_xml(
+            execute_objective_resource,
+            _objective_xml(
+                *start,
+                *plan_and_scene,
+                *control,
+                *add_obstacle,
+                *copy.deepcopy(plan_and_scene[1:]),
+                expect_failure,
+                ET.Element("Action", ID="ScriptCondition", code="!executed"),
+            ),
+        )
+        assert result.error_code.val == MoveItErrorCodes.SUCCESS, result.error_message
+    finally:
+        primary_error = sys.exc_info()[1]
+        try:
+            cleanup = _run_objective_xml(
+                execute_objective_resource,
+                _objective_xml(
+                    ET.Element("Action", ID="RemoveCollisionObject", object_id=obstacle)
+                ),
+            )
+            assert (
+                cleanup.error_code.val == MoveItErrorCodes.SUCCESS
+            ), cleanup.error_message
+        except Exception as cleanup_error:
+            if primary_error is None:
+                raise
+            print(f"{obstacle} cleanup failed: {cleanup_error}")

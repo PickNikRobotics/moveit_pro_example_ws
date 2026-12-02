@@ -51,7 +51,7 @@ bt_navigator:
     use_sim_time: True
     global_frame: map
     robot_base_frame: ridgeback_base_link
-    # MuJoCo's ground-truth base odometry.
+    # Fuse's estimate from wheel odometry and the IMU.
     odom_topic: /odom_filtered
     bt_loop_duration: 10
     default_server_timeout: 20

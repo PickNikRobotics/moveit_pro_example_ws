@@ -12,7 +12,7 @@
           task="{move_to_pose_task}"
         />
         <Action ID="SetupMTCCurrentState" task="{move_to_pose_task}" />
-        <!--arm_only: the MTC planners keep the base at one pose. Use the whole-body manipulator group once they plan through the mobile base (moveit_pro#24547).-->
+        <!--arm_only: the MTC planners keep the base at one pose. Joint-space pose planning requires an arm-only group.-->
         <Action
           ID="SetupMTCPlanToPose"
           ik_frame="grasp_link"

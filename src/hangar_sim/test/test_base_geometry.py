@@ -106,9 +106,10 @@ def _xacro_property(source: Path, name: str) -> float:
 def _base_anchor_z() -> float:
     """z of the MJCF base body, which the odom TF hands to the URDF root.
 
-    The URDF is rooted at `ridgeback_base_link` and placed only by MuJoCo's
-    odom -> ridgeback_base_link edge, so the MJCF anchor is the URDF's height too.
-    `test_odom_tf_carries_the_ride_height` holds the odom publisher to that.
+    The URDF is rooted at `ridgeback_base_link` and placed only by Fuse's
+    odom -> ridgeback_base_link edge, which starts at this z and is re-seeded from
+    MuJoCo's ground-truth odometry, so the MJCF anchor is the URDF's height too.
+    `test_odom_tf_carries_the_ride_height` holds the ground-truth publisher to that.
     """
     worldbody = ET.parse(MJCF).getroot().find("worldbody")
     assert worldbody is not None, f"{MJCF.name} has no <worldbody>"
@@ -287,8 +288,9 @@ def test_odom_tf_carries_the_ride_height() -> None:
     assert param("odom_topic") == "/ground_truth/odom"
     assert param("odom_child_frame") == "ridgeback_base_link"
     assert param("odom_planar") == "false", (
-        "odom_planar zeroes z in the odom -> ridgeback_base_link TF, which drops every "
-        f"link {_base_anchor_z():.4f} m below where MuJoCo simulates it."
+        "odom_planar zeroes z in /ground_truth/odom, which resets copy into the "
+        "odom -> ridgeback_base_link TF, dropping every link "
+        f"{_base_anchor_z():.4f} m below where MuJoCo simulates it."
     )
 
     # Without odom_planar, the base itself must have no z, roll or pitch DOF to report.
@@ -453,3 +455,22 @@ def test_reset_seeds_amcl_at_the_keyframe_base_pose() -> None:
     # A mismatch seeds AMCL away from where the reset put the robot.
     assert (x, y) == pytest.approx((keyframe_x, keyframe_y), abs=TOLERANCE_M)
     assert yaw == pytest.approx(keyframe_yaw, abs=1e-5)
+
+
+def test_mobile_base_srdf_matches_physics_geometry() -> None:
+    """Whole-body replay must use the same wheel radius and axle offsets as physics."""
+    base = ET.parse(
+        Path(__file__).resolve().parent.parent / "config/moveit/picknik_ur.srdf"
+    ).find("mobile_base")
+    assert base is not None
+    assert float(base.get("wheel_radius")) == pytest.approx(_rolling_radius(), abs=1e-4)
+    model = ET.parse(MJCF)
+    rear = model.find(".//body[@name='rear_left_wheel_link']")
+    front = model.find(".//body[@name='front_left_wheel_link']")
+    assert rear is not None and front is not None
+    rear_xyz = list(map(float, rear.get("pos").split()))
+    front_xyz = list(map(float, front.get("pos").split()))
+    assert float(base.get("half_wheelbase")) == pytest.approx(
+        abs(rear_xyz[0]), abs=1e-6
+    )
+    assert float(base.get("half_track")) == pytest.approx(abs(front_xyz[1]), abs=1e-6)

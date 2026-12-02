@@ -33,38 +33,10 @@
         waypoint_name="Look at Plane"
       />
       <!--The planning scene holds no hangar geometry, so plan validation sees the aircraft only through this capture: put the camera's view, without the floor, into the octomap.-->
-      <SubTree ID="Clear Snapshot" _collapsed="true" />
-      <!--Get a point cloud and crop it to the area of interest-->
-      <Action
-        ID="GetPointCloud"
-        topic_name="/wrist_camera/points"
-        message_out="{point_cloud}"
-        publisher_timeout_sec="5.000000"
-        message_timeout_sec="5.000000"
-      />
-      <Action
-        ID="TransformPointCloudFrame"
-        input_cloud="{point_cloud}"
-        output_cloud="{point_cloud}"
-        target_frame="world"
-      />
-      <Action
-        ID="CreatePoseStamped"
-        reference_frame="world"
-        pose_stamped="{scene_crop_center}"
-        position_xyz="0;0;2.05"
-      />
-      <Action
-        ID="CropPointsInBox"
-        crop_box_centroid_pose="{scene_crop_center}"
+      <SubTree
+        ID="Capture Scene"
+        _collapsed="true"
         point_cloud="{point_cloud}"
-        point_cloud_cropped="{scene_cloud}"
-        crop_box_size="100;100;4"
-      />
-      <Action
-        ID="UpdatePlanningSceneService"
-        point_cloud="{scene_cloud}"
-        point_cloud_service="/point_cloud_service"
       />
       <Action
         ID="CreatePoseStamped"
