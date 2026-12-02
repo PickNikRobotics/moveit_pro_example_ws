@@ -25,6 +25,14 @@
             wait_for_server_available_timeout="3.000000"
             keyframe_name="default"
           />
+          <Decorator ID="Delay" delay_msec="200">
+            <Action
+              ID="CallTriggerService"
+              service_name="/reset_fuse_odometry/reset"
+              response_timeout="12.0"
+              wait_for_server_available_timeout="5.0"
+            />
+          </Decorator>
           <Action ID="ClearSnapshot" />
           <!--AMCL keeps its pre-reset estimate after the robot jumps. The base pose of the `default`
             keyframe in hangar_scene.xml, in map (mj_world to map is the identity);

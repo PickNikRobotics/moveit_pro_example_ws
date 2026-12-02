@@ -3,6 +3,17 @@ project(hangar_sim)
 
 find_package(ament_cmake REQUIRED)
 find_package(picknik_accessories REQUIRED)
+find_package(clearpath_mecanum_drive_controller REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
+
+add_executable(wheel_odometry src/wheel_odometry.cpp)
+target_compile_features(wheel_odometry PRIVATE cxx_std_20)
+target_link_libraries(wheel_odometry clearpath_mecanum_drive_controller::clearpath_mecanum_drive_controller)
+ament_target_dependencies(wheel_odometry rclcpp sensor_msgs nav_msgs std_srvs)
+install(TARGETS wheel_odometry DESTINATION lib/${PROJECT_NAME})
 
 install(
   DIRECTORY
@@ -19,6 +30,7 @@ install(
 
 install(PROGRAMS
   script/lidar_flattener.py
+  script/reset_fuse_odometry.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

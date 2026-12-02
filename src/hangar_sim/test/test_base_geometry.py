@@ -283,7 +283,8 @@ def test_odom_tf_carries_the_ride_height() -> None:
         match = re.search(rf'<param name="{name}">([^<]*)</param>', control)
         return match.group(1).strip() if match else None
 
-    assert param("odom_publish_tf") == "true"
+    assert param("odom_publish_tf") == "false"
+    assert param("odom_topic") == "/ground_truth/odom"
     assert param("odom_child_frame") == "ridgeback_base_link"
     assert param("odom_planar") == "false", (
         "odom_planar zeroes z in the odom -> ridgeback_base_link TF, which drops every "

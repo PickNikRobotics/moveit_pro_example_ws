@@ -16,7 +16,14 @@
   <depend>tf2_ros</depend>
 
   <exec_depend>admittance_controller</exec_depend>
-  <exec_depend>clearpath_mecanum_drive_controller</exec_depend>
+  <depend>clearpath_mecanum_drive_controller</depend>
+  <depend>rclcpp</depend>
+  <depend>nav_msgs</depend>
+  <depend>std_srvs</depend>
+  <exec_depend>fuse_msgs</exec_depend>
+  <exec_depend>fuse_optimizers</exec_depend>
+  <exec_depend>fuse_models</exec_depend>
+  <exec_depend>fuse_loss</exec_depend>
   <exec_depend>moveit_occupancy_map</exec_depend>
   <exec_depend>moveit_studio_agent</exec_depend>
   <exec_depend>moveit_pro_behavior</exec_depend>

@@ -27,6 +27,9 @@
 # POSSIBILITY OF SUCH DAMAGE.
 
 import os
+import xml.etree.ElementTree as ET
+
+import yaml
 
 from ament_index_python.packages import get_package_share_directory
 
@@ -56,6 +59,20 @@ def generate_launch_description():
     # The config directory (Contains the map and the parameters)
     config_dir = get_package_share_directory("hangar_sim")
     config_launch_dir = os.path.join(config_dir, "launch/sim")
+    # Derive the planar base height from its physics anchor instead of duplicating it in estimator configuration.
+    model = ET.parse(os.path.join(config_dir, "description", "ur5e_ridgeback.xml"))
+    anchor = model.find(".//body[@name='base_platform_rotation']")
+    if anchor is None:
+        raise RuntimeError(
+            "Cannot initialize Fuse: MJCF base_platform_rotation is missing. Check ur5e_ridgeback.xml."
+        )
+    height = float(anchor.get("pos", "0 0 0").split()[2])
+    fuse_path = os.path.join(config_dir, "config", "fuse", "fuse.yaml")
+    with open(fuse_path, encoding="utf-8") as stream:
+        initial_state = yaml.safe_load(stream)["state_estimator"]["ros__parameters"][
+            "initial_localization_sensor"
+        ]["initial_state"]
+    initial_state[2] = height
 
     # The following is adapted from: https://github.com/ros-navigation/navigation2/blob/humble/nav2_bringup/launch/bringup_launch.py
     # Contains the launch files that we want to utilize for bringing up Nav2
@@ -483,6 +500,47 @@ def generate_launch_description():
     # ld.add_action(declare_use_rviz_cmd)
     # ld.add_action(rviz_cmd)
 
+    ld.add_action(
+        Node(
+            package="hangar_sim",
+            executable="wheel_odometry",
+            output="screen",
+            parameters=[
+                {
+                    "wheel_names": [
+                        "front_left_wheel",
+                        "rear_left_wheel",
+                        "rear_right_wheel",
+                        "front_right_wheel",
+                    ],
+                    "wheel_radius": 0.0756,
+                    "wheel_geometry": 0.59,
+                }
+            ],
+        )
+    )
+    ld.add_action(
+        Node(
+            package="fuse_optimizers",
+            executable="fixed_lag_smoother_node",
+            name="state_estimator",
+            output="screen",
+            parameters=[
+                fuse_path,
+                {
+                    "use_sim_time": use_sim_time,
+                    "initial_localization_sensor.initial_state": initial_state,
+                },
+            ],
+        )
+    )
+    ld.add_action(
+        Node(
+            package="hangar_sim",
+            executable="reset_fuse_odometry.py",
+            output="screen",
+        )
+    )
     ld.add_action(static_tf_world_to_map)
     ld.add_action(static_tf_odom_to_world)
     ld.add_action(static_tf_map_to_odom)
