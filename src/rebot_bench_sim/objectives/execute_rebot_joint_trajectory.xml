@@ -5,11 +5,21 @@
     _description="Load a saved joint trajectory, check it against the current planning scene, and execute it unchanged."
   >
     <Control ID="Sequence">
-      <Action
-        ID="LoadJointTrajectoryFromYaml"
-        file_path="{file_path}"
-        output="{joint_trajectory_msg}"
-      />
+      <Control ID="Fallback" name="Load the saved trajectory">
+        <Action
+          ID="LoadJointTrajectoryFromYaml"
+          file_path="{file_path}"
+          output="{joint_trajectory_msg}"
+        />
+        <Control ID="Sequence" name="Explain the failed load">
+          <Action
+            ID="LogMessage"
+            log_level="error"
+            message="Could not load the saved joint trajectory. If the file does not exist, run Plan reBot Joint Move from the Raised pose to create it."
+          />
+          <Action ID="AlwaysFailure" />
+        </Control>
+      </Control>
       <Action
         ID="GetCurrentPlanningScene"
         planning_scene_msg="{planning_scene}"
