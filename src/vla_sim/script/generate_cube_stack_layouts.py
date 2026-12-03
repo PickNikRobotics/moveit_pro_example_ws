@@ -71,6 +71,9 @@ MAX_Y = 0.16
 MIN_YAW_DEG = 0.0
 MAX_YAW_DEG = 90.0
 MIN_CENTER_SPACING = 0.07
+# Candidate layouts drawn for one generated layout before giving up; tolerances loose enough to exclude every candidate
+# (for example, --pos-tol 1 --yaw-tol 1) would otherwise loop forever.
+MAX_CANDIDATE_ATTEMPTS = 10_000
 COLORS = ("red", "green", "blue")
 CUBE_PAIRS = (
     ("blue", "green"),
@@ -359,7 +362,7 @@ def generate_layouts(
     generated = []
     for held, target in CUBE_PAIRS:
         for number in range(count):
-            while True:
+            for _ in range(MAX_CANDIDATE_ATTEMPTS):
                 xy, yaws_deg = _draw_layout(
                     lambda low, high: low + engine.random() * (high - low)
                 )
@@ -368,6 +371,12 @@ def generate_layouts(
                 )
                 if not index.matches(layout):
                     break
+            else:
+                raise RuntimeError(
+                    f"No layout for {held} on {target} (layout {number}) avoided the excluded and generated layouts "
+                    f"in {MAX_CANDIDATE_ATTEMPTS} attempts with --pos-tol {pos_tol} and --yaw-tol {yaw_tol}; "
+                    f"the tolerances are too loose for --count {count}."
+                )
             index.add(layout)
             name = f"{prefix}_{slug_for(held, target)}_{number}"
             generated.append(

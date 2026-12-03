@@ -30,15 +30,24 @@
         recording_id="{recording_id}"
       />
       <!--
-        Everything after RecordEpisode sits under this Fallback, so a session that
+        Everything after RecordEpisode is covered by a cleanup, so a session that
         opens is always closed. Leaving one open stalls the whole sweep: the next
-        episode's RecordEpisode finds the Trainer already recording.
+        episode's RecordEpisode finds the Trainer already recording. A start that
+        never opens closes the session and then fails the tree; only an oracle or
+        save failure discards the attempt and lets the sweep continue.
       -->
-      <Control ID="Fallback" name="RecordWithCleanup">
-        <Control ID="Sequence" name="RecordDemonstration">
+      <Control ID="Fallback" name="StartRecordingOrClose">
+        <Control ID="Sequence" name="AwaitEpisodeStart">
           <Action ID="WaitForEpisodeStart" timeout="30.0" />
           <!--Hold still across the frames straddling the start marker.-->
           <Action ID="WaitForDuration" delay_duration="0.5" />
+        </Control>
+        <Decorator ID="ForceFailure">
+          <Action ID="StopRecording" name="Close session that never started" />
+        </Decorator>
+      </Control>
+      <Control ID="Fallback" name="RecordWithCleanup">
+        <Control ID="Sequence" name="RecordDemonstration">
           <SubTree
             ID="Execute Cube-Stack Oracle"
             _collapsed="true"

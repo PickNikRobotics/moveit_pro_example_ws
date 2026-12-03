@@ -557,6 +557,46 @@ def test_like_adds_per_episode_quantiles_the_reference_has(
             )
 
 
+def test_like_adds_episode_quantiles_when_dataset_quantiles_exist(
+    tmp_path: Path,
+) -> None:
+    """Dataset quantiles already in the source do not suppress the per-episode columns it lacks."""
+    reference = tmp_path / "episode_reference"
+    write_dataset(
+        reference,
+        state_joints=ACTION_JOINTS,
+        encoder_info=True,
+        episode_quantiles=True,
+    )
+    source = tmp_path / "source"
+    write_dataset(source, quantiles=True, scalar_fps=True)
+    destination = tmp_path / "narrowed"
+    select_state_joints(source, destination, like=reference, probe=matching_probe)
+
+    assert episode_columns(destination) == episode_columns(reference)
+    source_stats = read_json(source / "meta" / "stats.json")
+    stats = read_json(destination / "meta" / "stats.json")
+    kept = [STATE_JOINTS.index(joint) for joint in ACTION_JOINTS]
+    for stat in QUANTILES:
+        np.testing.assert_allclose(
+            stats["observation.state"][stat],
+            np.array(source_stats["observation.state"][stat])[kept],
+            err_msg=f"dataset {stat} was recomputed",
+        )
+    state = state_values(destination)
+    episodes = pq.read_table(
+        destination / "meta" / "episodes" / "chunk-000" / "file-000.parquet"
+    ).to_pylist()
+    for episode in episodes:
+        rows = state[range(episode["dataset_from_index"], episode["dataset_to_index"])]
+        for stat, q in QUANTILES.items():
+            np.testing.assert_allclose(
+                episode[f"stats/observation.state/{stat}"],
+                np.quantile(rows, q, axis=0),
+                err_msg=stat,
+            )
+
+
 @pytest.mark.parametrize(
     "edit, message",
     [

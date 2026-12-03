@@ -456,15 +456,26 @@ def _backfill_quantiles(
         for path in sorted((reference / "meta" / "episodes").rglob("*.parquet"))
         for name in pq.read_schema(path).names
     }
+    root_columns = {
+        name for path in episode_files for name in pq.read_schema(path).names
+    }
     for key, reference_stat in reference_stats.items():
-        missing = [
-            stat
-            for stat in reference_stat
-            if QUANTILE_STAT.fullmatch(stat) and stat not in stats[key]
+        quantile_stats = [
+            stat for stat in reference_stat if QUANTILE_STAT.fullmatch(stat)
         ]
-        if not missing:
+        # Dataset-level statistics and per-episode columns are checked independently: either
+        # can be absent while the other is present.
+        missing = [stat for stat in quantile_stats if stat not in stats[key]]
+        columns = [
+            stat
+            for stat in quantile_stats
+            if f"stats/{key}/{stat}" in reference_columns
+            and f"stats/{key}/{stat}" not in root_columns
+        ]
+        if not missing and not columns:
             continue
         per_episode = _episode_values(root, key)
+        needed = [stat for stat in quantile_stats if stat in missing or stat in columns]
         quantiles = {
             stat: {
                 episode: np.quantile(
@@ -472,7 +483,7 @@ def _backfill_quantiles(
                 )
                 for episode, values in per_episode.items()
             }
-            for stat in missing
+            for stat in needed
         }
         counts = {episode: len(values) for episode, values in per_episode.items()}
         total = sum(counts.values())
@@ -480,10 +491,7 @@ def _backfill_quantiles(
             stats[key][stat] = (
                 sum(counts[e] * q for e, q in quantiles[stat].items()) / total
             ).tolist()
-        columns = [
-            stat for stat in missing if f"stats/{key}/{stat}" in reference_columns
-        ]
-        for path in episode_files:
+        for path in episode_files if columns else ():
             table = pq.read_table(path)
             episodes = table.column("episode_index").to_pylist()
             for stat in columns:
@@ -495,10 +503,12 @@ def _backfill_quantiles(
                     ),
                 )
             pq.write_table(table, path)
-        log(
-            f"{key}: computed {', '.join(missing)} from {total} frames"
-            + (f"; per-episode columns {', '.join(columns)}" if columns else "")
-        )
+        details = []
+        if missing:
+            details.append(f"computed {', '.join(missing)} from {total} frames")
+        if columns:
+            details.append(f"per-episode columns {', '.join(columns)}")
+        log(f"{key}: " + "; ".join(details))
     _write_json(stats_path, stats)
 
     for key, reference_stat in reference_stats.items():

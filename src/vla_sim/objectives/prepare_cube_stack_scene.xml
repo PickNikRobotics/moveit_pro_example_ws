@@ -20,21 +20,37 @@
         timeout="-1.000000"
         deactivate_controllers="joint_trajectory_admittance_controller;velocity_force_controller"
       />
-      <Action
-        ID="ResetMujocoKeyframe"
-        response_timeout="10.000000"
-        wait_for_server_available_timeout="3.000000"
-        keyframe_name="{keyframe_name}"
-      />
-      <Action
-        ID="SwitchController"
-        activate_controllers="joint_trajectory_admittance_controller"
-        deactivate_controllers="velocity_force_controller"
-        strictness="1"
-        timeout="-1.000000"
-        controller_list_action_name="/controller_manager/list_controllers"
-        controller_switch_action_name="/controller_manager/switch_controller"
-      />
+      <!--A failed reset still restarts the controllers before the Objective fails, so the arm is not left stopped.-->
+      <Control ID="Fallback">
+        <Control ID="Sequence" name="ResetAndRestartControllers">
+          <Action
+            ID="ResetMujocoKeyframe"
+            response_timeout="10.000000"
+            wait_for_server_available_timeout="3.000000"
+            keyframe_name="{keyframe_name}"
+          />
+          <Action
+            ID="SwitchController"
+            activate_controllers="joint_trajectory_admittance_controller"
+            deactivate_controllers="velocity_force_controller"
+            strictness="1"
+            timeout="-1.000000"
+            controller_list_action_name="/controller_manager/list_controllers"
+            controller_switch_action_name="/controller_manager/switch_controller"
+          />
+        </Control>
+        <Decorator ID="ForceFailure">
+          <Action
+            ID="SwitchController"
+            activate_controllers="joint_trajectory_admittance_controller"
+            deactivate_controllers="velocity_force_controller"
+            strictness="1"
+            timeout="-1.000000"
+            controller_list_action_name="/controller_manager/list_controllers"
+            controller_switch_action_name="/controller_manager/switch_controller"
+          />
+        </Decorator>
+      </Control>
       <SubTree
         ID="Command Cube-Stack Gripper"
         gripper_position="0.0"

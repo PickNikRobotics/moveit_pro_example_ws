@@ -44,12 +44,22 @@
             num_episodes="1"
             recording_id="{recording_id}"
           />
-          <!--Everything after RecordEpisode sits under this Fallback, so a session that opens is always closed.-->
-          <Control ID="Fallback" name="RecordWithCleanup">
-            <Control ID="Sequence" name="RecordCorrection">
+          <!--Everything after RecordEpisode is covered by a cleanup, so a session that opens is always closed. A start that never opens closes the session and then fails the tree.-->
+          <Control ID="Fallback" name="StartRecordingOrClose">
+            <Control ID="Sequence" name="AwaitEpisodeStart">
               <Action ID="WaitForEpisodeStart" timeout="30.0" />
               <!--Hold still across the frames straddling the start marker.-->
               <Action ID="WaitForDuration" delay_duration="0.5" />
+            </Control>
+            <Decorator ID="ForceFailure">
+              <Action
+                ID="StopRecording"
+                name="Close session that never started"
+              />
+            </Decorator>
+          </Control>
+          <Control ID="Fallback" name="RecordWithCleanup">
+            <Control ID="Sequence" name="RecordCorrection">
               <SubTree
                 ID="Place the Held Cube with the Oracle"
                 _collapsed="true"

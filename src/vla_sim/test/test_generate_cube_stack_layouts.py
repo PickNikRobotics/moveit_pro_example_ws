@@ -279,6 +279,15 @@ def test_generated_layouts_avoid_the_eval_and_train_keys_and_the_evaluation_tria
     ).all(), "two generated keys are near-duplicates"
 
 
+def test_generation_stops_with_a_clear_error_when_every_candidate_is_excluded(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Tolerances so loose that every candidate is a near-duplicate raise instead of looping forever."""
+    monkeypatch.setattr(gen, "MAX_CANDIDATE_ATTEMPTS", 50)
+    with pytest.raises(RuntimeError, match=r"50 attempts.*--pos-tol 1.*--yaw-tol 1"):
+        gen.generate_layouts(1, 0, [], pos_tol=1.0, yaw_tol=1.0)
+
+
 def test_near_duplicate_index_treats_a_quarter_turn_as_the_same_layout() -> None:
     """A copy turned by almost 90 degrees is a duplicate; a copy moved by 3 cm is not."""
     layout = gen.Layout(
