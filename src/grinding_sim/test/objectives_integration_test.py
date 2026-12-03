@@ -52,15 +52,15 @@ cancel_objectives: set[str] = set()
 # unattended. Expand this set from the first weekly CI run rather than guessing
 # more aggressively up front.
 skip_objectives: set[str] = {
-    "Grind Machined Part",  # Admittance surface pass never converges in CI: no contact force.
+    "grind_machined_part",  # Admittance surface pass never converges in CI: no contact force.
     # Core-library objectives require operator input unavailable in headless CI.
     "Collect Planar Waypoints",  # Confirmed planar selection needs an operator.
     "Navigate Planar Waypoints",  # Confirmed selection and per-leg path approval.
     "Teleoperate",  # DoTeleoperateAction rejects the goal with no UI subscribed.
-    "Marker Visualization Example",  # GetTextFromUser server unavailable headless.
+    "marker_visualization_example",  # GetTextFromUser server unavailable headless.
     "Register Machined Part",  # Registration flow exceeds the fixture timeout headless.
     # Runs the same registration subtree before it grinds, so it inherits that timeout.
-    "Grind and Record Coverage",
+    "grind_and_record_coverage",
 }
 
 

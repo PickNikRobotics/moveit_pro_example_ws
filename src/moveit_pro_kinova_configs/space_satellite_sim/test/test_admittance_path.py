@@ -214,7 +214,7 @@ class ArmModel:
 def run_admittance_path(real_time_factor, external_load):
     share = Path(get_package_share_directory("kinova_sim"))
     tree = ET.parse(share / "objectives/move_along_path_admittance.xml")
-    preparation = tree.find('.//SubTree[@ID="Move to Named Waypoint"]').attrib[
+    preparation = tree.find('.//SubTree[@ID="move_to_named_waypoint"]').attrib[
         "waypoint_name"
     ]
     waypoints = yaml.safe_load((share / "waypoints/waypoints.yaml").read_text())

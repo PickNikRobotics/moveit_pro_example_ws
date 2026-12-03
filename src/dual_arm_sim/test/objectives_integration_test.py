@@ -60,12 +60,12 @@ skip_objectives: set[str] = {
     "Collect Planar Waypoints",  # Confirmed planar selection needs an operator.
     "Navigate Planar Waypoints",  # Confirmed selection and per-leg path approval.
     "Teleoperate",  # Waits on UI teleoperation input.
-    "Navigate to Clicked Point",  # GetPoseFromUser waits on a click in the UI.
-    "Marker Visualization Example",  # GetTextFromUser server unavailable headless.
-    "Writing Demo",  # Long-running drawing objective times out on the CI backend.
-    "Find Green Block",  # ML text-prompt segmentation.
-    "Find Red Block",  # ML text-prompt segmentation.
-    "Sort Blocks",  # ML perception + multi-step grasp pipeline.
+    "navigate_to_clicked_point",  # GetPoseFromUser waits on a click in the UI.
+    "marker_visualization_example",  # GetTextFromUser server unavailable headless.
+    "writing_demo",  # Long-running drawing objective times out on the CI backend.
+    "find_green_block",  # ML text-prompt segmentation.
+    "find_red_block",  # ML text-prompt segmentation.
+    "sort_blocks",  # ML perception + multi-step grasp pipeline.
 }
 
 # End-state correctness checks beyond SUCCESS/FAILURE. Each target is resolved at
@@ -74,22 +74,22 @@ skip_objectives: set[str] = {
 # "Move Right Home" drive one arm, without the spine, to the shared "Home"
 # waypoint. "Whole Body Move to Waypoint" is checked by _whole_body_end_state.
 expected_end_state_by_id = {
-    "Move Left Home": EndStateSpec(
+    "move_left_home": EndStateSpec(
         joints=JointTarget(
             waypoint="Home", joint_group_name="left_manipulator_without_spine"
         )
     ),
-    "Move Right Home": EndStateSpec(
+    "move_right_home": EndStateSpec(
         joints=JointTarget(
             waypoint="Home", joint_group_name="right_manipulator_without_spine"
         )
     ),
-    "Stow Arms for Navigation": EndStateSpec(
+    "stow_arms_for_navigation": EndStateSpec(
         joints=JointTarget(waypoint="Stow", joint_group_name="manipulator")
     ),
 }
 
-WHOLE_BODY_OBJECTIVE = "Whole Body Move to Waypoint"
+WHOLE_BODY_OBJECTIVE = "whole_body_move_to_waypoint"
 WHOLE_BODY_WAYPOINT = "Whole Body Demo"
 PLANAR_JOINTS = ("planar_x", "planar_y", "planar_theta")
 # Looser than body_jtc's planar goal tolerance, tighter than the fixture default.

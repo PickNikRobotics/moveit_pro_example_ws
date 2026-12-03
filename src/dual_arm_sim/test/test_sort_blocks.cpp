@@ -103,20 +103,20 @@ private:
       scenario_.carry_speeds.push_back(speed.value());
       scenario_.carry_accelerations.push_back(getInput<double>("carry_acceleration").value());
     }
-    if (operation == "Find Red Block" || operation == "Find Green Block")
+    if (operation == "find_red_block" || operation == "find_green_block")
     {
       const bool failed = key == scenario_.fail_at && call == scenario_.fail_on_call;
-      const bool found = !failed && consume(operation == "Find Red Block" ? scenario_.red : scenario_.green);
+      const bool found = !failed && consume(operation == "find_red_block" ? scenario_.red : scenario_.green);
       // A failed segmentation/fit is not evidence that the table is empty.
       setOutput("detections_empty", !failed && !found);
       return found ? BT::NodeStatus::SUCCESS : BT::NodeStatus::FAILURE;
     }
-    if (operation == "Execute MTC Solution" || operation == "Move to Waypoint" ||
+    if (operation == "execute_mtc_solution" || operation == "move_to_waypoint" ||
         operation.find("Gripper") != std::string::npos)
     {
       scenario_.motions.push_back(key);
     }
-    if (operation == "Move to Waypoint" && getInput<std::string>("arm").value().empty())
+    if (operation == "move_to_waypoint" && getInput<std::string>("arm").value().empty())
     {
       scenario_.initialization_parameters = { getInput<std::string>("waypoint_name").value(),
                                               getInput<std::string>("joint_group_name").value(),
@@ -127,14 +127,14 @@ private:
     {
       return BT::NodeStatus::FAILURE;
     }
-    if (operation == "Plan Block Transfer")
+    if (operation == "plan_block_transfer")
     {
       const std::string arm = getInput<std::string>("arm").value();
       setOutput("pickup_solution", arm + " pickup");
       setOutput("carry_solution", arm + " carry");
       scenario_.transfer_steps.push_back(key);
     }
-    else if (operation == "Execute MTC Solution")
+    else if (operation == "execute_mtc_solution")
     {
       scenario_.transfer_steps.push_back(getInput<std::string>("solution").value());
     }
@@ -167,9 +167,9 @@ void substituteOperations(tinyxml2::XMLElement* element, std::string arm = "")
   for (auto* child = element->FirstChildElement(); child; child = child->NextSiblingElement())
   {
     const std::string id = child->Attribute("ID") ? child->Attribute("ID") : "";
-    if (id == "Find Red Block" || id == "Find Green Block")
+    if (id == "find_red_block" || id == "find_green_block")
     {
-      arm = id == "Find Red Block" ? "right" : "left";
+      arm = id == "find_red_block" ? "right" : "left";
     }
   }
   const std::string tag = element->Name();

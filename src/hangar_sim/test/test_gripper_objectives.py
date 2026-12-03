@@ -42,8 +42,8 @@ PACKAGE = Path(__file__).resolve().parent.parent
 @pytest.mark.parametrize(
     "filename, objective_name, position",
     [
-        ("open_gripper.xml", "Open Gripper", 0.0),
-        ("close_gripper.xml", "Close Gripper", 1.0),
+        ("open_gripper.xml", "open_gripper", 0.0),
+        ("close_gripper.xml", "close_gripper", 1.0),
     ],
 )
 def test_gripper_objective_uses_active_vacuum_controller(

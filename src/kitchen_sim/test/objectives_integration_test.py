@@ -54,17 +54,17 @@ cancel_objectives: set[str] = set()
 # Expand this set from the first weekly CI run rather than guessing more
 # aggressively up front.
 skip_objectives: set[str] = {
-    "Segment Image from Point",  # Clicked point + ML segmentation.
-    "Segment Image from Prompt",  # ML segmentation.
-    "Segment Point Cloud from Point",  # Clicked point + ML segmentation.
-    "Generate Graspable Object",  # ML segmentation.
-    "Grasp Object from Point",  # Clicked point + ML segmentation.
+    "segment_image_from_point",  # Clicked point + ML segmentation.
+    "segment_image_from_prompt",  # ML segmentation.
+    "segment_point_cloud_from_point",  # Clicked point + ML segmentation.
+    "generate_graspable_object",  # ML segmentation.
+    "grasp_object_from_point",  # Clicked point + ML segmentation.
     # Core-library objectives require operator input unavailable in headless CI.
     "Collect Planar Waypoints",  # Confirmed planar selection needs an operator.
     "Navigate Planar Waypoints",  # Confirmed selection and per-leg path approval.
     "Teleoperate",  # DoTeleoperateAction rejects the goal with no UI subscribed.
-    "Marker Visualization Example",  # GetTextFromUser server unavailable headless.
-    "Writing Demo",  # Long-running drawing objective times out on the CI backend.
+    "marker_visualization_example",  # GetTextFromUser server unavailable headless.
+    "writing_demo",  # Long-running drawing objective times out on the CI backend.
 }
 
 # End-state correctness checks beyond SUCCESS/FAILURE. "Move Home" and "Move
@@ -73,8 +73,8 @@ skip_objectives: set[str] = {
 # moves to); both waypoints carry only the manipulator group, so the default
 # joint group compares exactly the commanded joints.
 expected_end_state_by_id = {
-    "Move Home": EndStateSpec(joints=JointTarget(waypoint="Home")),
-    "Move Away": EndStateSpec(joints=JointTarget(waypoint="Out of the way")),
+    "move_home": EndStateSpec(joints=JointTarget(waypoint="Home")),
+    "move_away": EndStateSpec(joints=JointTarget(waypoint="Out of the way")),
 }
 
 

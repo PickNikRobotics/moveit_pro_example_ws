@@ -75,7 +75,7 @@ private:
     {
       return BT::NodeStatus::RUNNING;
     }
-    if (operation == "Detect AprilTags on Table" || operation == "Pick April Tag Labeled Object")
+    if (operation == "detect_apriltags_on_table" || operation == "pick_april_tag_labeled_object")
     {
       ++scenario_.detection_calls;
       if (scenario_.detections.empty())
@@ -87,13 +87,13 @@ private:
       scenario_.detections.pop_front();
       config().blackboard->set("detection_count", count);
       // The standalone pick contract requires a detection, including in the original loop.
-      if (operation == "Pick April Tag Labeled Object" && count == 0)
+      if (operation == "pick_april_tag_labeled_object" && count == 0)
       {
         scenario_.errors.push_back("Empty detection passed to pick");
         return BT::NodeStatus::FAILURE;
       }
     }
-    if (operation == "Pick from AprilTag Detections" || operation == "Pick April Tag Labeled Object")
+    if (operation == "pick_from_apriltag_detections" || operation == "pick_april_tag_labeled_object")
     {
       ++scenario_.picks;
       EXPECT_GT(config().blackboard->get<int>("detection_count"), 0);
@@ -152,7 +152,7 @@ public:
     }
     auto* sequence = source.RootElement()->FirstChildElement("BehaviorTree")->FirstChildElement();
     tinyxml2::XMLDocument fixture;
-    fixture.Parse("<root BTCPP_format='4'><BehaviorTree ID='Bottle loop'><Sequence/></BehaviorTree></root>");
+    fixture.Parse("<root BTCPP_format='4'><BehaviorTree ID='bottle_loop'><Sequence/></BehaviorTree></root>");
     auto* fixture_sequence = fixture.RootElement()->FirstChildElement()->FirstChildElement();
     // Setup is outside the loop contract. Retain its completion-state initializer when present.
     for (auto* child = sequence->FirstChildElement(); child; child = child->NextSiblingElement())
@@ -231,8 +231,8 @@ TEST_P(BottlePickFailure, OperationalFailurePropagates)
 }
 
 INSTANTIATE_TEST_SUITE_P(DetectionAndMotion, BottlePickFailure,
-                         ::testing::Values("Detect AprilTags on Table", "Pick from AprilTag Detections",
-                                           "PlanCartesianPath", "ExecuteTrajectory", "Execute MTC Solution"),
+                         ::testing::Values("detect_apriltags_on_table", "pick_from_apriltag_detections",
+                                           "PlanCartesianPath", "ExecuteTrajectory", "execute_mtc_solution"),
                          [](const ::testing::TestParamInfo<std::string>& info) {
                            std::string name;
                            for (const char character : info.param)

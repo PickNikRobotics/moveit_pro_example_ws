@@ -75,7 +75,7 @@ def controllers_active(execute_objective_resource):
 
 def clear_scene_and_reset(context, keyframe_name, timeout_sec, settle_sec):
     """Clear a pick's attachment and perceived boxes before resetting physics."""
-    run_objective("Clear reBot Stack Scene", False, context)
+    run_objective("clear_rebot_stack_scene", False, context)
     return MUJOCO_RESET_HOOK(context, keyframe_name, timeout_sec, settle_sec)
 
 
@@ -90,25 +90,25 @@ skip_objectives: set[str] = {
     "Collect Planar Waypoints",  # Confirmed planar selection needs an operator.
     "Navigate Planar Waypoints",  # Confirmed selection and per-leg path approval.
     "Teleoperate",  # DoTeleoperateAction rejects the goal with no UI subscribed.
-    "Marker Visualization Example",  # GetTextFromUser server unavailable headless.
-    "Clear Snapshot",  # No octomap: the reBot configs define no 3D sensors.
+    "marker_visualization_example",  # GetTextFromUser server unavailable headless.
+    "clear_snapshot",  # No octomap: the reBot configs define no 3D sensors.
     # Each test starts from the Zeroed Rest keyframe. With joint2's and
     # joint3's former 0 rad lower limits the plan's time-optimal profile dipped
     # below them and was rejected; not rechecked against the current limits.
     # Both run from Raised (README).
-    "Plan reBot Joint Move",
-    "Execute reBot Joint Trajectory",  # Executes what Plan reBot Joint Move saved.
+    "plan_rebot_joint_move",
+    "execute_rebot_joint_trajectory",  # Executes what Plan reBot Joint Move saved.
     # The pick-and-stack entry points segment the cubes with SAM3, which needs
     # the moveit_pro_sam3 model package the CI image does not ship.
-    "Locate reBot Cubes",
-    "Prepare reBot Stack",
-    "Pick Blue Cube",
-    "Stack Blue on Red",
-    "Unstack Blue from Red",  # Needs blue stacked on red.
-    "Stack and Unstack Cycle",
-    "Recorded Stack Leg",  # SAM3 perception plus a Trainer recording session.
-    "Recorded Unstack Leg",
-    "Recover Cube from Wall",  # SAM3 perception and a wall-side placement.
+    "locate_rebot_cubes",
+    "prepare_rebot_stack",
+    "pick_blue_cube",
+    "stack_blue_on_red",
+    "unstack_blue_from_red",  # Needs blue stacked on red.
+    "stack_and_unstack_cycle",
+    "recorded_stack_leg",  # SAM3 perception plus a Trainer recording session.
+    "recorded_unstack_leg",
+    "recover_cube_from_wall",  # SAM3 perception and a wall-side placement.
 }
 
 

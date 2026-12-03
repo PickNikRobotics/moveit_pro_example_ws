@@ -41,7 +41,7 @@ def shipped_transfers():
     ).getroot()
     transfers = {}
     for call in sort.iter("SubTree"):
-        if call.get("ID") == "Plan Block Transfer":
+        if call.get("ID") == "plan_block_transfer":
             arm = call.get("hand_frame").split("_", 1)[0]
             assert arm not in transfers, f"Sort Blocks has two {arm} transfer calls."
             transfers[arm] = dict(call.attrib)

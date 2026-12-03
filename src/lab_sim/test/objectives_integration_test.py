@@ -259,57 +259,57 @@ SIM_RESETTER.register("lab_sim", _controller_safe_mujoco_reset)
 
 # Looping objectives to cancel partway through
 cancel_objectives = {
-    "3 Waypoints Pick and Place",
-    "3 Waypoints Pick and Place with AprilTags",
+    "3_waypoints_pick_and_place",
+    "3_waypoints_pick_and_place_with_apriltags",
     "Classical Pick and Place",
-    "Cycle Between Waypoints",
-    "Get AprilTag Pose from Image",
-    "Grasp Pose Tuning With April Tag",
-    "Grasp Pose Using Yaml",
-    "Pick April Tag Labeled Object With Approval",
-    "Plan and Save Trajectory",
-    "Record and Replay Scanning Motion",
-    "Stationary Admittance",
+    "cycle_between_waypoints",
+    "get_apriltag_pose_from_image",
+    "grasp_pose_tuning_with_april_tag",
+    "grasp_pose_using_yaml",
+    "pick_april_tag_labeled_object_with_approval",
+    "plan_and_save_trajectory",
+    "record_and_replay_scanning_motion",
+    "stationary_admittance",
 }
 
 # Objectives to skip entirely from integration testing
 skip_objectives = {
     "AddBottlesToPlanningScene",
-    "Collect Training Data with Behaviors",  # Requires setup for data collection (recording infrastructure not available in CI)
-    "Grasp Planning",
-    "Joint Diagnostic",
-    "ML Find Bottles on Table from Image Exemplar",  # Skipped because it looks for a file on a home path
+    "collect_training_data_with_behaviors",  # Requires setup for data collection (recording infrastructure not available in CI)
+    "grasp_planning",
+    "joint_diagnostic",
+    "ml_find_bottles_on_table_from_image_exemplar",  # Skipped because it looks for a file on a home path
     # These objectives require the optional moveit_pro_sam3 model submodule.
     # The dependency-policy validator deliberately prevents lab_sim from making
     # that package mandatory, so it is outside the config package's CI build
     # closure unless a user explicitly initializes and builds the ML models.
-    "ML Segment Bottles from File",
-    "ML Segment Image",
-    "ML Segment Image Loop",
-    "ML Segment Point Cloud",  # Requires GPU for ONNX inference; falls back to CPU and times out waiting for /wrist_camera/points on CI runners without a camera warmup delay.
-    "ML Segment Point Cloud from Clicked Point",
-    "MPC Pose Tracking",
-    "MPC Pose Tracking With Point Cloud Avoidance",
-    "Octomap Example",  # Requires user input to clear the octomap.
+    "ml_segment_bottles_from_file",
+    "ml_segment_image",
+    "ml_segment_image_loop",
+    "ml_segment_point_cloud",  # Requires GPU for ONNX inference; falls back to CPU and times out waiting for /wrist_camera/points on CI runners without a camera warmup delay.
+    "ml_segment_point_cloud_from_clicked_point",
+    "mpc_pose_tracking",
+    "mpc_pose_tracking_with_point_cloud_avoidance",
+    "octomap_example",  # Requires user input to clear the octomap.
     "Pick 1 Pill Bottle with ML",
-    "Pick 1 Pill Bottle with SAM3",
-    "Pick All Bottles with AprilTags",
-    "Pick All Pill Bottles",
-    "Pick up Object",
-    "Place Object",
+    "pick_1_pill_bottle_with_sam3",
+    "pick_all_bottles_with_apriltags",
+    "pick_all_pill_bottles",
+    "pick_up_object",
+    "place_object",
     # Flaky on CI after the MuJoCo 3.2.7 -> 3.6.0 upgrade: the JTAC compliance loop
     # is sensitive to the simulator falling under realtime, and we see ~50% flake
     # rate even with the 0.003 s scene timestep and CPU pinning. See PR #615.
-    "Push Button With a Trajectory",
-    "Scan Scene - Multiple Point Clouds",
+    "push_button_with_a_trajectory",
+    "scan_scene_-_multiple_point_clouds",
     "Stack Objects with ICP",  # Skipped because there is no primary ui to switch to in ci
-    "Stitch Multiple Point Clouds Together",
+    "stitch_multiple_point_clouds_together",
     "Collect Planar Waypoints",  # Confirmed planar selection needs an operator.
     "Navigate Planar Waypoints",  # Confirmed selection and per-leg path approval.
-    "Marker Visualization Example",  # Server not available for GetTextFromUser
-    "Register CAD Part",  # TODO: remove this for 9.2.0 and fix it correctly
-    "Select Region for Coverage Path",  # Server not available for GetRegionFromUser (needs a UI prompt)
-    "Select Region and Record Coverage",  # Server not available for GetRegionFromUser (needs a UI prompt)
+    "marker_visualization_example",  # Server not available for GetTextFromUser
+    "register_cad_part",  # TODO: remove this for 9.2.0 and fix it correctly
+    "select_region_for_coverage_path",  # Server not available for GetRegionFromUser (needs a UI prompt)
+    "select_region_and_record_coverage",  # Server not available for GetRegionFromUser (needs a UI prompt)
     # DoTeleoperateAction immediately rejects the goal when no UI tab is subscribed to
     # /moveit_pro_ui/do_teleoperate/goal. The objective never reaches RUNNING status, so
     # the cancel flow times out. This is a headless-CI limitation, not a bug in the objective.
@@ -341,7 +341,7 @@ def wait_for_gripper_action_server(timeout: int = 180):
 # full joint set (arm + rail + gripper) is commanded or held at its stored
 # value, so no per-joint filtering is needed (validated live: worst error
 # 2.6e-3 rad across all 8 joints).
-JOINT_CHECK_OBJECTIVE = "Look at Table"
+JOINT_CHECK_OBJECTIVE = "look_at_table"
 JOINT_CHECK_WAYPOINT = "Look at Table"
 
 # "Move Flasks to Burners" places flask_1 and flask_2 onto the desk burners.
@@ -351,7 +351,7 @@ JOINT_CHECK_WAYPOINT = "Look at Table"
 # two burners sit ~0.11 m apart, so the default 0.05 m tolerance both absorbs
 # physics noise and catches a flask landing on the wrong burner. Position-only:
 # the flask is radially symmetric, so its final yaw is not deterministic.
-OBJECT_CHECK_OBJECTIVE = "Move Flasks to Burners"
+OBJECT_CHECK_OBJECTIVE = "move_flasks_to_burners"
 FLASK_END_POSES = {
     "flask_1": [0.6583, 0.5767, 0.5465],
     "flask_2": [0.5446, 0.5775, 0.5465],

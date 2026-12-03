@@ -375,9 +375,9 @@ public:
       return std::make_unique<Phase>(name, config, events, board);
     });
     factory.registerBehaviorTreeFromText(R"(<root BTCPP_format="4">
-      <BehaviorTree ID="Finish Bracket Cycle"><Phase ticks="8" label="motion" fail="{motion_failure}" /></BehaviorTree>
-      <BehaviorTree ID="Look for Bracket Part or Empty Bin"><Sequence><Phase ticks="1" label="perception" /><Script code="part_found := !empty_bin" /></Sequence></BehaviorTree>
-      <BehaviorTree ID="Plan Bracket Pick"><Phase ticks="1" label="planning" fail="{planning_failure}" /></BehaviorTree>
+      <BehaviorTree ID="finish_bracket_cycle"><Phase ticks="8" label="motion" fail="{motion_failure}" /></BehaviorTree>
+      <BehaviorTree ID="look_for_bracket_part_or_empty_bin"><Sequence><Phase ticks="1" label="perception" /><Script code="part_found := !empty_bin" /></Sequence></BehaviorTree>
+      <BehaviorTree ID="plan_bracket_pick"><Phase ticks="1" label="planning" fail="{planning_failure}" /></BehaviorTree>
     </root>)");
     factory.registerBehaviorTreeFromFile(std::string(FACTORY_OBJECTIVES_DIR) +
                                          "/prepare_pick_during_bracket_cycle.xml");
@@ -395,7 +395,7 @@ public:
   }
   BT::Tree makeTree()
   {
-    return factory.createTree("Prepare Pick During Bracket Cycle", board);
+    return factory.createTree("prepare_pick_during_bracket_cycle", board);
   }
   BT::NodeStatus finish(BT::Tree& tree)
   {
@@ -635,7 +635,7 @@ public:
 
 TEST_F(PickHandoffWait, SettlingFeedbackPreservesCandidate)
 {
-  auto tree = factory.createTree("Wait for Bracket Pick Handoff");
+  auto tree = factory.createTree("wait_for_bracket_pick_handoff");
   EXPECT_EQ(finish(tree), BT::NodeStatus::SUCCESS);
   EXPECT_EQ(checks, 3);
 }
@@ -643,7 +643,7 @@ TEST_F(PickHandoffWait, SettlingFeedbackPreservesCandidate)
 TEST_F(PickHandoffWait, PersistentMismatchTimesOutInsteadOfAuthorizingPick)
 {
   ready_after = std::numeric_limits<int>::max();
-  auto tree = factory.createTree("Wait for Bracket Pick Handoff");
+  auto tree = factory.createTree("wait_for_bracket_pick_handoff");
   const auto started = std::chrono::steady_clock::now();
   EXPECT_EQ(finish(tree), BT::NodeStatus::FAILURE);
   EXPECT_GE(std::chrono::steady_clock::now() - started, std::chrono::milliseconds(1900));
@@ -687,7 +687,7 @@ TEST(PickHandoffFreshness, SceneLatencyPrecedesFeedbackReceipt)
       },
       factory_sim::GetJointStateFromTopic::providedPorts());
   factory.registerBehaviorTreeFromFile(std::string(FACTORY_OBJECTIVES_DIR) + "/wait_for_bracket_pick_handoff.xml");
-  auto tree = factory.createTree("Wait for Bracket Pick Handoff", board);
+  auto tree = factory.createTree("wait_for_bracket_pick_handoff", board);
   // WHEN the production handoff runs with the real freshness condition.
   ASSERT_EQ(tree.tickOnce(), BT::NodeStatus::SUCCESS);
   // THEN its receipt clock includes scene latency and its feedback is newly sampled.
@@ -793,8 +793,8 @@ public:
       return std::make_unique<CachedExecution>(name, config, board);
     });
     factory.registerBehaviorTreeFromText(R"(<root BTCPP_format="4">
-      <BehaviorTree ID="Wait for Bracket Pick Handoff"><CacheStartAccepted /></BehaviorTree>
-      <BehaviorTree ID="Execute MTC Solution"><ExecuteTrajectory /></BehaviorTree>
+      <BehaviorTree ID="wait_for_bracket_pick_handoff"><CacheStartAccepted /></BehaviorTree>
+      <BehaviorTree ID="execute_mtc_solution"><ExecuteTrajectory /></BehaviorTree>
     </root>)");
     factory.registerBehaviorTreeFromFile(std::string(FACTORY_OBJECTIVES_DIR) +
                                          "/plan_or_execute_cached_fanuc_motion.xml");
@@ -814,7 +814,7 @@ public:
 
 TEST_F(CachedMotion, SecondExecutionReusesValidatedMotion)
 {
-  auto tree = factory.createTree("Plan or Execute Cached Fanuc Motion", board);
+  auto tree = factory.createTree("plan_or_execute_cached_fanuc_motion", board);
   ASSERT_EQ(finish(tree), BT::NodeStatus::SUCCESS);
   ASSERT_TRUE(board->get<bool>("cache_ready"));
   EXPECT_EQ(finish(tree), BT::NodeStatus::SUCCESS);
@@ -831,7 +831,7 @@ TEST_F(CachedMotion, SceneOrStartRejectionReplansBeforeExecution)
     board->set("executions", 0);
     start_matches = reject_scene;
     collision_free = !reject_scene;
-    auto tree = factory.createTree("Plan or Execute Cached Fanuc Motion", board);
+    auto tree = factory.createTree("plan_or_execute_cached_fanuc_motion", board);
     EXPECT_EQ(finish(tree), BT::NodeStatus::SUCCESS);
     EXPECT_EQ(board->get<int>("plans"), 1);
     EXPECT_EQ(board->get<int>("executions"), 1);
@@ -842,7 +842,7 @@ TEST_F(CachedMotion, ExecutionFailureInvalidatesWithoutRetry)
 {
   board->set("cache_ready", true);
   board->set("execution_failure", true);
-  auto tree = factory.createTree("Plan or Execute Cached Fanuc Motion", board);
+  auto tree = factory.createTree("plan_or_execute_cached_fanuc_motion", board);
   EXPECT_EQ(finish(tree), BT::NodeStatus::FAILURE);
   EXPECT_FALSE(board->get<bool>("cache_ready"));
   EXPECT_EQ(board->get<int>("plans"), 0);
@@ -853,7 +853,7 @@ TEST_F(CachedMotion, HaltInvalidatesSelectedMotion)
 {
   board->set("cache_ready", true);
   board->set("running", true);
-  auto tree = factory.createTree("Plan or Execute Cached Fanuc Motion", board);
+  auto tree = factory.createTree("plan_or_execute_cached_fanuc_motion", board);
   ASSERT_EQ(tree.tickOnce(), BT::NodeStatus::RUNNING);
   tree.haltTree();
   EXPECT_TRUE(board->get<bool>("halted"));
@@ -863,7 +863,7 @@ TEST_F(CachedMotion, HaltInvalidatesSelectedMotion)
 TEST_F(CachedMotion, DisabledCachePlansEachExecution)
 {
   board->set("cache_enabled", false);
-  auto tree = factory.createTree("Plan or Execute Cached Fanuc Motion", board);
+  auto tree = factory.createTree("plan_or_execute_cached_fanuc_motion", board);
   ASSERT_EQ(finish(tree), BT::NodeStatus::SUCCESS);
   EXPECT_EQ(finish(tree), BT::NodeStatus::SUCCESS);
   EXPECT_EQ(board->get<int>("plans"), 2);
@@ -1009,7 +1009,7 @@ public:
                                  },
                                  { BT::OutputPort<moveit_core_msgs::msg::PlanningScene>("planning_scene") });
     factory.registerBehaviorTreeFromText(
-        R"(<root BTCPP_format="4"><BehaviorTree ID="Wait for Bracket Pick Handoff"><HandoffScene planning_scene="{planning_scene}" /></BehaviorTree></root>)");
+        R"(<root BTCPP_format="4"><BehaviorTree ID="wait_for_bracket_pick_handoff"><HandoffScene planning_scene="{planning_scene}" /></BehaviorTree></root>)");
     factory.registerSimpleAction("ConvertMtcSolutionToJointTrajectory",
                                  [](BT::TreeNode& behavior) {
                                    std::ignore =
@@ -1143,19 +1143,19 @@ TEST_F(PickObjectiveLibrary, InstantiatesCompletePrototypeWithInstalledPlugins)
   board->set("cache_transfers", false);
   board->set("num_cycles", 3);
   // WHEN instantiating the complete tree without ticking any robot motion.
-  EXPECT_NO_THROW(factory.createTree("Pick and Place Brackets with Lookahead", board));
+  EXPECT_NO_THROW(factory.createTree("pick_and_place_brackets_with_lookahead", board));
   factory.registerBehaviorTreeFromText(
-      R"(<root BTCPP_format="4" main_tree_to_execute="caller"><BehaviorTree ID="caller"><SubTree ID="Pick and Place Brackets with Lookahead" parallel="true" num_cycles="3" /></BehaviorTree></root>)");
+      R"(<root BTCPP_format="4" main_tree_to_execute="caller"><BehaviorTree ID="caller"><SubTree ID="pick_and_place_brackets_with_lookahead" parallel="true" num_cycles="3" /></BehaviorTree></root>)");
   EXPECT_NO_THROW(factory.createTree("caller"));
   factory.registerBehaviorTreeFromText(
-      R"(<root BTCPP_format="4"><BehaviorTree ID="near_jig_caller"><SubTree ID="Pick and Place Brackets with Lookahead" parallel="true" near_jig_wait="true" cache_transfers="true" num_cycles="3" /></BehaviorTree></root>)");
+      R"(<root BTCPP_format="4"><BehaviorTree ID="near_jig_caller"><SubTree ID="pick_and_place_brackets_with_lookahead" parallel="true" near_jig_wait="true" cache_transfers="true" num_cycles="3" /></BehaviorTree></root>)");
   EXPECT_NO_THROW(factory.createTree("near_jig_caller"));
   for (const int count : { 0, 4 })
   {
     auto invalid = BT::Blackboard::create();
     invalid->set("parallel", true);
     invalid->set("num_cycles", count);
-    auto tree = factory.createTree("Pick and Place Brackets with Lookahead", invalid);
+    auto tree = factory.createTree("pick_and_place_brackets_with_lookahead", invalid);
     EXPECT_EQ(tree.tickOnce(), BT::NodeStatus::FAILURE);
   }
   // THEN the concrete plugin manifest can validate this exact Objective outside the licensed action server.

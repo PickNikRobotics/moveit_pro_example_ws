@@ -112,7 +112,7 @@ EXECUTE_TIMEOUT_OVERRIDES_S.update(
     {f"Navigate to Aisle {aisle}": FAR_DRIVE_BUDGET_S for aisle in FAR_DRIVES}
 )
 # About 25 m from the start pose, over 70 s at the 0.35 m/s speed limit.
-EXECUTE_TIMEOUT_OVERRIDES_S["Navigate to Demo Dock D4"] = 180.0
+EXECUTE_TIMEOUT_OVERRIDES_S["navigate_to_demo_dock_d4"] = 180.0
 
 # Looping objectives to cancel partway through rather than run to completion.
 cancel_objectives: set[str] = set()
@@ -120,43 +120,43 @@ cancel_objectives: set[str] = set()
 # Objectives to skip entirely, because the headless CI backend cannot run them; each entry
 # gives its reason. Expand this set from the first CI run rather than guessing.
 skip_objectives: set[str] = {
-    "Navigate with NavFn",  # Waits for a clicked goal.
-    "Navigate with SMAC",  # Waits for a clicked goal.
-    "Navigate to Clicked Point",  # Waits for a clicked goal.
-    "Localize Robot",  # Waits for an interactive marker.
-    "Request Teleoperation",  # Waits on UI teleoperation input.
+    "navigate_with_navfn",  # Waits for a clicked goal.
+    "navigate_with_smac",  # Waits for a clicked goal.
+    "navigate_to_clicked_point",  # Waits for a clicked goal.
+    "localize_robot",  # Waits for an interactive marker.
+    "request_teleoperation",  # Waits on UI teleoperation input.
     # Core-library objectives require operator input unavailable in headless CI.
     "Collect Planar Waypoints",  # Confirmed planar selection needs an operator.
     "Navigate Planar Waypoints",  # Confirmed selection and per-leg path approval.
     "Teleoperate",  # DoTeleoperateAction rejects the goal with no UI subscribed.
-    "Marker Visualization Example",  # GetTextFromUser server unavailable headless.
+    "marker_visualization_example",  # GetTextFromUser server unavailable headless.
     # Hand-eye calibration Objectives from moveit_pro_objectives: they generate or
     # move through calibration waypoints and detect a ChArUco board, which only
     # hand_eye_calibration_sim provides.
-    "Calibrate Camera Intrinsics",
-    "Calibrate Eye In Hand Camera",
-    "Calibrate Eye To Hand Camera",
-    "Calibrate Multiple Cameras",
-    "Generate Calibration Waypoints",
-    "Writing Demo",  # Long-running drawing objective times out on the CI backend.
+    "calibrate_camera_intrinsics",
+    "calibrate_eye_in_hand_camera",
+    "calibrate_eye_to_hand_camera",
+    "calibrate_multiple_cameras",
+    "generate_calibration_waypoints",
+    "writing_demo",  # Long-running drawing objective times out on the CI backend.
     # Manual-only: survey loops of roughly 400 m and 210 m that need a Runtime started with
     # MARKET_SIM_SLAM=true and MARKET_SIM_GROUND_TRUTH_NAV=true, which this launch never sets.
-    "Build Market Map",
-    "Finish Market Map Survey",
+    "build_market_map",
+    "finish_market_map_survey",
     # Manual-only: the demo backs blindly out of the D4 dock, so it must start docked, not at
     # the keyframe; its continuation starts partway along B2. Each drives over 90 m.
-    "Demo D4 B2 South and Return",
-    "Continue B2 South and Return D4",
+    "demo_d4_b2_south_and_return",
+    "continue_b2_south_and_return_d4",
 }
 
 # One drive per kind of row runs by default (B2, E5, I2), to stay inside the CTest timeout;
 # the rest reach the same SubTree with other goals. Set MARKET_SIM_ALL_DRIVES to run all
 # seven, which needs a longer timeout than CI gives this target.
 OTHER_AISLE_DRIVES = {
-    "Navigate to Aisle A1",
-    "Navigate to Aisle C3",
-    "Navigate to Aisle D4",
-    "Navigate to Aisle E1",
+    "navigate_to_aisle_a1",
+    "navigate_to_aisle_c3",
+    "navigate_to_aisle_d4",
+    "navigate_to_aisle_e1",
 }
 if not os.environ.get("MARKET_SIM_ALL_DRIVES"):
     skip_objectives |= OTHER_AISLE_DRIVES

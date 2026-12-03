@@ -382,7 +382,7 @@ int main(int argc, char** argv)
     if (item.value("initialize_sort", false))
     {
       serve(item.at("home"), "Home", item.at("home_groups").get<std::vector<std::string>>());
-      auto initialization = factory.createTree("Sort Blocks");
+      auto initialization = factory.createTree("sort_blocks");
       if (run(initialization) != BT::NodeStatus::SUCCESS)
       {
         std::cerr << "Sort initialization failed: " << context->logger->consumeErrorLogBuffer();
@@ -409,7 +409,7 @@ int main(int argc, char** argv)
     board->set("corner_y", item.at("corner_y").get<double>());
     board->set("carry_speed", .25);
     board->set("carry_acceleration", .0625);
-    auto tree = factory.createTree("Plan Block Transfer", board);
+    auto tree = factory.createTree("plan_block_transfer", board);
     const auto status = run(tree);
     Json result{ { "name", item.at("name") }, { "status", BT::toStr(status) } };
     if (targets_only)

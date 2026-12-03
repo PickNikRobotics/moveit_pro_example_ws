@@ -431,7 +431,7 @@ def test_d4_dock_is_visible_to_both_lidars_and_in_both_maps(model):
 
 def test_in_place_refinement_keeps_a_local_seed() -> None:
     """The seed AMCL receives when refining an estimate keeps a 10 cm / 0.1 rad spread."""
-    name = "Refine Localization In Place Subtree"
+    name = "refine_localization_in_place_subtree"
     top = ET.parse(PACKAGE / "objectives/refine_localization_in_place.xml")
     call = top.find(f".//BehaviorTree//SubTree[@ID='{name}']")
     subtree = ET.parse(PACKAGE / "objectives/refine_localization_in_place_subtree.xml")

@@ -161,8 +161,8 @@ public:
     }
     factory.registerNodeType<MotionFixture>("MotionFixture", &motion_status, &motions);
     factory.registerBehaviorTreeFromText(R"(
-      <root BTCPP_format="4"><BehaviorTree ID="Move to Joint State"><MotionFixture/></BehaviorTree>
-      <TreeNodesModel><SubTree ID="Move to Joint State">
+      <root BTCPP_format="4"><BehaviorTree ID="move_to_joint_state"><MotionFixture/></BehaviorTree>
+      <TreeNodesModel><SubTree ID="move_to_joint_state">
       <input_port name="target_joint_state" default=""/><input_port name="joint_group_name" default="whole_body"/>
       <input_port name="controller_names" default=""/><input_port name="controller_action_server" default=""/>
       <input_port name="execution_pipeline" default="jtc"/>
@@ -209,13 +209,13 @@ public:
   BT::Tree wholeBody()
   {
     factory.registerBehaviorTreeFromFile(WHOLE_BODY_XML);
-    return factory.createTree("Whole Body Move to Joint State");
+    return factory.createTree("whole_body_move_to_joint_state");
   }
 
   BT::Tree navigationReset()
   {
     factory.registerBehaviorTreeFromFile(NAV_RESET_XML);
-    return factory.createTree("Reset MuJoCo Sim For Navigation");
+    return factory.createTree("reset_mujoco_sim_for_navigation");
   }
 
   rclcpp::Node::SharedPtr node;

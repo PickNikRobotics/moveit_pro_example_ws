@@ -38,7 +38,7 @@ import yaml
 PACKAGE = Path(__file__).resolve().parents[1]
 GOAL_PORTS = {
     "NavigateToPoseAction": "pose_stamped",
-    "Drive Base using Nav2": "goal_pose",
+    "drive_base_using_nav2": "goal_pose",
     "PushBackVector": "element",
 }
 
@@ -86,5 +86,5 @@ def test_ci_objectives_do_not_need_a_docked_start() -> None:
     """Every test resets to the keyframe, which is not at the D4 dock."""
     for objective_id, path in _ci_objectives().items():
         assert (
-            ET.parse(path).find(".//SubTree[@ID='Undock From D4']") is None
+            ET.parse(path).find(".//SubTree[@ID='undock_from_d4']") is None
         ), objective_id

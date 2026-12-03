@@ -474,9 +474,9 @@ protected:
   bool planner_refuses_start = false;
 };
 
-const std::string kOpenJaw = R"(<SubTree ID="reBot Open Jaw" gripper_velocity_scale_factor="1.0" )"
+const std::string kOpenJaw = R"(<SubTree ID="rebot_open_jaw" gripper_velocity_scale_factor="1.0" )"
                              R"(gripper_acceleration_scale_factor="1.0" commanded_state="{commanded_state}" />)";
-const std::string kHome = R"(<SubTree ID="reBot Move to Arm Waypoint" waypoint_name="Zeroed Rest" )"
+const std::string kHome = R"(<SubTree ID="rebot_move_to_arm_waypoint" waypoint_name="Zeroed Rest" )"
                           R"(velocity_scale_factor="1.0" acceleration_scale_factor="1.0" )"
                           R"(commanded_state="{commanded_state}" />)";
 
@@ -581,7 +581,7 @@ TEST_F(JawLegs, ArmLegMovesFromTheCommandWhenThePlannerRefusesTheMeasuredStart)
   planner_refuses_start = true;
 
   // WHEN moving to the survey waypoint
-  EXPECT_EQ(run(R"(<SubTree ID="reBot Move to Arm Waypoint" waypoint_name="Pick and Stack Survey" )"
+  EXPECT_EQ(run(R"(<SubTree ID="rebot_move_to_arm_waypoint" waypoint_name="Pick and Stack Survey" )"
                 R"(velocity_scale_factor="1.0" acceleration_scale_factor="1.0" commanded_state="{commanded_state}" />)",
                 withJaw(kWaypoints.at("Zeroed Rest"), 5.25)),
             BT::NodeStatus::SUCCESS);
@@ -605,7 +605,7 @@ TEST_F(JawLegs, WaypointFallbackFadesStaleArmStartAndHoldsStaleJaw)
   auto stale = withJaw(kWaypoints.at("Zeroed Rest"), 5.25);
   stale["joint4"] = 0.2;
   planner_refuses_start = true;
-  EXPECT_EQ(run(R"(<SubTree ID="reBot Move to Arm Waypoint" waypoint_name="Pick and Stack Survey" )"
+  EXPECT_EQ(run(R"(<SubTree ID="rebot_move_to_arm_waypoint" waypoint_name="Pick and Stack Survey" )"
                 R"(velocity_scale_factor="1.0" acceleration_scale_factor="1.0" commanded_state="{commanded_state}" />)",
                 stale),
             BT::NodeStatus::SUCCESS);
@@ -622,7 +622,7 @@ TEST_F(JawLegs, WaypointFallbackFadesStaleArmStartAndHoldsStaleJaw)
   EXPECT_EQ(validations, 2);
 }
 
-const std::string kPose = R"(<SubTree ID="reBot Move to Pose" target="{target}" gripper_position="2.8125" )"
+const std::string kPose = R"(<SubTree ID="rebot_move_to_pose" target="{target}" gripper_position="2.8125" )"
                           R"(velocity_scale_factor="1.0" acceleration_scale_factor="1.0" )"
                           R"(commanded_state="{commanded_state}" />)";
 

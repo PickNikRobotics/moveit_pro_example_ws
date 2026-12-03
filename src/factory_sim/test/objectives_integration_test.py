@@ -45,8 +45,8 @@ from moveit_pro_test_utils.objective_test_fixture import (
 # DEFAULT_OBJECTIVE_WAIT_S. The bracket demo runs three full pick -> jig ->
 # re-pick -> right-bin cycles plus automated tool changing (~100-135 s locally).
 objective_wait_overrides: dict[str, float] = {
-    "Pick and Place Brackets from Left Bin": 240.0,
-    "Pick and Place Brackets with Lookahead": 240.0,
+    "pick_and_place_brackets_from_left_bin": 240.0,
+    "pick_and_place_brackets_with_lookahead": 240.0,
 }
 
 # factory_sim is a MuJoCo-backed sim: reset the keyframe between tests with the
@@ -61,27 +61,27 @@ cancel_objectives: set[str] = set()
 # set from the first weekly CI run rather than guessing more aggressively up
 # front.
 skip_objectives: set[str] = {
-    "Automask from File",  # ML segmentation model.
-    "Automask from Camera",  # ML segmentation model + camera feed.
-    "Automask Camera Iterate Masks",  # ML segmentation model + camera feed.
-    "Mask Object from Clicked Points",  # Three clicks require a connected UI.
+    "automask_from_file",  # ML segmentation model.
+    "automask_from_camera",  # ML segmentation model + camera feed.
+    "automask_camera_iterate_masks",  # ML segmentation model + camera feed.
+    "mask_object_from_clicked_points",  # Three clicks require a connected UI.
     # Not yet validated headless; shares the pick subtree with the covered
     # "Pick and Place Brackets from Left Bin" but lacks its jig/place coverage.
-    "Pick Brackets from Left Bin",
+    "pick_brackets_from_left_bin",
     # Core-library objectives require operator input unavailable in headless CI.
     "Collect Planar Waypoints",  # Confirmed planar selection needs an operator.
     "Navigate Planar Waypoints",  # Confirmed selection and per-leg path approval.
     "Teleoperate",  # DoTeleoperateAction rejects the goal with no UI subscribed.
-    "Marker Visualization Example",  # GetTextFromUser server unavailable headless.
+    "marker_visualization_example",  # GetTextFromUser server unavailable headless.
     # Factory demos are not deterministic as standalone success checks in
     # headless CI: planning-scene setup is not idempotent across the sweep,
     # reachability loops exceed the fixture timeout, and surface-planning demos
     # intermittently hit MTC planning failures.
-    "Inspect Convex Bowl",
-    "Plan Path Along Surface",
-    "Reachability Analysis - blocks",
-    "Reachability Analysis - bowls",
-    "Setup Initial Planning Scene",
+    "inspect_convex_bowl",
+    "plan_path_along_surface",
+    "reachability_analysis_-_blocks",
+    "reachability_analysis_-_bowls",
+    "setup_initial_planning_scene",
 }
 
 

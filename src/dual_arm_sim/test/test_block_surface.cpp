@@ -97,7 +97,7 @@ public:
                                     BT::InputPort<double>("marker_size") });
   }
 
-  [[nodiscard]] BT::Tree makeTree(const std::string& tree_id = "Find with prompt")
+  [[nodiscard]] BT::Tree makeTree(const std::string& tree_id = "find_with_prompt")
   {
     tinyxml2::XMLDocument source;
     if (source.LoadFile(FIND_WITH_PROMPT_XML) != tinyxml2::XML_SUCCESS)
@@ -108,7 +108,7 @@ public:
                              ->FirstChildElement("BehaviorTree")
                              ->FirstChildElement("Control")
                              ->FirstChildElement("SubTree");
-    if (!segmentation || std::string(segmentation->Attribute("ID")) != "Segment Point Cloud from Text Prompt Subtree")
+    if (!segmentation || std::string(segmentation->Attribute("ID")) != "segment_point_cloud_from_text_prompt_subtree")
     {
       throw std::runtime_error("Find with prompt has no segmentation boundary");
     }
@@ -224,7 +224,7 @@ TEST_F(BlockSurface, RegressionAmbiguousDroppedBlockIsNotReportedAsExhaustion)
 
 TEST_F(BlockSurface, RegressionFindWrappersClearExhaustionAndDoNotPublishStalePoses)
 {
-  for (const auto* tree_id : { "Find Red Block", "Find Green Block" })
+  for (const auto* tree_id : { "find_red_block", "find_green_block" })
   {
     // GIVEN either real color wrapper after a valid detection.
     SCOPED_TRACE(tree_id);

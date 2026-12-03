@@ -193,15 +193,15 @@ def test_dock_demo_undocks_and_refines_before_navigation() -> None:
         ".//BehaviorTree/Control"
     )
     steps = list(sequence)
-    undock = next(i for i, n in enumerate(steps) if n.get("ID") == "Undock From D4")
+    undock = next(i for i, n in enumerate(steps) if n.get("ID") == "undock_from_d4")
     refine = next(
-        i for i, n in enumerate(steps) if n.get("ID") == "Refine Localization In Place"
+        i for i, n in enumerate(steps) if n.get("ID") == "refine_localization_in_place"
     )
     navigate = next(
         i for i, n in enumerate(steps) if n.get("ID") == "NavigateToPoseAction"
     )
     stow = next(
-        i for i, n in enumerate(steps) if n.get("ID") == "Stow Arms for Navigation"
+        i for i, n in enumerate(steps) if n.get("ID") == "stow_arms_for_navigation"
     )
     assert stow < undock < refine < navigate
 
@@ -222,7 +222,7 @@ def test_runnable_navigation_stows_before_activating_base_control() -> None:
                 (
                     i
                     for i, n in enumerate(steps)
-                    if n.get("ID") == "Stow Arms for Navigation"
+                    if n.get("ID") == "stow_arms_for_navigation"
                 ),
                 None,
             )

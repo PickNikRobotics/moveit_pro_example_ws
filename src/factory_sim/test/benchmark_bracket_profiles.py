@@ -77,23 +77,23 @@ def main() -> None:
         for repeat in range(args.runs):
             for profile in args.profiles:
                 reset = node.run(
-                    DoObjectiveSequence.Goal(objective_name="Reset MuJoCo Sim"), 30
+                    DoObjectiveSequence.Goal(objective_name="reset_mujoco_sim"), 30
                 )
                 if reset["error_code"] != 1:
                     raise RuntimeError("Simulator reset failed.")
                 node.messages.clear()
                 if profile == "original":
                     goal = DoObjectiveSequence.Goal(
-                        objective_name="Pick and Place Brackets from Left Bin"
+                        objective_name="pick_and_place_brackets_from_left_bin"
                     )
                 else:
                     near = "true" if profile in ["near_jig", "cached"] else "false"
                     cached = "true" if profile == "cached" else "false"
                     flags = f' near_jig_wait="{near}" cache_transfers="{cached}"'
                     xml = (
-                        '<root BTCPP_format="4" main_tree_to_execute="Timing comparison">'
-                        '<BehaviorTree ID="Timing comparison">'
-                        '<SubTree ID="Pick and Place Brackets with Lookahead" '
+                        '<root BTCPP_format="4" main_tree_to_execute="timing_comparison">'
+                        '<BehaviorTree ID="timing_comparison">'
+                        '<SubTree ID="pick_and_place_brackets_with_lookahead" '
                         f'parallel="true" num_cycles="3"{flags} />'
                         "</BehaviorTree></root>"
                     )

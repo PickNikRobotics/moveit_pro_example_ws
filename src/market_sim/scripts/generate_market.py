@@ -983,7 +983,7 @@ def write_aisle_objective(path, aisle, goal):
                     element(
                         "SubTree",
                         [
-                            ("ID", "Drive Base using Nav2"),
+                            ("ID", "drive_base_using_nav2"),
                             ("_collapsed", "true"),
                             ("goal_pose", "{goal}"),
                         ],

@@ -123,7 +123,7 @@ public:
   }
   BT::NodeStatus run()
   {
-    auto tree = factory.createTree("Add Bins to Planning Scene", board);
+    auto tree = factory.createTree("add_bins_to_planning_scene", board);
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
     auto status = tree.tickOnce();
     while (status == BT::NodeStatus::RUNNING && std::chrono::steady_clock::now() < deadline)
@@ -250,13 +250,13 @@ TEST_F(BinConfiguration, SubtreeUsesDefaultConfigurationFile)
   saveConfiguration();
   factory.registerBehaviorTreeFromText(R"(
     <root BTCPP_format="4">
-      <BehaviorTree ID="Configured Bin Setup">
-        <SubTree ID="Add Bins to Planning Scene" planning_scene="{planning_scene}"
+      <BehaviorTree ID="configured_bin_setup">
+        <SubTree ID="add_bins_to_planning_scene" planning_scene="{planning_scene}"
           pick_guess_pose="{guess}" pick_crop_pose="{crop}" drop_pose="{drop}" />
       </BehaviorTree>
     </root>)");
   // WHEN the subtree runs with its declared default.
-  auto tree = factory.createTree("Configured Bin Setup", board);
+  auto tree = factory.createTree("configured_bin_setup", board);
   EXPECT_EQ(tree.tickWhileRunning(std::chrono::milliseconds(1)), BT::NodeStatus::SUCCESS) << log->messages;
   // THEN the installed default configuration, not the temporary file, supplies the eight rims.
   EXPECT_EQ(scene().world.collision_objects.size(), 9u);

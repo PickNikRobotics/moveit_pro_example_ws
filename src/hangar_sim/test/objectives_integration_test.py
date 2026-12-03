@@ -86,7 +86,7 @@ SIM_RESETTER.register("hangar_sim", MUJOCO_RESET_HOOK)
 # data to copy` crash, move this entry to skip_objectives and cite the
 # PR #19531 subscriber-gated render-skip follow-up.
 cancel_objectives = {
-    "Plan Path Along Surface - Loop",
+    "plan_path_along_surface_-_loop",
 }
 
 # Objectives skipped entirely, each with the reason it is not run in CI. The
@@ -96,42 +96,42 @@ skip_objectives = {
     # ML segmentation / grasp pipelines: ONNX inference runs on CPU in CI
     # (the GPU runner backs MuJoCo's EGL render only), so these time out --
     # same class lab_sim skips for the same reason.
-    "ML Move Boxes to Loading Zone",
-    "Move Boxes Looping",  # KeepRunningUntilFailure loop over the ML pick pipeline above.
+    "ml_move_boxes_to_loading_zone",
+    "move_boxes_looping",  # KeepRunningUntilFailure loop over the ML pick pipeline above.
     # SAM3 diagnostic: needs the moveit_pro_sam3 model package, which the CI
     # image does not ship (GetMasks2DFromExemplar fails to resolve the encoder
     # model path). Same ML-inference class as the skips above.
-    "Calibrate SAM3 Mask Areas",
-    "Segment Image from Point",
-    "Segment Image from Text Prompt",
-    "Segment Point Cloud from Clicked Point",
+    "calibrate_sam3_mask_areas",
+    "segment_image_from_point",
+    "segment_image_from_text_prompt",
+    "segment_point_cloud_from_clicked_point",
     # Fails by design: ValidateTrajectory rejects the intentionally-colliding
     # demo path and the Objective ends on that failure.
-    "Cartesian Path with Collision Checking",
+    "cartesian_path_with_collision_checking",
     # User input required: no primary UI is attached in headless CI, so these
     # block on a pose-from-user prompt or an MTC-solution/path approval that
     # never arrives.
-    "Navigate to Clicked Point",  # GetPoseFromUser + WaitForUserPathApproval.
-    "Navigate to Clicked Point with Replanning",  # GetPoseFromUser.
-    "Localize Robot",  # AdjustPoseWithIMarker needs an operator to place the marker.
+    "navigate_to_clicked_point",  # GetPoseFromUser + WaitForUserPathApproval.
+    "navigate_to_clicked_point_with_replanning",  # GetPoseFromUser.
+    "localize_robot",  # AdjustPoseWithIMarker needs an operator to place the marker.
     # AMCL can lose track during the earlier "Plan Path Along Surface - Loop", and the scan check then rejects.
-    "Refine Localization In Place",
-    "Find and Spray Plane",  # Ungated WaitForMTCSolutionApproval.
-    "Solution - Find and Spray Plane",  # Ungated WaitForMTCSolutionApproval.
-    "Solution - Spray Plane",  # Ungated WaitForMTCSolutionApproval.
+    "refine_localization_in_place",
+    "find_and_spray_plane",  # Ungated WaitForMTCSolutionApproval.
+    "solution_-_find_and_spray_plane",  # Ungated WaitForMTCSolutionApproval.
+    "solution_-_spray_plane",  # Ungated WaitForMTCSolutionApproval.
     # IsUserAvailable returns FAILURE headless, so its top-level Sequence
     # fails before reaching WaitForMTCSolutionApproval.
-    "Solution - Draw Square",
-    "Cartesian Plan Simple Square",
+    "solution_-_draw_square",
+    "cartesian_plan_simple_square",
     # Core-library objectives (moveit_pro_objectives) aggregated into every
     # config. These require operator input or approval unavailable in this sweep.
     "Teleoperate",  # DoTeleoperateAction rejects the goal with no UI subscribed.
-    "Marker Visualization Example",  # GetTextFromUser server unavailable headless.
+    "marker_visualization_example",  # GetTextFromUser server unavailable headless.
     "Collect Planar Waypoints",  # GetPlanarPoseFromUser requires confirmed selections.
     "Navigate Planar Waypoints",  # Confirmed collection + per-leg path approval.
     # A 121 m drive for scoring odometry against ground truth, not a smoke test;
     # it is run by hand.
-    "Navigate Hangar Loop",
+    "navigate_hangar_loop",
     # Intermittent Jazzy CI-runner flakes. Skipped so the suite is deterministic.
     #
     # "Solution - Draw Picknik" is the suite's longest objective and sits on
@@ -140,7 +140,7 @@ skip_objectives = {
     # the interrupted draw pose; the 5 s inter-test reset cannot recover it, so
     # the next objectives plan from a self-colliding start. Skipping removes the
     # timeout flake and its downstream sim-state pollution.
-    "Solution - Draw Picknik",
+    "solution_-_draw_picknik",
 }
 
 # Execute-timeout overrides for objectives that legitimately exceed the 90 s
@@ -150,8 +150,8 @@ skip_objectives = {
 # only ~20 s of headroom. (Before the nav2 TF fix these objectives failed fast
 # at the point-cloud transform ~30 s in, so the default budget never bound.)
 EXECUTE_TIMEOUT_OVERRIDES_S = {
-    "Plan Path Along Surface": 180.0,
-    "Plan Path Along Surface 3 Passes": 180.0,
+    "plan_path_along_surface": 180.0,
+    "plan_path_along_surface_3_passes": 180.0,
 }
 
 # Action servers the hangar_sim tree types need before any objective runs.
@@ -318,7 +318,7 @@ def wait_for_robot_tf(
 # waypoint's joint_state also carries the mecanum base joints (linear_x/y,
 # rotational_yaw), which this objective does not command, so asserting them
 # would compare against an uncommanded pose.
-JOINT_CHECK_OBJECTIVE = "Move to Arm Upright"
+JOINT_CHECK_OBJECTIVE = "move_to_arm_upright"
 JOINT_CHECK_WAYPOINT = "Arm upright"
 MANIPULATOR_ARM_JOINTS = (
     "shoulder_pan_joint",
@@ -512,8 +512,8 @@ def _checked_stand_in(marker: str, outcome: str) -> str:
 
 
 def _objective_xml(*steps: ET.Element) -> str:
-    root = ET.Element("root", BTCPP_format="4", main_tree_to_execute="Box Placement")
-    tree = ET.SubElement(root, "BehaviorTree", ID="Box Placement")
+    root = ET.Element("root", BTCPP_format="4", main_tree_to_execute="box_placement")
+    tree = ET.SubElement(root, "BehaviorTree", ID="box_placement")
     ET.SubElement(tree, "Control", ID="Sequence").extend(steps)
     return ET.tostring(root, encoding="unicode")
 

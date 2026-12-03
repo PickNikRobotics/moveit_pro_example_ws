@@ -187,7 +187,7 @@ def main() -> None:
         for repeat in range(args.runs):
             for parallel in modes:
                 reset = node.run(
-                    DoObjectiveSequence.Goal(objective_name="Reset MuJoCo Sim"), 30.0
+                    DoObjectiveSequence.Goal(objective_name="reset_mujoco_sim"), 30.0
                 )
                 if reset["error_code"] != 1:
                     raise RuntimeError(
@@ -195,9 +195,9 @@ def main() -> None:
                     )
                 node.messages.clear()
                 xml = (
-                    '<root BTCPP_format="4" main_tree_to_execute="Bracket Benchmark">'
-                    '<BehaviorTree ID="Bracket Benchmark">'
-                    '<SubTree ID="Pick and Place Brackets with Lookahead" '
+                    '<root BTCPP_format="4" main_tree_to_execute="bracket_benchmark">'
+                    '<BehaviorTree ID="bracket_benchmark">'
+                    '<SubTree ID="pick_and_place_brackets_with_lookahead" '
                     f'parallel="{str(parallel).lower()}" '
                     f'num_cycles="{args.cycles}" fallback_count="{{fallback_count}}" />'
                     "</BehaviorTree></root>"

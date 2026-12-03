@@ -53,15 +53,15 @@ cancel_objectives: set[str] = set()
 # satisfy. SUCCESS-or-skip keeps the suite deterministic; expand this set from
 # the first weekly CI run rather than guessing more aggressively up front.
 skip_objectives: set[str] = {
-    "Collect AprilTag Detection Data",  # Data-collection loop driven by a camera feed.
-    "Collect Angled AprilTag Detection Data",  # Data-collection loop driven by a camera feed.
-    "Collect Parallel AprilTag Detection Data",  # Data-collection loop driven by a camera feed.
-    "Pick April Tag Labeled Object",  # Requires AprilTag detection + a live grasp.
+    "collect_apriltag_detection_data",  # Data-collection loop driven by a camera feed.
+    "collect_angled_apriltag_detection_data",  # Data-collection loop driven by a camera feed.
+    "collect_parallel_apriltag_detection_data",  # Data-collection loop driven by a camera feed.
+    "pick_april_tag_labeled_object",  # Requires AprilTag detection + a live grasp.
     # Core-library objectives require operator input unavailable in headless CI.
     "Collect Planar Waypoints",  # Confirmed planar selection needs an operator.
     "Navigate Planar Waypoints",  # Confirmed selection and per-leg path approval.
     "Teleoperate",  # DoTeleoperateAction rejects the goal with no UI subscribed.
-    "Marker Visualization Example",  # GetTextFromUser server unavailable headless.
+    "marker_visualization_example",  # GetTextFromUser server unavailable headless.
 }
 
 

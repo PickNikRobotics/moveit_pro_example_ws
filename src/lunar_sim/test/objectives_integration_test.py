@@ -59,23 +59,23 @@ cancel_objectives: set[str] = set()
 # Non-runnable objectives are filtered out by the fixture and need not be listed here.
 skip_objectives = {
     # Real-model VO is validated manually, not in the Objective CI suite.
-    "VO Estimation Run",
+    "vo_estimation_run",
     # User input required: no primary UI is attached in headless CI.
-    "Navigate to Clicked Point",  # GetPoseFromUser + WaitForUserPathApproval.
-    "Navigate to Clicked Point with Replanning",  # GetPoseFromUser.
-    "Request Teleoperation",  # DoTeleoperateAction rejects the goal with no UI subscribed.
+    "navigate_to_clicked_point",  # GetPoseFromUser + WaitForUserPathApproval.
+    "navigate_to_clicked_point_with_replanning",  # GetPoseFromUser.
+    "request_teleoperation",  # DoTeleoperateAction rejects the goal with no UI subscribed.
     # Core-library objectives require operator input unavailable in headless CI.
     "Collect Planar Waypoints",  # Confirmed planar selection needs an operator.
     "Navigate Planar Waypoints",  # Confirmed selection and per-leg path approval.
     "Teleoperate",  # DoTeleoperateAction rejects the goal with no UI subscribed.
-    "Marker Visualization Example",  # GetTextFromUser server unavailable headless.
-    "Vector Subtrees Example",  # Looks up the `world` frame, which lunar_sim's TF tree does not have.
+    "marker_visualization_example",  # GetTextFromUser server unavailable headless.
+    "vector_subtrees_example",  # Looks up the `world` frame, which lunar_sim's TF tree does not have.
     # Hand-eye calibration needs the ChArUco board only hand_eye_calibration_sim provides.
-    "Calibrate Camera Intrinsics",
-    "Calibrate Eye In Hand Camera",
-    "Calibrate Eye To Hand Camera",
-    "Calibrate Multiple Cameras",
-    "Generate Calibration Waypoints",
+    "calibrate_camera_intrinsics",
+    "calibrate_eye_in_hand_camera",
+    "calibrate_eye_to_hand_camera",
+    "calibrate_multiple_cameras",
+    "generate_calibration_waypoints",
 }
 
 TF_FIRST_SIGHTING_TIMEOUT_S = 120.0

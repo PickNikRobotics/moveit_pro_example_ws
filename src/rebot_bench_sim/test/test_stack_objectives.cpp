@@ -241,7 +241,7 @@ protected:
   {
     std::vector<std::string> result;
     for (const auto& call : calls)
-      if (call.label.starts_with("RetrieveWaypoint") || call.label.starts_with("Move to Waypoint") ||
+      if (call.label.starts_with("RetrieveWaypoint") || call.label.starts_with("move_to_waypoint") ||
           call.label == "HoldGripperInTrajectory holding measured jaw" || call.label.starts_with("jaw ") ||
           call.label == "DetachObject" || call.label == "PlanCartesianPath" || call.label == "ReportUnreachableCube")
         result.push_back(call.label);
@@ -288,12 +288,12 @@ protected:
 const std::map<std::string, rebot_bench_behaviors::MotionScales> kDistinct{ { "joint", { 0.21, 0.22 } },
                                                                             { "cartesian", { 0.11, 0.12 } },
                                                                             { "gripper", { 0.05, 0.06 } } };
-const std::string kRelease = R"(<SubTree ID="reBot Release and Retreat" place_hover="{place_hover}" )"
+const std::string kRelease = R"(<SubTree ID="rebot_release_and_retreat" place_hover="{place_hover}" )"
                              R"(joint_velocity_scale_factor="0.21" joint_acceleration_scale_factor="0.22" )"
                              R"(cartesian_velocity_scale_factor="0.11" cartesian_acceleration_scale_factor="0.12" )"
                              R"(gripper_velocity_scale_factor="0.05" gripper_acceleration_scale_factor="0.06" />)";
-const std::string kPick = R"(<SubTree ID="Pick Blue Cube" red_top="{red_top}" />)";
-const std::string kStack = R"(<SubTree ID="Stack Blue on Red" />)";
+const std::string kPick = R"(<SubTree ID="pick_blue_cube" red_top="{red_top}" />)";
+const std::string kStack = R"(<SubTree ID="stack_blue_on_red" />)";
 const std::string kOpen = "RetrieveWaypoint Stack Gripper Open";
 const std::string kSurvey = "RetrieveWaypoint Pick and Stack Survey";
 const std::string kHome = "RetrieveWaypoint Zeroed Rest";
@@ -313,7 +313,7 @@ std::vector<std::string> concat(std::vector<std::string> head, const std::vector
 TEST_F(StackObjectives, ClearSceneContinuesAfterAbsentAttachment)
 {
   failing = "DetachObject";
-  EXPECT_EQ(run(R"(<SubTree ID="Clear reBot Stack Scene" />)"), BT::NodeStatus::SUCCESS);
+  EXPECT_EQ(run(R"(<SubTree ID="clear_rebot_stack_scene" />)"), BT::NodeStatus::SUCCESS);
   EXPECT_EQ(std::ranges::count(calls, "DetachObject", &Call::label), 1);
   EXPECT_EQ(std::ranges::count(calls, "RemoveCollisionObject", &Call::label), 4);
 }
@@ -326,7 +326,7 @@ TEST_F(StackObjectives, ClearScenePropagatesEachRemovalFailure)
     SCOPED_TRACE(removal);
     calls.clear();
     failing_occurrence = removal;
-    EXPECT_EQ(run(R"(<SubTree ID="Clear reBot Stack Scene" />)"), BT::NodeStatus::FAILURE);
+    EXPECT_EQ(run(R"(<SubTree ID="clear_rebot_stack_scene" />)"), BT::NodeStatus::FAILURE);
     EXPECT_EQ(std::ranges::count(calls, "RemoveCollisionObject", &Call::label), removal);
   }
 }
@@ -526,7 +526,7 @@ TEST_F(StackObjectives, OpeningMarginallyShortOfTheControllerStartToleranceFails
 TEST_F(StackObjectives, PreparationRetriesShortOpeningAndConfirmsTheJaw)
 {
   measured_jaw = { 2.8, 5.2 };
-  EXPECT_EQ(run(R"(<SubTree ID="Prepare reBot Stack" blue_top="{blue_top}" red_top="{red_top}" />)"),
+  EXPECT_EQ(run(R"(<SubTree ID="prepare_rebot_stack" blue_top="{blue_top}" red_top="{red_top}" />)"),
             BT::NodeStatus::SUCCESS);
   EXPECT_EQ(motions(), (std::vector<std::string>{ kOpen, "jaw short", kOpen, "jaw open" }));
 }
@@ -534,7 +534,7 @@ TEST_F(StackObjectives, PreparationRetriesShortOpeningAndConfirmsTheJaw)
 TEST_F(StackObjectives, PreparationFailsAfterTwoShortOpenings)
 {
   measured_jaw = { 2.8, 2.8 };
-  EXPECT_EQ(run(R"(<SubTree ID="Prepare reBot Stack" blue_top="{blue_top}" red_top="{red_top}" />)"),
+  EXPECT_EQ(run(R"(<SubTree ID="prepare_rebot_stack" blue_top="{blue_top}" red_top="{red_top}" />)"),
             BT::NodeStatus::FAILURE);
   EXPECT_EQ(motions(), (std::vector<std::string>{ kOpen, "jaw short", kOpen, "jaw short" }));
 }
@@ -554,8 +554,8 @@ TEST_F(StackObjectives, CubesLocatedAsOneRelocateThenFailWithoutAnyMotion)
   EXPECT_EQ(std::ranges::count(calls, "FitCubeToMask", &Call::label), 4);
 }
 
-const std::string kUnstack = R"(<SubTree ID="Unstack Blue from Red" />)";
-const std::string kCycle = R"(<SubTree ID="Stack and Unstack Cycle" num_cycles="2" />)";
+const std::string kUnstack = R"(<SubTree ID="unstack_blue_from_red" />)";
+const std::string kCycle = R"(<SubTree ID="stack_and_unstack_cycle" num_cycles="2" />)";
 const std::string kStackTask = "RecordEpisode stack the blue on the red";
 const std::string kUnstackTask = "RecordEpisode unstack the blue from the red";
 
@@ -598,7 +598,7 @@ TEST_F(StackObjectives, UnstackRejectsAFalseRgbStackBeforeSceneSetupOrMotion)
   EXPECT_EQ(std::ranges::count(calls, "DrawPlaceSpot", &Call::label), 0);
 
   calls.clear();
-  EXPECT_EQ(run(R"(<SubTree ID="Recover Cube from Wall" stacked="true" />)"), BT::NodeStatus::FAILURE);
+  EXPECT_EQ(run(R"(<SubTree ID="recover_cube_from_wall" stacked="true" />)"), BT::NodeStatus::FAILURE);
   EXPECT_TRUE(motions().empty());
 }
 
@@ -611,7 +611,7 @@ TEST_F(StackObjectives, UnstackWithoutAlignedDepthRefusesBeforeMotion)
 
 TEST_F(StackObjectives, StackedWallRecoverySelectsRedSupportWithTheDefaultInputs)
 {
-  EXPECT_EQ(run(R"(<SubTree ID="Recover Cube from Wall" stacked="true" />)"), BT::NodeStatus::SUCCESS);
+  EXPECT_EQ(run(R"(<SubTree ID="recover_cube_from_wall" stacked="true" />)"), BT::NodeStatus::SUCCESS);
   EXPECT_EQ(std::ranges::count(calls, "SetCollisionRule rebot_red true", &Call::label), 1);
   EXPECT_EQ(tail(labelsStartingWith(calls, { "SetCollisionRule rebot_red" }), 2),
             (std::vector<std::string>{ "SetCollisionRule rebot_red true", "SetCollisionRule rebot_red false" }));
@@ -619,7 +619,7 @@ TEST_F(StackObjectives, StackedWallRecoverySelectsRedSupportWithTheDefaultInputs
 
 TEST_F(StackObjectives, NonStackedWallRecoveryKeepsItsConfiguredSupport)
 {
-  EXPECT_EQ(run(R"(<SubTree ID="Recover Cube from Wall" support_object="custom_support" />)"), BT::NodeStatus::SUCCESS);
+  EXPECT_EQ(run(R"(<SubTree ID="recover_cube_from_wall" support_object="custom_support" />)"), BT::NodeStatus::SUCCESS);
   EXPECT_EQ(std::ranges::count(calls, "SetCollisionRule custom_support true", &Call::label), 1);
   EXPECT_EQ(std::ranges::count(calls, "SetCollisionRule custom_support false", &Call::label), 1);
 }
@@ -628,8 +628,8 @@ TEST_F(StackObjectives, WallRecoveryReportsTheCarriedCubeWhenEveryApproachIsUnre
 {
   failing = "ComputeInverseKinematics";
   for (const auto& [entry_point, name] :
-       { std::pair{ R"(<SubTree ID="Recover Cube from Wall" stacked="true" />)", "blue cube" },
-         std::pair{ R"(<SubTree ID="Recover Cube from Wall" prompt="green cube" />)", "green cube" } })
+       { std::pair{ R"(<SubTree ID="recover_cube_from_wall" stacked="true" />)", "blue cube" },
+         std::pair{ R"(<SubTree ID="recover_cube_from_wall" prompt="green cube" />)", "green cube" } })
   {
     SCOPED_TRACE(entry_point);
     calls.clear();
@@ -707,7 +707,7 @@ TEST_F(StackObjectives, UnreachableSpotIsRedrawnBeforeAnyMotion)
 TEST_F(StackObjectives, SpotsThatStayUnreachableFailWithOneSpotMessageWithoutMoving)
 {
   failing = "ComputeInverseKinematics";
-  EXPECT_EQ(run(R"(<SubTree ID="reBot Draw Place Spot" red_top="{red_top}" spot="{spot}" travel="{travel}" />)"),
+  EXPECT_EQ(run(R"(<SubTree ID="rebot_draw_place_spot" red_top="{red_top}" spot="{spot}" travel="{travel}" />)"),
             BT::NodeStatus::FAILURE);
   EXPECT_EQ(std::ranges::count(calls, "DrawPlaceSpot", &Call::label), 20);
   // A rejected draw names no cube: none is out of reach, only the drawn spots are.
@@ -798,8 +798,8 @@ TEST_F(StackObjectives, CycleRetriesARecorderStillWritingThePreviousEpisode)
 TEST_F(StackObjectives, FailedRecorderStartupLeavesTheExistingSessionUntouched)
 {
   for (const auto& [objective, task] :
-       std::vector<std::pair<std::string, std::string>>{ { R"(<SubTree ID="Recorded Stack Leg" />)", kStackTask },
-                                                         { R"(<SubTree ID="Recorded Unstack Leg" />)", kUnstackTask } })
+       std::vector<std::pair<std::string, std::string>>{ { R"(<SubTree ID="recorded_stack_leg" />)", kStackTask },
+                                                         { R"(<SubTree ID="recorded_unstack_leg" />)", kUnstackTask } })
   {
     SCOPED_TRACE(objective);
     calls.clear();
@@ -874,7 +874,7 @@ TEST_F(StackObjectives, UnstackDepthAtMatHeightAllowsTheEpisodeToBeSaved)
     SCOPED_TRACE(height);
     calls.clear();
     unstacked_blue_height = height;
-    EXPECT_EQ(run(R"(<SubTree ID="Recorded Unstack Leg" />)"), BT::NodeStatus::SUCCESS);
+    EXPECT_EQ(run(R"(<SubTree ID="recorded_unstack_leg" />)"), BT::NodeStatus::SUCCESS);
     EXPECT_EQ(labelsStartingWith(calls, { "RecordEpisode", "SaveEpisode", "StopRecording" }),
               (std::vector<std::string>{ kUnstackTask, "SaveEpisode", "StopRecording" }));
   }
@@ -894,7 +894,7 @@ TEST_F(StackObjectives, MissingUnstackConfirmationDepthDiscardsItsEpisode)
 {
   failing = "GetPointCloud";
   failing_occurrence = 2;  // The source stack was confirmed; the post-motion depth stream is missing.
-  EXPECT_EQ(run(R"(<SubTree ID="Recorded Unstack Leg" />)"), BT::NodeStatus::FAILURE);
+  EXPECT_EQ(run(R"(<SubTree ID="recorded_unstack_leg" />)"), BT::NodeStatus::FAILURE);
   EXPECT_EQ(labelsStartingWith(calls, { "RecordEpisode", "SaveEpisode", "StopRecording" }),
             (std::vector<std::string>{ kUnstackTask, "StopRecording" }));
   EXPECT_GT(std::ranges::count(calls, "ExecuteTrajectory", &Call::label), 0);
@@ -907,7 +907,7 @@ TEST_F(StackObjectives, InvalidOrOutOfRangeUnstackDepthCannotPassTheInvertedUppe
     SCOPED_TRACE(height);
     calls.clear();
     unstacked_blue_height = height;
-    EXPECT_EQ(run(R"(<SubTree ID="Recorded Unstack Leg" />)"), BT::NodeStatus::FAILURE);
+    EXPECT_EQ(run(R"(<SubTree ID="recorded_unstack_leg" />)"), BT::NodeStatus::FAILURE);
     EXPECT_EQ(labelsStartingWith(calls, { "RecordEpisode", "SaveEpisode", "StopRecording" }),
               (std::vector<std::string>{ kUnstackTask, "StopRecording" }));
   }
@@ -915,7 +915,7 @@ TEST_F(StackObjectives, InvalidOrOutOfRangeUnstackDepthCannotPassTheInvertedUppe
 
 TEST_F(StackObjectives, CycleUnstacksAStackPlacedJustInsideTheHeatReachBound)
 {
-  const std::string one_cycle = R"(<SubTree ID="Stack and Unstack Cycle" num_cycles="1" />)";
+  const std::string one_cycle = R"(<SubTree ID="stack_and_unstack_cycle" num_cycles="1" />)";
   const auto collision_checks = [this] {
     return labelsStartingWith(calls, { "ComputeInverseKinematics", "IsPlannedJointAtMost", "SetCollisionRule" });
   };
@@ -960,7 +960,7 @@ TEST_F(StackObjectives, SpotReleasePastTheHeatReachBoundIsRedrawnWithoutMotion)
   for (int attempt = 0; attempt < 20; ++attempt)
     for (const auto joint2 : { 2.36, 2.36, 2.41 })
       planned_joint2.push_back(joint2);
-  EXPECT_EQ(run(R"(<SubTree ID="reBot Draw Place Spot" red_top="{red_top}" spot="{spot}" travel="{travel}" />)"),
+  EXPECT_EQ(run(R"(<SubTree ID="rebot_draw_place_spot" red_top="{red_top}" spot="{spot}" travel="{travel}" />)"),
             BT::NodeStatus::FAILURE);
   EXPECT_TRUE(planned_joint2.empty());
   EXPECT_EQ(std::ranges::count(calls, "DrawPlaceSpot", &Call::label), 20);

@@ -138,7 +138,7 @@ void substituteDemoOperations(tinyxml2::XMLElement* element)
 {
   const std::string tag = element->Name();
   const std::string id = element->Attribute("ID") ? element->Attribute("ID") : "";
-  if ((tag == "SubTree" && id != "Get Fresh Point Cloud") ||
+  if ((tag == "SubTree" && id != "get_fresh_point_cloud") ||
       (tag == "Action" && id != "GetPointCloud" && id != "CreatePoseStamped" && id != "CropPointsInSphere" &&
        id != "GetOrientedBoundingBoxFromPointCloud"))
   {
@@ -177,7 +177,7 @@ public:
     factory_.registerSimpleAction("Operation",
                                   [this](BT::TreeNode& node) {
                                     const auto operation = node.getInput<std::string>("operation").value();
-                                    if (operation == "Move to Waypoint")
+                                    if (operation == "move_to_waypoint")
                                     {
                                       scenario.now.sec += 10;
                                       setClock();
@@ -233,10 +233,10 @@ public:
   BT::Tree makeCapture(const unsigned timeout_ms = 1000)
   {
     factory_.registerBehaviorTreeFromText(
-        "<root BTCPP_format='4'><BehaviorTree ID='Capture test'><SubTree ID='Get Fresh Point Cloud' "
+        "<root BTCPP_format='4'><BehaviorTree ID='capture_test'><SubTree ID='get_fresh_point_cloud' "
         "point_cloud='{cloud}' timeout_ms='" +
         std::to_string(timeout_ms) + "'/></BehaviorTree></root>");
-    return factory_.createTree("Capture test");
+    return factory_.createTree("capture_test");
   }
 
   BT::Tree makeDemo(const std::string& filename)
