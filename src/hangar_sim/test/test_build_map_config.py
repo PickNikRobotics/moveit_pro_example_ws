@@ -118,10 +118,11 @@ def test_scan_gate_stops_before_amcl_and_shares_its_scan_topic() -> None:
         )
 
 
-@pytest.mark.parametrize("node_key", ["amcl", "/amcl", "/**"])
+@pytest.mark.parametrize("node_key", ["amcl", "/amcl", "/**", "/**/amcl"])
 @pytest.mark.parametrize("substituted", [False, True])
+@pytest.mark.parametrize("namespace", ["", "robot"])
 def test_scan_gate_resolves_amcl_parameter_files(
-    tmp_path, monkeypatch, node_key, substituted
+    tmp_path, monkeypatch, node_key, substituted, namespace
 ):
     """The gate uses ROS node matching and evaluates AMCL's supported substitutions."""
     spec = importlib.util.spec_from_file_location(
@@ -130,17 +131,53 @@ def test_scan_gate_resolves_amcl_parameter_files(
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     monkeypatch.setattr(module, "NodeWithAnsiLogging", lambda **kwargs: kwargs)
+    if hasattr(module, "get_package_share_directory"):
+        monkeypatch.setattr(
+            module, "get_package_share_directory", lambda _: str(PACKAGE)
+        )
+    opaque_calls = []
+    composable_calls = []
+    opaque = module.OpaqueFunction
+    composable = module.ComposableNode
+
+    def record_opaque(**kwargs):
+        opaque_calls.append(kwargs)
+        return opaque(**kwargs)
+
+    def record_composable(**kwargs):
+        composable_calls.append(kwargs)
+        return composable(**kwargs)
+
+    monkeypatch.setattr(module, "OpaqueFunction", record_opaque)
+    monkeypatch.setattr(module, "ComposableNode", record_composable)
+    module.generate_launch_description()
+    (gate_call,) = [
+        call for call in opaque_calls if call["function"] is module._scan_gate
+    ]
+    (amcl,) = [call for call in composable_calls if call["name"] == "amcl"]
+    assert gate_call["args"][0] is amcl["parameters"][0]
     params_file = tmp_path / "params.yaml"
     scan = "$(var scan_source)" if substituted else "/custom_scan"
     tolerance = "$(var tolerance)" if substituted else "1.25"
     params_file.write_text(
         f'{node_key}:\n  ros__parameters:\n    scan_topic: "{scan}"\n    transform_tolerance: {tolerance}\n'
     )
+    if node_key == "/**/amcl":
+        with params_file.open("a") as stream:
+            stream.write(
+                "/**:\n  ros__parameters:\n    scan_topic: /generic\n    transform_tolerance: 0.5\n"
+            )
     context = LaunchContext()
     context.launch_configurations.update(
-        params_file=str(params_file), scan_source="/custom_scan", tolerance="1.25"
+        params_file=str(params_file),
+        scan_source="/custom_scan",
+        tolerance="1.25",
+        namespace=namespace,
+        ros_namespace=namespace,
+        use_sim_time="false",
+        map="unused.yaml",
     )
-    (gate,) = module._scan_gate(context)
+    (gate,) = module._scan_gate(context, *gate_call["args"])
     parameters = gate["parameters"][0]
     assert parameters["input_topic"] == "/custom_scan"
     assert parameters["output_topic"] == "/amcl_scan"

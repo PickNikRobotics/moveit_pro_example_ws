@@ -51,16 +51,13 @@ from launch_ros.utilities import to_parameters_list
 AMCL_SCAN_TOPIC = "/amcl_scan"
 
 
-def _scan_gate(context):
-    parameter_file = ParameterFile(
-        LaunchConfiguration("params_file"), allow_substs=True
-    )
+def _scan_gate(context, parameter_file):
     params = {
         parameter.name: parameter.value
         for parameter in to_parameters_list(
             context,
             "amcl",
-            "",
+            context.launch_configurations.get("ros_namespace", ""),
             [Path(parameter_file.evaluate(context))],
         )
     }
@@ -237,7 +234,11 @@ def generate_launch_description():
 
     ld.add_action(map_check)
     ld.add_action(
-        OpaqueFunction(function=_scan_gate, condition=IfCondition(localization))
+        OpaqueFunction(
+            function=_scan_gate,
+            args=[configured_params],
+            condition=IfCondition(localization),
+        )
     )
     ld.add_action(load_localization_nodes)
     ld.add_action(load_map_server_only)
