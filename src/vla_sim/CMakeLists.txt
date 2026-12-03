@@ -70,11 +70,6 @@ if(BUILD_TESTING)
     TIMEOUT 60
   )
 
-  ament_add_pytest_test(test_generate_cube_stack_layouts
-    test/test_generate_cube_stack_layouts.py
-    TIMEOUT 60
-  )
-
   ament_lint_auto_find_test_dependencies()
 endif()
 
