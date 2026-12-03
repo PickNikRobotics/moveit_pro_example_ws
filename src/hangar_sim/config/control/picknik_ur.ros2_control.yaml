@@ -174,7 +174,10 @@ platform_velocity_controller_base_jog:
     pose_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.03]
     twist_covariance_diagonal: [0.001, 0.001, 0.001, 1000000.0, 1000000.0, 0.03]
 
-    command_timeout: 5.0
+    # The controller's watchdog stops the base this long after the last command. BaseJog sends one zero
+    # twist on release, and the acceleration-limited ramp toward it stops part way once reference_timeout
+    # expires, so this is what stops the base after the operator lets go.
+    command_timeout: 0.5
 
     base_frame_id: "ridgeback_base_link"
     odom_frame_id: "odom"
