@@ -56,16 +56,13 @@ def _check_map_exists(context):
     return []
 
 
-def _scan_gate(context):
-    parameter_file = ParameterFile(
-        LaunchConfiguration("params_file"), allow_substs=True
-    )
+def _scan_gate(context, parameter_file):
     params = {
         parameter.name: parameter.value
         for parameter in to_parameters_list(
             context,
             "amcl",
-            "",
+            context.launch_configurations.get("ros_namespace", ""),
             [Path(parameter_file.evaluate(context))],
         )
     }
@@ -152,7 +149,7 @@ def generate_launch_description():
                 "container_name", default_value="localization_container"
             ),
             OpaqueFunction(function=_check_map_exists),
-            OpaqueFunction(function=_scan_gate),
+            OpaqueFunction(function=_scan_gate, args=[configured_params]),
             load_localization_nodes,
         ]
     )
