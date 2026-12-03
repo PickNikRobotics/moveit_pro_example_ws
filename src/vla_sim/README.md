@@ -50,4 +50,12 @@ For more data than 60 episodes per prompt, each of the six `Record Generated Cub
 python3 src/vla_sim/script/generate_cube_stack_layouts.py --count 300 --seed 1 --layouts-out gen_layouts.jsonl
 ```
 
+Two more layout sets come from the same script with `--set done` and `--set dagger`: 100 layouts per prompt each, in [`keyframes_done_tail.xml`](description/mujoco/keyframes_done_tail.xml) (`done_*`) and [`keyframes_dagger.xml`](description/mujoco/keyframes_dagger.xml) (`dagger_*`). Each also avoids every key of the generated files before it, so no layout repeats across sets.
+
+`Record Cube-Stack Layouts With Done Tail` records like `Record Cube-Stack Layouts`, but each episode ends with a done segment: after the release and rise the arm returns to `Home` and holds still for 3 s (`Finish Cube-Stack Episode at Home`), and the episode is saved only if `Check if One Cube Is on Another` passes. It takes the cube colors rather than frames.
+
+`Record DAgger Cube-Stack Layouts` records corrections to a VLA policy served on `/get_action_chunk`. From each layout, `Record DAgger Cube-Stack Episode` runs the policy unrecorded, with the ExecutePolicy settings of `Stack Cubes with the VLA Policy`, until `Check if the Held Cube Is About to Be Placed` passes: the held cube is within 5 cm of the point 6 cm above the bottom cube's center. It then closes the gripper again, starts recording, and lets the oracle place the cube from that state (`Place the Held Cube with the Oracle`), return Home and hold. An attempt in which the policy never reaches that point, the oracle fails, or the cubes do not end stacked records nothing.
+
+`ConvertDataset` trims the frames at both ends of an episode whose joint state is within 0.01 rad of the first or last frame, so it keeps only about 1 s of the final hold. Convert these datasets with the same converter and only the leading trim to keep the whole hold.
+
 For detailed documentation see: [MoveIt Pro Documentation](https://docs.picknik.ai/)

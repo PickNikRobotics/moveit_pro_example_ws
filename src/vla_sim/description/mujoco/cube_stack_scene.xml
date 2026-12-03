@@ -197,4 +197,7 @@
   <include file="keyframes.xml" />
   <!-- Generated layouts for recording more demonstrations. Included after keyframes.xml so `default` stays key 0, the state the simulator starts in. -->
   <include file="keyframes_generated.xml" />
+  <!-- Layouts recorded with the done tail, and layouts the DAgger collection starts the VLA policy from. -->
+  <include file="keyframes_done_tail.xml" />
+  <include file="keyframes_dagger.xml" />
 </mujoco>

@@ -369,3 +369,94 @@ def test_layouts_objective_forwards_every_port_to_the_episode() -> None:
     for port in ports - {"keyframe_names"}:
         assert episode.get(port) == f"{{{port}}}"
     assert episode.get("keyframe_name") == loop.get("value")
+
+
+@pytest.mark.parametrize(
+    "layout_set", gen.ADDITIONAL_LAYOUT_SETS, ids=lambda layout_set: layout_set.prefix
+)
+def test_committed_layout_set_matches_the_generator(layout_set: gen.LayoutSet) -> None:
+    """Each additional keyframe file is exactly what the script writes for its set, with `count` keys per prompt."""
+    _, text = gen.render_layout_set(layout_set)
+    path = gen.GENERATED_KEYFRAMES_PATH.parent / layout_set.filename
+    assert (
+        path.read_text() == text
+    ), f"rerun script/generate_cube_stack_layouts.py --set {layout_set.prefix}"
+    names = [key.get("name") for key in gen.read_keys(path)]
+    assert names == [
+        f"{layout_set.prefix}_{held}_on_{target}_{number}"
+        for held, target in gen.CUBE_PAIRS
+        for number in range(layout_set.count)
+    ]
+
+
+def test_no_two_generated_sets_share_a_layout() -> None:
+    """No key of any generated file is a near-duplicate of a key in another, of an eval_* or train_* key, or of an evaluation trial."""
+    directory = gen.GENERATED_KEYFRAMES_PATH.parent
+    filenames = [gen.GENERATED_KEYFRAMES_PATH.name] + [
+        layout_set.filename for layout_set in gen.ADDITIONAL_LAYOUT_SETS
+    ]
+    sets = {
+        name: _as_array(gen.read_key_layouts(directory / name)) for name in filenames
+    }
+    _, _, reference_layouts = gen.read_reference_keys(gen.KEYFRAMES_PATH)
+    references = {
+        "keyframes.xml": _as_array(reference_layouts),
+        "evaluation trials": _as_array(gen.evaluation_trial_layouts()),
+        **sets,
+    }
+    for name in filenames[1:]:
+        for label, reference in references.items():
+            hits = _near_duplicate_pairs(
+                sets[name], reference, gen.DEFAULT_POS_TOL, gen.DEFAULT_YAW_TOL
+            )
+            if label == name:
+                hits = hits[hits[:, 0] != hits[:, 1]]
+            assert len(hits) == 0, f"{name} keys near {label}: {hits[:5].tolist()}"
+
+
+def test_scene_includes_every_layout_set_after_the_default_key() -> None:
+    """Every additional keyframe file is included after keyframes.xml, so `default` stays key 0."""
+    includes = [
+        element.get("file")
+        for element in ET.parse(SCENE_PATH).getroot().findall("include")
+    ]
+    for layout_set in gen.ADDITIONAL_LAYOUT_SETS:
+        assert includes.index("keyframes.xml") < includes.index(layout_set.filename)
+
+
+@pytest.mark.parametrize(
+    ("filename", "episode_id", "extra_ports"),
+    [
+        (
+            "record_cube_stack_layouts_with_done_tail.xml",
+            "Record Cube-Stack Episode With Done Tail",
+            set(),
+        ),
+        (
+            "record_dagger_cube_stack_layouts.xml",
+            "Record DAgger Cube-Stack Episode",
+            {"policy"},
+        ),
+    ],
+)
+def test_color_layouts_objectives_forward_every_port_to_the_episode(
+    filename: str, episode_id: str, extra_ports: set[str]
+) -> None:
+    """The done-tail and DAgger sweeps declare their ports and loop their episode Subtree over keyframe_names."""
+    root = ET.parse(gen.OBJECTIVES_DIR / filename).getroot()
+    ports = {
+        port.get("name") for port in root.findall("./TreeNodesModel/SubTree/input_port")
+    }
+    assert ports == {
+        "keyframe_names",
+        "task",
+        "held_color",
+        "target_color",
+        "dataset_name",
+    }
+    loop = root.find("./BehaviorTree//Decorator[@ID='LoopString']")
+    assert loop.get("queue") == "{keyframe_names}"
+    episode = loop.find(f"SubTree[@ID='{episode_id}']")
+    for port in (ports - {"keyframe_names"}) | extra_ports:
+        assert episode.get(port) == f"{{{port}}}"
+    assert episode.get("keyframe_name") == loop.get("value")

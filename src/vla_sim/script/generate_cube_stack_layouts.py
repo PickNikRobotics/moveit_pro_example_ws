@@ -33,6 +33,8 @@
 Every layout is drawn from the same area, spacing, and yaw range as the evaluation trials' sampler (sampleCubeStackTrial in vla_sim_behaviors/src/cube_stack_trial.cpp). A layout is dropped when every cube is within --pos-tol and --yaw-tol of the same cube in an `eval_*` or `train_*` key of keyframes.xml, an evaluation trial at seed 0, or an earlier generated layout.
 
 Writes the keyframes to description/mujoco/keyframes_generated.xml, one `Record Generated Cube-Stack <Held> On <Target>` Objective per prompt that records them, and, with --layouts-out, one JSON line per layout in the train_layouts.jsonl schema, keyed by keyframe name instead of episode_index because a discarded attempt shifts the episode numbers. Rerun it after changing the area, the seed, or the count, so the keyframes and the Objectives stay in sync.
+
+ADDITIONAL_LAYOUT_SETS lists further keyframe files written with --set: each names its keys `<prefix>_<held>_on_<target>_<i>` and also avoids every key of the files listed before it, so no two sets share a layout. They have no wrapper Objectives; the Objectives that record them take the keyframe names as a port.
 """
 
 import argparse
@@ -58,6 +60,7 @@ DEFAULT_SEED = 1
 DEFAULT_COUNT = 300
 DEFAULT_POS_TOL = 0.02
 DEFAULT_YAW_TOL = 0.1
+DEFAULT_PREFIX = "gen"
 
 # These constants, the pair order, and sample_evaluation_trial replicate cube_stack_trial.cpp. Keep them in sync with
 # it: test_generate_cube_stack_layouts.py pins values the C++ sampler produces.
@@ -100,6 +103,35 @@ class Layout:
 
     xy: tuple[tuple[float, float], ...]
     yaws: tuple[float, ...]
+
+
+@dataclass(frozen=True)
+class LayoutSet:
+    """A keyframe file of generated layouts that avoids the default set and every set before it."""
+
+    prefix: str
+    count: int
+    seed: int
+    filename: str
+    purpose: str
+
+
+ADDITIONAL_LAYOUT_SETS = (
+    LayoutSet(
+        prefix="done",
+        count=100,
+        seed=2,
+        filename="keyframes_done_tail.xml",
+        purpose="Record Cube-Stack Layouts With Done Tail records them",
+    ),
+    LayoutSet(
+        prefix="dagger",
+        count=100,
+        seed=3,
+        filename="keyframes_dagger.xml",
+        purpose="Record DAgger Cube-Stack Layouts starts the VLA policy from them",
+    ),
+)
 
 
 @dataclass(frozen=True)
@@ -255,6 +287,14 @@ def read_keys(path: Path) -> list[ET.Element]:
     return ET.parse(path).getroot().findall("./keyframe/key")
 
 
+def read_key_layouts(path: Path) -> list[Layout]:
+    """The layouts of every key in a generated keyframe file."""
+    return [
+        layout_from_qpos([float(value) for value in key.get("qpos").split()])
+        for key in read_keys(path)
+    ]
+
+
 def read_reference_keys(path: Path) -> tuple[list[str], str, list[Layout]]:
     """The shared robot qpos prefix and ctrl of the `default` key, and the layouts of the `eval_*` and `train_*` keys."""
     keys = read_keys(path)
@@ -306,6 +346,7 @@ def generate_layouts(
     excluded: list[Layout],
     pos_tol: float = DEFAULT_POS_TOL,
     yaw_tol: float = DEFAULT_YAW_TOL,
+    prefix: str = DEFAULT_PREFIX,
 ) -> list[GeneratedLayout]:
     """`count` layouts for each pair in CUBE_PAIRS order, none a near-duplicate of `excluded` or of each other."""
     if count < 0:
@@ -328,7 +369,7 @@ def generate_layouts(
                 if not index.matches(layout):
                     break
             index.add(layout)
-            name = f"gen_{slug_for(held, target)}_{number}"
+            name = f"{prefix}_{slug_for(held, target)}_{number}"
             generated.append(
                 GeneratedLayout(keyframe=name, held=held, target=target, layout=layout)
             )
@@ -354,12 +395,21 @@ def keyframe_qpos(robot_qpos: list[str], layout: Layout) -> str:
 
 
 def render_keyframes(
-    generated: list[GeneratedLayout], robot_qpos: list[str], ctrl: str, seed: int
+    generated: list[GeneratedLayout],
+    robot_qpos: list[str],
+    ctrl: str,
+    seed: int,
+    layout_set: LayoutSet | None = None,
+    excluded_files: tuple[str, ...] = (),
 ) -> str:
-    """keyframes_generated.xml, with the prompt of each key in a comment after it, as in keyframes.xml."""
+    """A generated keyframe file, with the prompt of each key in a comment after it, as in keyframes.xml. An XML comment cannot hold `--`, so the header names the set rather than the option."""
+    if layout_set is None:
+        header = f"Written by script/generate_cube_stack_layouts.py with seed {seed}; rerun it instead of editing this file. Each prompt's `gen_<held>_on_<target>_*` keys are the layouts its `Record Generated Cube-Stack <Held> On <Target>` Objective records."
+    else:
+        header = f"Written by script/generate_cube_stack_layouts.py for the `{layout_set.prefix}` layout set, with seed {seed}; rerun it instead of editing this file. The `{layout_set.prefix}_<held>_on_<target>_*` keys also avoid every key in {', '.join(excluded_files)}; {layout_set.purpose}."
     lines = [
         "<mujoco>",
-        f"  <!-- Written by script/generate_cube_stack_layouts.py with seed {seed}; rerun it instead of editing this file. Each prompt's `gen_<held>_on_<target>_*` keys are the layouts its `Record Generated Cube-Stack <Held> On <Target>` Objective records. The qpos layout is the one keyframes.xml describes. -->",
+        f"  <!-- {header} The qpos layout is the one keyframes.xml describes. -->",
         "  <keyframe>",
     ]
     for entry in generated:
@@ -451,6 +501,45 @@ def render_outputs(
     return generated, render_keyframes(generated, robot_qpos, ctrl, seed), objectives
 
 
+def layout_set_named(prefix: str) -> LayoutSet:
+    for layout_set in ADDITIONAL_LAYOUT_SETS:
+        if layout_set.prefix == prefix:
+            return layout_set
+    names = ", ".join(layout_set.prefix for layout_set in ADDITIONAL_LAYOUT_SETS)
+    raise ValueError(f"No layout set is named `{prefix}`; the sets are {names}.")
+
+
+def render_layout_set(
+    layout_set: LayoutSet,
+    keyframes_path: Path = KEYFRAMES_PATH,
+    keyframes_dir: Path = GENERATED_KEYFRAMES_PATH.parent,
+    pos_tol: float = DEFAULT_POS_TOL,
+    yaw_tol: float = DEFAULT_YAW_TOL,
+) -> tuple[list[GeneratedLayout], str]:
+    """The layouts and keyframe file text of one of ADDITIONAL_LAYOUT_SETS, read against the committed files before it."""
+    robot_qpos, ctrl, reference_layouts = read_reference_keys(keyframes_path)
+    excluded_files = [GENERATED_KEYFRAMES_PATH.name]
+    for earlier in ADDITIONAL_LAYOUT_SETS:
+        if earlier == layout_set:
+            break
+        excluded_files.append(earlier.filename)
+    excluded = reference_layouts + evaluation_trial_layouts()
+    for filename in excluded_files:
+        excluded += read_key_layouts(keyframes_dir / filename)
+    generated = generate_layouts(
+        layout_set.count,
+        layout_set.seed,
+        excluded,
+        pos_tol,
+        yaw_tol,
+        prefix=layout_set.prefix,
+    )
+    text = render_keyframes(
+        generated, robot_qpos, ctrl, layout_set.seed, layout_set, tuple(excluded_files)
+    )
+    return generated, text
+
+
 def layout_record(entry: GeneratedLayout, seed: int) -> dict:
     """A train_layouts.jsonl line for a generated layout, with its keyframe name and the seed for episode_index."""
     return {
@@ -493,11 +582,25 @@ def main() -> int:
     parser.add_argument(
         "--layouts-out", type=Path, help="also write the layouts as JSON lines"
     )
+    parser.add_argument(
+        "--set",
+        choices=[layout_set.prefix for layout_set in ADDITIONAL_LAYOUT_SETS],
+        help="write one of ADDITIONAL_LAYOUT_SETS next to keyframes_generated.xml instead; ignores --count, --seed, --keyframes-out, and --objectives-dir",
+    )
     args = parser.parse_args()
 
-    generated, keyframes_text, objectives = render_outputs(
-        args.count, args.seed, args.keyframes, args.pos_tol, args.yaw_tol
-    )
+    if args.set is not None:
+        layout_set = layout_set_named(args.set)
+        generated, keyframes_text = render_layout_set(
+            layout_set, args.keyframes, pos_tol=args.pos_tol, yaw_tol=args.yaw_tol
+        )
+        args.keyframes_out = GENERATED_KEYFRAMES_PATH.parent / layout_set.filename
+        args.seed = layout_set.seed
+        objectives = {}
+    else:
+        generated, keyframes_text, objectives = render_outputs(
+            args.count, args.seed, args.keyframes, args.pos_tol, args.yaw_tol
+        )
     args.keyframes_out.write_text(keyframes_text)
     for filename, text in objectives.items():
         (args.objectives_dir / filename).write_text(text)
