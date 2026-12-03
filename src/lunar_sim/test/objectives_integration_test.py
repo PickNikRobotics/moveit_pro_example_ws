@@ -64,6 +64,7 @@ skip_objectives = {
     "Navigate to Clicked Point",  # GetPlanarPoseFromUser + WaitForUserPathApproval.
     "Navigate to Clicked Point with Replanning",  # GetPlanarPoseFromUser.
     "Request Teleoperation",  # DoTeleoperateAction rejects the goal with no UI subscribed.
+    "Build Map",  # Requires operator input and scan-match thresholds.
     # Core-library objectives require operator input unavailable in headless CI.
     "Collect Planar Waypoints",  # Confirmed planar selection needs an operator.
     "Navigate Queued Waypoints",  # Confirmed planar collection + per-leg path approval require an operator.
