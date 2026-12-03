@@ -112,7 +112,7 @@ private:
       return found ? BT::NodeStatus::SUCCESS : BT::NodeStatus::FAILURE;
     }
     if (operation == "execute_mtc_solution" || operation == "move_to_waypoint" ||
-        operation.find("Gripper") != std::string::npos)
+        operation.find("gripper") != std::string::npos)
     {
       scenario_.motions.push_back(key);
     }
@@ -138,7 +138,7 @@ private:
     {
       scenario_.transfer_steps.push_back(getInput<std::string>("solution").value());
     }
-    else if (operation.find("Gripper") != std::string::npos)
+    else if (operation.find("gripper") != std::string::npos)
     {
       scenario_.transfer_steps.push_back(key);
     }
@@ -268,7 +268,7 @@ TEST_F(SortBlocks, EmptyTableInitializesHomeWithoutTransferMotion)
   // WHEN the sort loop checks both colors.
   EXPECT_EQ(finish(tree), BT::NodeStatus::SUCCESS);
   // THEN only initialization runs, using the controller that can move the spine and both arms.
-  EXPECT_EQ(scenario.motions, (std::vector<std::string>{ "Move to Waypoint:" }));
+  EXPECT_EQ(scenario.motions, (std::vector<std::string>{ "move_to_waypoint:" }));
   EXPECT_EQ(scenario.initialization_parameters,
             (std::vector<std::string>{ "Home", "manipulator", "joint_trajectory_admittance_controller",
                                        "/joint_trajectory_admittance_controller/follow_joint_trajectory" }));
@@ -279,13 +279,13 @@ TEST_F(SortBlocks, RegressionHomeFailureStopsBeforePerceptionOrTransfer)
   // GIVEN initialization fails while blocks are still available.
   scenario.red = { true };
   scenario.green = { true };
-  scenario.fail_at = "Move to Waypoint:";
+  scenario.fail_at = "move_to_waypoint:";
   auto tree = makeTree();
   // WHEN Home cannot be reached.
   EXPECT_EQ(finish(tree), BT::NodeStatus::FAILURE);
   // THEN the loop must not mask the failure or run perception and transfer.
-  EXPECT_EQ(scenario.calls["Find Red Block:right"], 0);
-  EXPECT_EQ(scenario.calls["Find Green Block:left"], 0);
+  EXPECT_EQ(scenario.calls["find_red_block:right"], 0);
+  EXPECT_EQ(scenario.calls["find_green_block:left"], 0);
   EXPECT_TRUE(scenario.transfer_steps.empty());
 }
 
@@ -293,12 +293,12 @@ TEST_F(SortBlocks, RegressionHomeCompletesBeforeTheFirstTransfer)
 {
   // GIVEN initialization is still running after navigation.
   scenario.red = { true };
-  scenario.hold_at = "Move to Waypoint:";
+  scenario.hold_at = "move_to_waypoint:";
   auto tree = makeTree();
   // WHEN the controller has not finished moving Home.
   EXPECT_EQ(tree.tickExactlyOnce(), BT::NodeStatus::RUNNING);
   // THEN perception and pickup cannot run with the old spine height.
-  EXPECT_EQ(scenario.calls["Find Red Block:right"], 0);
+  EXPECT_EQ(scenario.calls["find_red_block:right"], 0);
   EXPECT_TRUE(scenario.transfer_steps.empty());
   tree.haltTree();
   EXPECT_EQ(scenario.halts, 1);
@@ -313,10 +313,10 @@ TEST_F(SortBlocks, BothArmsCompleteBeforeExhaustionSucceeds)
   // WHEN the sort loop completes.
   EXPECT_EQ(finish(tree), BT::NodeStatus::SUCCESS);
   // THEN both arms pick, place and return home before exhaustion.
-  EXPECT_EQ(scenario.calls["Execute MTC Solution:right"], 2);
-  EXPECT_EQ(scenario.calls["Execute MTC Solution:left"], 2);
-  EXPECT_EQ(scenario.calls["Move to Waypoint:right"], 1);
-  EXPECT_EQ(scenario.calls["Move to Waypoint:left"], 1);
+  EXPECT_EQ(scenario.calls["execute_mtc_solution:right"], 2);
+  EXPECT_EQ(scenario.calls["execute_mtc_solution:left"], 2);
+  EXPECT_EQ(scenario.calls["move_to_waypoint:right"], 1);
+  EXPECT_EQ(scenario.calls["move_to_waypoint:left"], 1);
 }
 
 TEST_F(SortBlocks, RegressionEmptyGreenDetectionsDoNotLeaveRedBlocksUnprocessed)
@@ -329,9 +329,9 @@ TEST_F(SortBlocks, RegressionEmptyGreenDetectionsDoNotLeaveRedBlocksUnprocessed)
   EXPECT_EQ(finish(tree), BT::NodeStatus::SUCCESS);
 
   // THEN every red block must be picked and placed, and both colors must have been checked for exhaustion.
-  EXPECT_EQ(scenario.calls["Execute MTC Solution:right"], 6);
-  EXPECT_EQ(scenario.calls["Find Red Block:right"], 4);
-  EXPECT_GE(scenario.calls["Find Green Block:left"], 1);
+  EXPECT_EQ(scenario.calls["execute_mtc_solution:right"], 6);
+  EXPECT_EQ(scenario.calls["find_red_block:right"], 4);
+  EXPECT_GE(scenario.calls["find_green_block:left"], 1);
   EXPECT_TRUE(scenario.red.empty());
 }
 
@@ -346,12 +346,12 @@ TEST_F(SortBlocks, RegressionBothColorsAreExhaustedBeforeSuccess)
   EXPECT_EQ(finish(tree), BT::NodeStatus::SUCCESS);
 
   // THEN all six picks and placements occurred, and neither detection queue retains a block.
-  EXPECT_EQ(scenario.calls["Execute MTC Solution:right"], 6);
-  EXPECT_EQ(scenario.calls["Execute MTC Solution:left"], 6);
+  EXPECT_EQ(scenario.calls["execute_mtc_solution:right"], 6);
+  EXPECT_EQ(scenario.calls["execute_mtc_solution:left"], 6);
   EXPECT_TRUE(scenario.red.empty());
   EXPECT_TRUE(scenario.green.empty());
-  EXPECT_EQ(scenario.calls["Plan Block Transfer:right"], 3);
-  EXPECT_EQ(scenario.calls["Plan Block Transfer:left"], 3);
+  EXPECT_EQ(scenario.calls["plan_block_transfer:right"], 3);
+  EXPECT_EQ(scenario.calls["plan_block_transfer:left"], 3);
   ASSERT_EQ(scenario.carry_speeds.size(), 6);
   for (const double speed : scenario.carry_speeds)
   {
@@ -386,7 +386,7 @@ TEST_P(SortBlocksMotionFailure, AbortFailsImmediatelyWithoutTryingTheOtherArm)
   ASSERT_FALSE(scenario.motions.empty());
   EXPECT_EQ(scenario.motions.back(), scenario.fail_at);
   const std::string other_arm = scenario.fail_at.find(":right") != std::string::npos ? "left" : "right";
-  EXPECT_EQ(scenario.calls["Execute MTC Solution:" + other_arm], 0);
+  EXPECT_EQ(scenario.calls["execute_mtc_solution:" + other_arm], 0);
 
   // Re-running this same tree must not retain the previous motion failure.
   scenario.red.clear();
@@ -397,26 +397,26 @@ TEST_P(SortBlocksMotionFailure, AbortFailsImmediatelyWithoutTryingTheOtherArm)
 
 INSTANTIATE_TEST_SUITE_P(
     GraspPlaceGripperAndHome, SortBlocksMotionFailure,
-    ::testing::Values(std::make_pair("Open Right Gripper:right", 1), std::make_pair("Open Right Gripper:right", 2),
-                      std::make_pair("Close Right Gripper:right", 1), std::make_pair("Execute MTC Solution:right", 1),
-                      std::make_pair("Execute MTC Solution:right", 2), std::make_pair("Move to Waypoint:right", 1),
-                      std::make_pair("Open Left Gripper:left", 1), std::make_pair("Open Left Gripper:left", 2),
-                      std::make_pair("Close Left Gripper:left", 1), std::make_pair("Execute MTC Solution:left", 1),
-                      std::make_pair("Execute MTC Solution:left", 2), std::make_pair("Move to Waypoint:left", 1)));
+    ::testing::Values(std::make_pair("open_right_gripper:right", 1), std::make_pair("open_right_gripper:right", 2),
+                      std::make_pair("close_right_gripper:right", 1), std::make_pair("execute_mtc_solution:right", 1),
+                      std::make_pair("execute_mtc_solution:right", 2), std::make_pair("move_to_waypoint:right", 1),
+                      std::make_pair("open_left_gripper:left", 1), std::make_pair("open_left_gripper:left", 2),
+                      std::make_pair("close_left_gripper:left", 1), std::make_pair("execute_mtc_solution:left", 1),
+                      std::make_pair("execute_mtc_solution:left", 2), std::make_pair("move_to_waypoint:left", 1)));
 
 TEST_F(SortBlocks, ControllerAbortAfterRunningFailsWithoutMovingOtherArm)
 {
   // GIVEN the right controller is executing a trajectory.
   scenario.red = { true };
   scenario.green = { true };
-  scenario.hold_at = "Execute MTC Solution:right";
+  scenario.hold_at = "execute_mtc_solution:right";
   auto tree = makeTree();
   ASSERT_EQ(tree.tickExactlyOnce(), BT::NodeStatus::RUNNING);
   // WHEN it aborts after returning RUNNING.
   scenario.fail_at = scenario.hold_at;
   EXPECT_EQ(finish(tree), BT::NodeStatus::FAILURE);
   // THEN the left arm remains idle.
-  EXPECT_EQ(scenario.calls["Execute MTC Solution:left"], 0);
+  EXPECT_EQ(scenario.calls["execute_mtc_solution:left"], 0);
   EXPECT_EQ(scenario.motions.back(), scenario.fail_at);
 }
 
@@ -430,7 +430,7 @@ TEST_P(SortBlocksPerceptionFailure, RegressionPerceptionErrorCannotSucceedAsExha
   scenario.red = { true };
   scenario.green = { true };
   scenario.fail_at = GetParam();
-  if (scenario.fail_at == "Find Green Block:left")
+  if (scenario.fail_at == "find_green_block:left")
   {
     scenario.red.clear();
   }
@@ -440,10 +440,10 @@ TEST_P(SortBlocksPerceptionFailure, RegressionPerceptionErrorCannotSucceedAsExha
   EXPECT_EQ(finish(tree), BT::NodeStatus::FAILURE);
 
   // THEN no arm may move, and a red perception error must not fall through to green.
-  EXPECT_EQ(scenario.motions, (std::vector<std::string>{ "Move to Waypoint:" }));
-  if (scenario.fail_at == "Find Red Block:right")
+  EXPECT_EQ(scenario.motions, (std::vector<std::string>{ "move_to_waypoint:" }));
+  if (scenario.fail_at == "find_red_block:right")
   {
-    EXPECT_EQ(scenario.calls["Find Green Block:left"], 0);
+    EXPECT_EQ(scenario.calls["find_green_block:left"], 0);
   }
 
   // A later successful empty detection must not retain this failure.
@@ -454,9 +454,9 @@ TEST_P(SortBlocksPerceptionFailure, RegressionPerceptionErrorCannotSucceedAsExha
 }
 
 INSTANTIATE_TEST_SUITE_P(BothColors, SortBlocksPerceptionFailure,
-                         ::testing::Values("Find Red Block:right", "Find Green Block:left"),
+                         ::testing::Values("find_red_block:right", "find_green_block:left"),
                          [](const ::testing::TestParamInfo<std::string>& info) {
-                           return info.param == "Find Red Block:right" ? "Red" : "Green";
+                           return info.param == "find_red_block:right" ? "Red" : "Green";
                          });
 
 TEST_F(SortBlocks, RegressionPoseTransformFailureCannotSucceedAsExhaustion)
@@ -471,8 +471,8 @@ TEST_F(SortBlocks, RegressionPoseTransformFailureCannotSucceedAsExhaustion)
   EXPECT_EQ(finish(tree), BT::NodeStatus::FAILURE);
 
   // THEN neither stale-pose motion nor the other color's branch is allowed.
-  EXPECT_EQ(scenario.motions, (std::vector<std::string>{ "Move to Waypoint:" }));
-  EXPECT_EQ(scenario.calls["Find Green Block:left"], 0);
+  EXPECT_EQ(scenario.motions, (std::vector<std::string>{ "move_to_waypoint:" }));
+  EXPECT_EQ(scenario.calls["find_green_block:left"], 0);
 }
 
 class SortBlocksPlanFailure : public SortBlocks, public ::testing::WithParamInterface<std::string>
@@ -485,7 +485,7 @@ TEST_P(SortBlocksPlanFailure, RegressionTransferMustPlanBeforeGraspExecution)
   const std::string arm = GetParam();
   scenario.red = arm == "right" ? std::deque<bool>{ true } : std::deque<bool>{};
   scenario.green = { true };
-  scenario.fail_at = "Plan Block Transfer:" + arm;
+  scenario.fail_at = "plan_block_transfer:" + arm;
   auto tree = makeTree();
 
   // WHEN complete transfer planning fails.
@@ -493,12 +493,12 @@ TEST_P(SortBlocksPlanFailure, RegressionTransferMustPlanBeforeGraspExecution)
 
   // THEN the open gripper never approaches or closes on a block with no carry path.
   EXPECT_EQ(scenario.calls[scenario.fail_at], 1);
-  EXPECT_EQ(scenario.calls["Execute MTC Solution:" + arm], 0);
-  EXPECT_EQ(scenario.calls["Close Right Gripper:right"], 0);
-  EXPECT_EQ(scenario.calls["Close Left Gripper:left"], 0);
+  EXPECT_EQ(scenario.calls["execute_mtc_solution:" + arm], 0);
+  EXPECT_EQ(scenario.calls["close_right_gripper:right"], 0);
+  EXPECT_EQ(scenario.calls["close_left_gripper:left"], 0);
   if (arm == "right")
   {
-    EXPECT_EQ(scenario.calls["Find Green Block:left"], 0);
+    EXPECT_EQ(scenario.calls["find_green_block:left"], 0);
   }
 }
 
@@ -517,10 +517,10 @@ TEST_F(SortBlocks, RegressionGrippersCloseBetweenPickupAndCarrySolutions)
 
   // THEN each hand closes only after pickup and opens only after its own carry, not the other arm's solution.
   EXPECT_EQ(scenario.transfer_steps,
-            (std::vector<std::string>{ "Open Right Gripper:right", "Plan Block Transfer:right", "right pickup",
-                                       "Close Right Gripper:right", "right carry", "Open Right Gripper:right",
-                                       "Open Left Gripper:left", "Plan Block Transfer:left", "left pickup",
-                                       "Close Left Gripper:left", "left carry", "Open Left Gripper:left" }));
+            (std::vector<std::string>{ "open_right_gripper:right", "plan_block_transfer:right", "right pickup",
+                                       "close_right_gripper:right", "right carry", "open_right_gripper:right",
+                                       "open_left_gripper:left", "plan_block_transfer:left", "left pickup",
+                                       "close_left_gripper:left", "left carry", "open_left_gripper:left" }));
 }
 
 class SortBlocksCancellation : public SortBlocks, public ::testing::WithParamInterface<std::pair<std::string, int>>
@@ -549,11 +549,11 @@ TEST_P(SortBlocksCancellation, CancellationHaltsPlanningOrMotionWithoutClosingOr
 }
 
 INSTANTIATE_TEST_SUITE_P(TransferStages, SortBlocksCancellation,
-                         ::testing::Values(std::make_pair("Plan Block Transfer:right", 1),
-                                           std::make_pair("Execute MTC Solution:right", 1),
-                                           std::make_pair("Execute MTC Solution:right", 2)),
+                         ::testing::Values(std::make_pair("plan_block_transfer:right", 1),
+                                           std::make_pair("execute_mtc_solution:right", 1),
+                                           std::make_pair("execute_mtc_solution:right", 2)),
                          [](const ::testing::TestParamInfo<std::pair<std::string, int>>& info) {
-                           return info.param.first == "Plan Block Transfer:right" ? "Plan" :
+                           return info.param.first == "plan_block_transfer:right" ? "Plan" :
                                   info.param.second == 1                          ? "Pickup" :
                                                                                     "Carry";
                          });

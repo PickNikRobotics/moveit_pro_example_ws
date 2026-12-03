@@ -106,10 +106,10 @@ NEAR_DRIVE_BUDGET_S = 300.0
 FAR_DRIVE_BUDGET_S = 300.0
 FAR_DRIVES = ("E1", "E5")
 EXECUTE_TIMEOUT_OVERRIDES_S = {
-    f"Navigate to Aisle {aisle}": NEAR_DRIVE_BUDGET_S for aisle in ("B2", "I2")
+    f"navigate_to_aisle_{aisle.lower()}": NEAR_DRIVE_BUDGET_S for aisle in ("B2", "I2")
 }
 EXECUTE_TIMEOUT_OVERRIDES_S.update(
-    {f"Navigate to Aisle {aisle}": FAR_DRIVE_BUDGET_S for aisle in FAR_DRIVES}
+    {f"navigate_to_aisle_{aisle.lower()}": FAR_DRIVE_BUDGET_S for aisle in FAR_DRIVES}
 )
 # About 25 m from the start pose, over 70 s at the 0.35 m/s speed limit.
 EXECUTE_TIMEOUT_OVERRIDES_S["navigate_to_demo_dock_d4"] = 180.0

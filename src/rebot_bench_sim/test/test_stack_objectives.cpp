@@ -297,7 +297,7 @@ const std::string kStack = R"(<SubTree ID="stack_blue_on_red" />)";
 const std::string kOpen = "RetrieveWaypoint Stack Gripper Open";
 const std::string kSurvey = "RetrieveWaypoint Pick and Stack Survey";
 const std::string kHome = "RetrieveWaypoint Zeroed Rest";
-const std::string kClose = "Move to Waypoint Gripper Closed";
+const std::string kClose = "move_to_waypoint Gripper Closed";
 // Recover Home detaches the cube from the planning scene once home.
 const std::string kDetach = "DetachObject";
 const std::vector<std::string> kReleased{ kOpen, "jaw open", "DetachObject", "PlanCartesianPath", kHome };
