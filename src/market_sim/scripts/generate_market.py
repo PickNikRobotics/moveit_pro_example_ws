@@ -953,14 +953,15 @@ def aisle_goals(layout, back_depth):
 
 def write_aisle_objective(path, aisle, goal):
     x, y, yaw = goal
-    name = f"Navigate to Aisle {aisle}"
+    objective_id = f"navigate_to_aisle_{aisle.lower()}"
+    display_name = f"Navigate to Aisle {aisle}"
     description = (
         f"Drive the base with Nav2 to the middle of aisle {aisle}, facing its shelves, "
         "with the arms stowed."
     )
     tree = element(
         "BehaviorTree",
-        [("ID", name), ("_description", description), ("_favorite", "false")],
+        [("ID", objective_id), ("_description", description), ("_favorite", "false")],
         [
             element(
                 "Control",
@@ -997,13 +998,14 @@ def write_aisle_objective(path, aisle, goal):
         children=[
             element(
                 "SubTree",
-                [("ID", name)],
+                [("ID", objective_id)],
                 [
                     element(
                         "MetadataFields",
                         children=[
                             element("Metadata", [("runnable", "true")]),
                             element("Metadata", [("subcategory", "Navigation")]),
+                            element("Metadata", [("display_name", display_name)]),
                         ],
                     )
                 ],
@@ -1011,7 +1013,9 @@ def write_aisle_objective(path, aisle, goal):
         ],
     )
     root = element(
-        "root", [("BTCPP_format", "4"), ("main_tree_to_execute", name)], [tree, model]
+        "root",
+        [("BTCPP_format", "4"), ("main_tree_to_execute", objective_id)],
+        [tree, model],
     )
     lines = ['<?xml version="1.0" encoding="UTF-8" ?>'] + render(root)
     lines.insert(2, f"  <!-- {GENERATED} -->")
