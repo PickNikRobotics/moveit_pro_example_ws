@@ -29,6 +29,7 @@
 # Non-composable launch mode is not supported — hangar_sim always uses use_composition:=True.
 
 import os
+from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
 
@@ -43,6 +44,41 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import LoadComposableNodes
 from launch_ros.descriptions import ComposableNode, ParameterFile
 from nav2_common.launch import RewrittenYaml
+from moveit_studio_utils_py.launch_common import NodeWithAnsiLogging
+
+from launch_ros.utilities import to_parameters_list
+
+AMCL_SCAN_TOPIC = "/amcl_scan"
+
+
+def _scan_gate(context):
+    parameter_file = ParameterFile(
+        LaunchConfiguration("params_file"), allow_substs=True
+    )
+    params = {
+        parameter.name: parameter.value
+        for parameter in to_parameters_list(
+            context,
+            "amcl",
+            "",
+            [Path(parameter_file.evaluate(context))],
+        )
+    }
+    return [
+        NodeWithAnsiLogging(
+            package="moveit_pro_nav_ros",
+            executable="amcl_scan_gate",
+            name="amcl_scan_gate",
+            parameters=[
+                {
+                    "input_topic": params["scan_topic"],
+                    "output_topic": AMCL_SCAN_TOPIC,
+                    "transform_timeout_sec": float(params["transform_tolerance"]),
+                    "use_sim_time": LaunchConfiguration("use_sim_time"),
+                }
+            ],
+        )
+    ]
 
 
 def generate_launch_description():
@@ -82,7 +118,8 @@ def generate_launch_description():
         if not os.path.exists(map_file):
             raise RuntimeError(
                 f"Map file not found: {map_file}\n"
-                "Run SLAM first (slam:=True) to build a map, or provide a map path via map:=<path>."
+                "Provide an existing map with map:=<path>. "
+                "To map without an existing map, launch with slam:=True."
             )
         return []
 
@@ -104,7 +141,7 @@ def generate_launch_description():
                 package="beluga_amcl",
                 plugin="beluga_amcl::AmclNode",
                 name="amcl",
-                parameters=[configured_params],
+                parameters=[configured_params, {"scan_topic": AMCL_SCAN_TOPIC}],
                 remappings=remappings,
             ),
             ComposableNode(
@@ -115,7 +152,7 @@ def generate_launch_description():
                     {
                         "use_sim_time": use_sim_time,
                         "autostart": autostart,
-                        "node_names": ["map_server", "amcl"],
+                        "node_names": ["map_server", "amcl", "amcl_scan_gate"],
                     }
                 ],
             ),
@@ -199,6 +236,9 @@ def generate_launch_description():
     )
 
     ld.add_action(map_check)
+    ld.add_action(
+        OpaqueFunction(function=_scan_gate, condition=IfCondition(localization))
+    )
     ld.add_action(load_localization_nodes)
     ld.add_action(load_map_server_only)
 
