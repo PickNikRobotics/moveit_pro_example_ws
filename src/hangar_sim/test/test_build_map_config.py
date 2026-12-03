@@ -34,6 +34,7 @@ from launch import LaunchContext
 from launch.actions import GroupAction, IncludeLaunchDescription
 from launch_ros.actions import Node
 import pytest
+import yaml
 
 PACKAGE = Path(__file__).resolve().parents[1]
 
@@ -118,11 +119,25 @@ def test_scan_gate_stops_before_amcl_and_shares_its_scan_topic() -> None:
         )
 
 
-@pytest.mark.parametrize("node_key", ["amcl", "/amcl", "/**", "/**/amcl"])
-@pytest.mark.parametrize("substituted", [False, True])
+@pytest.mark.parametrize(
+    "node_key, substituted, overrides",
+    [
+        (key, substituted, None)
+        for key in ("amcl", "/amcl", "/**", "/**/amcl")
+        for substituted in (False, True)
+    ]
+    + [
+        ("amcl", False, values)
+        for values in (
+            {"scan_topic": None, "transform_tolerance": None},
+            {"scan_topic": ""},
+            {"point_cloud_topic": "/points"},
+        )
+    ],
+)
 @pytest.mark.parametrize("namespace", ["", "robot"])
 def test_scan_gate_resolves_amcl_parameter_files(
-    tmp_path, monkeypatch, node_key, substituted, namespace
+    tmp_path, monkeypatch, node_key, substituted, namespace, overrides
 ):
     """The gate uses ROS node matching and evaluates AMCL's supported substitutions."""
     spec = importlib.util.spec_from_file_location(
@@ -167,6 +182,15 @@ def test_scan_gate_resolves_amcl_parameter_files(
             stream.write(
                 "/**:\n  ros__parameters:\n    scan_topic: /generic\n    transform_tolerance: 0.5\n"
             )
+    if overrides is not None:
+        content = yaml.safe_load(params_file.read_text())
+        for section in content.values():
+            for key, value in overrides.items():
+                if value is None:
+                    section["ros__parameters"].pop(key, None)
+                else:
+                    section["ros__parameters"][key] = value
+        params_file.write_text(yaml.safe_dump(content))
     context = LaunchContext()
     context.launch_configurations.update(
         params_file=str(params_file),
@@ -177,8 +201,18 @@ def test_scan_gate_resolves_amcl_parameter_files(
         use_sim_time="false",
         map="unused.yaml",
     )
+    if overrides and overrides.get("point_cloud_topic"):
+        with pytest.raises(RuntimeError, match="supports LaserScan only"):
+            module._scan_gate(context, *gate_call["args"])
+        return
     (gate,) = module._scan_gate(context, *gate_call["args"])
     parameters = gate["parameters"][0]
-    assert parameters["input_topic"] == "/custom_scan"
+    assert parameters["input_topic"] == (
+        "scan" if overrides is not None else "/custom_scan"
+    )
     assert parameters["output_topic"] == "/amcl_scan"
-    assert parameters["transform_timeout_sec"] == pytest.approx(1.25)
+    assert parameters["transform_timeout_sec"] == pytest.approx(
+        1.0
+        if overrides and overrides.get("transform_tolerance", "present") is None
+        else 1.25
+    )
