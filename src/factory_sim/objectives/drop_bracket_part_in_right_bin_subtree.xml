@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Drop Bracket Part in Right Bin Subtree"
+  main_tree_to_execute="drop_bracket_part_in_right_bin_subtree"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Drop Bracket Part in Right Bin Subtree"
+    ID="drop_bracket_part_in_right_bin_subtree"
     _description="Drops the bracket part into the right bin, using an intermediate pose."
   >
     <Control ID="Sequence" name="Move to the right bin to drop">
@@ -85,7 +85,7 @@
       />
       <Action ID="StopwatchBegin" timepoint="{t_exec}" />
       <SubTree
-        ID="Execute MTC Solution"
+        ID="execute_mtc_solution"
         solution="{mtc_solution}"
         goal_duration_tolerance="-1.0"
       />
@@ -94,10 +94,10 @@
         timepoint="{t_exec}"
         message="EXECUTION: drop in right bin"
       />
-      <SubTree ID="Deactivate Vacuum" _collapsed="true" />
+      <SubTree ID="deactivate_vacuum" _collapsed="true" />
       <Action ID="StopwatchBegin" timepoint="{t_scene}" />
       <SubTree
-        ID="Detach and Remove Tool"
+        ID="detach_and_remove_tool"
         _collapsed="true"
         tool_name="{part_name}"
       />
@@ -109,10 +109,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Drop Bracket Part in Right Bin Subtree">
+    <SubTree ID="drop_bracket_part_in_right_bin_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Drop Bracket Part in Right Bin Subtree" />
       </MetadataFields>
       <inout_port name="part_name" default="{part_name}" type="std::string">
         Name to use for the part URDF attached to the suction gripper.

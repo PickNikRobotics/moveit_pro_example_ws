@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Navigate to Clicked Point">
+<root BTCPP_format="4" main_tree_to_execute="navigate_to_clicked_point">
   <!--//////////-->
   <BehaviorTree
-    ID="Navigate to Clicked Point"
+    ID="navigate_to_clicked_point"
     _description="Navigate to a point clicked by the user in the UI."
     _favorite="true"
   >
@@ -39,10 +39,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Navigate to Clicked Point">
+    <SubTree ID="navigate_to_clicked_point">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Navigate to Clicked Point" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

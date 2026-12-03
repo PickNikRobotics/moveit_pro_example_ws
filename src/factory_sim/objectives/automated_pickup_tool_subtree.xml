@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Automated Pickup Tool Subtree">
+<root BTCPP_format="4" main_tree_to_execute="automated_pickup_tool_subtree">
   <!-- ////////// -->
   <BehaviorTree
-    ID="Automated Pickup Tool Subtree"
+    ID="automated_pickup_tool_subtree"
     _description="Subtree for picking up the desired tool from the correct holder"
   >
     <Control ID="Sequence">
@@ -13,7 +13,7 @@
           if="pickup_tool==tool_1_name"
         >
           <SubTree
-            ID="Pick Up Tool from Holder"
+            ID="pick_up_tool_from_holder"
             _collapsed="true"
             tool_attach_site="{tool_1_pickup_site}"
             tool_name="{tool_1_name}"
@@ -25,7 +25,7 @@
           if="pickup_tool==tool_2_name"
         >
           <SubTree
-            ID="Pick Up Tool from Holder"
+            ID="pick_up_tool_from_holder"
             _collapsed="true"
             tool_attach_site="{tool_2_pickup_site}"
             tool_name="{tool_2_name}"
@@ -38,10 +38,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Automated Pickup Tool Subtree">
+    <SubTree ID="automated_pickup_tool_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Automated Pickup Tool Subtree" />
       </MetadataFields>
       <inout_port name="pickup_tool" default="" />
       <inout_port name="tool_1_name" default="" />

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Add Bins to Planning Scene">
+<root BTCPP_format="4" main_tree_to_execute="add_bins_to_planning_scene">
   <BehaviorTree
-    ID="Add Bins to Planning Scene"
+    ID="add_bins_to_planning_scene"
     _description="Restores the configured pick and place bin rims and derives the perception and drop poses. Parts may contact the unmodeled bin walls and bottom."
   >
     <Control ID="Sequence" name="Add Bins to Planning Scene">
       <SubTree
-        ID="Load Bin Configuration"
+        ID="load_bin_configuration"
         configuration_file="{configuration_file}"
         pick_bin_pose="{pick_bin_pose}"
         place_bin_pose="{place_bin_pose}"
@@ -15,14 +15,14 @@
         drop_pose="{drop_pose}"
       />
       <SubTree
-        ID="Add Bin Rim"
+        ID="add_bin_rim"
         bin_pose="{pick_bin_pose}"
         bin_id="pick_bin"
         planning_scene="{planning_scene}"
         _collapsed="true"
       />
       <SubTree
-        ID="Add Bin Rim"
+        ID="add_bin_rim"
         bin_pose="{place_bin_pose}"
         bin_id="place_bin"
         planning_scene="{planning_scene}"
@@ -31,10 +31,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Add Bins to Planning Scene">
+    <SubTree ID="add_bins_to_planning_scene">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Motion - Planning" />
+        <Metadata display_name="Add Bins to Planning Scene" />
       </MetadataFields>
       <input_port
         name="configuration_file"

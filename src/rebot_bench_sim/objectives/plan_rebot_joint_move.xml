@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Plan reBot Joint Move">
+<root BTCPP_format="4" main_tree_to_execute="plan_rebot_joint_move">
   <!--
     Plans a joint-space move from the current state to a named waypoint (or, when
     waypoint_name is empty, to target_positions) and its
@@ -9,7 +9,7 @@
     the joint_limits.yaml max_velocity (0.6 rad/s).
   -->
   <BehaviorTree
-    ID="Plan reBot Joint Move"
+    ID="plan_rebot_joint_move"
     _description="Plan a joint-space move and its return to the current state, and save both trajectories without executing."
   >
     <Control ID="Sequence">
@@ -100,10 +100,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Plan reBot Joint Move">
+    <SubTree ID="plan_rebot_joint_move">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="Plan reBot Joint Move" />
       </MetadataFields>
       <input_port
         name="target_positions"

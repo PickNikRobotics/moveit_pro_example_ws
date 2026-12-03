@@ -26,7 +26,7 @@
       />
       <Action ID="PlanMTCTask" task="{mtc_task}" solution="{mtc_solution}" />
       <SubTree
-        ID="Execute MTC Solution"
+        ID="execute_mtc_solution"
         solution="{mtc_solution}"
         goal_duration_tolerance="-1.0"
       />

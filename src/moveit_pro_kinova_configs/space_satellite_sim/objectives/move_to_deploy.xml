@@ -1,24 +1,25 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move to Deploy">
+<root BTCPP_format="4" main_tree_to_execute="move_to_deploy">
   <!--//////////-->
   <BehaviorTree
-    ID="Move to Deploy"
+    ID="move_to_deploy"
     _description="Move arm to ready position"
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="View Satellite"
       />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move to Deploy">
+    <SubTree ID="move_to_deploy">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="Move to Deploy" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

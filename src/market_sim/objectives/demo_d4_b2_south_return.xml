@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Demo D4 B2 South and Return">
+<root BTCPP_format="4" main_tree_to_execute="demo_d4_b2_south_and_return">
   <BehaviorTree
-    ID="Demo D4 B2 South and Return"
+    ID="demo_d4_b2_south_and_return"
     _description="Back straight away from the simulated D4 dock, refine localization in place, drive B2 south side, and return. Simulation only."
     _favorite="true"
   >
     <Control ID="Sequence" name="root">
-      <SubTree ID="Stow Arms for Navigation" />
+      <SubTree ID="stow_arms_for_navigation" />
       <Action ID="SwitchController" activate_controllers="base_jgvc" />
       <Action
         ID="GetLatestTransform"
@@ -40,13 +40,13 @@
         log_level="info"
         message="D4 demo phase: undock"
       />
-      <SubTree ID="Undock From D4" />
+      <SubTree ID="undock_from_d4" />
       <Action
         ID="LogMessage"
         log_level="info"
         message="D4 demo phase: relocalize"
       />
-      <SubTree ID="Refine Localization In Place" num_updates="150" />
+      <SubTree ID="refine_localization_in_place" num_updates="150" />
       <Action ID="LogMessage" log_level="info" message="D4 demo phase: route" />
       <Action
         ID="CreatePoseStamped"
@@ -225,10 +225,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Demo D4 B2 South and Return">
+    <SubTree ID="demo_d4_b2_south_and_return">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Demo D4 B2 South and Return" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

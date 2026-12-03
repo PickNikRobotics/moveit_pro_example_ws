@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Detect AprilTags on Table">
+<root BTCPP_format="4" main_tree_to_execute="detect_apriltags_on_table">
   <BehaviorTree
-    ID="Detect AprilTags on Table"
+    ID="detect_apriltags_on_table"
     _description="Moves to the table viewpoint and detects AprilTags. An empty detection array is a successful result."
   >
     <Control ID="Sequence" name="Detect AprilTags on Table">
-      <SubTree ID="Open Gripper" _collapsed="true" />
+      <SubTree ID="open_gripper" _collapsed="true" />
       <SubTree
-        ID="Clear Previous Obstacles"
+        ID="clear_previous_obstacles"
         name="Clear Previous Obstacles"
         _collapsed="true"
       />
-      <SubTree ID="Look at Table" _collapsed="true" />
-      <SubTree ID="Take Wrist Camera Snapshot" _collapsed="true" />
+      <SubTree ID="look_at_table" _collapsed="true" />
+      <SubTree ID="take_wrist_camera_snapshot" _collapsed="true" />
       <SubTree
-        ID="Take Wrist Camera Image"
+        ID="take_wrist_camera_image"
         name="Take Wrist Camera Image"
         _collapsed="true"
         wrist_camera_image="{image}"
@@ -37,10 +37,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Detect AprilTags on Table">
+    <SubTree ID="detect_apriltags_on_table">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="AprilTag" />
+        <Metadata display_name="Detect AprilTags on Table" />
       </MetadataFields>
       <inout_port name="detections" default="{detections}" />
       <inout_port name="detection_count" default="{detection_count}" />

@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="3 Waypoints Pick and Place with AprilTags"
+  main_tree_to_execute="3_waypoints_pick_and_place_with_apriltags"
 >
   <BehaviorTree
-    ID="3 Waypoints Pick and Place with AprilTags"
+    ID="3_waypoints_pick_and_place_with_apriltags"
     _description="Repeatedly moves one AprilTag-labeled medicine bottle between the table and the sorting tray. Every pickup re-detects tag 2, so grasp targets follow the bottle instead of accumulating drift. Loops until cancelled or perception/planning fails."
     _favorite="true"
   >
     <Control ID="Sequence">
       <!--Start from a clear, open, collision-safe configuration.-->
-      <SubTree ID="Clear Previous Obstacles" _collapsed="true" />
+      <SubTree ID="clear_previous_obstacles" _collapsed="true" />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="3 Waypoint Mid Point"
         joint_group_name="manipulator"
       />
-      <SubTree ID="Open Gripper" _collapsed="true" />
+      <SubTree ID="open_gripper" _collapsed="true" />
 
       <!--The tray does not move, so the place pose is fixed rather than detected.
           Scanning the tray from Look at Tray with the bottle in hand does not
@@ -46,11 +46,11 @@
         <Control ID="Sequence">
           <!--Detect tag 2 on the table and pick it at its current pose.-->
           <Control ID="Sequence" name="Detect and pick from table">
-            <SubTree ID="Clear Previous Obstacles" _collapsed="true" />
-            <SubTree ID="Look at Table" _collapsed="true" />
-            <SubTree ID="Take Wrist Camera Snapshot" _collapsed="true" />
+            <SubTree ID="clear_previous_obstacles" _collapsed="true" />
+            <SubTree ID="look_at_table" _collapsed="true" />
+            <SubTree ID="take_wrist_camera_snapshot" _collapsed="true" />
             <SubTree
-              ID="Take Wrist Camera Image"
+              ID="take_wrist_camera_image"
               _collapsed="true"
               wrist_camera_image="{table_image}"
               wrist_camera_info="{table_camera_info}"
@@ -93,7 +93,7 @@
               marker_size="0.1"
             />
             <SubTree
-              ID="Pick from Pose"
+              ID="pick_from_pose"
               _collapsed="true"
               grasp_pose="{table_grasp_pose}"
               approach_distance="0.1"
@@ -104,13 +104,13 @@
           <!--Place it in the tray, at a slot computed from the tray's own tag 1.-->
           <Control ID="Sequence" name="Place in tray">
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               _collapsed="true"
               waypoint_name="3 Waypoint Mid Point"
               joint_group_name="manipulator"
             />
             <SubTree
-              ID="Place at Pose"
+              ID="place_at_pose"
               _collapsed="true"
               place_pose="{tray_place_pose}"
               approach_distance="0.1"
@@ -120,16 +120,16 @@
 
           <!--Detect tag 2 again, now in the tray, and pick it back out.-->
           <Control ID="Sequence" name="Detect and pick from tray">
-            <SubTree ID="Clear Previous Obstacles" _collapsed="true" />
+            <SubTree ID="clear_previous_obstacles" _collapsed="true" />
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               _collapsed="true"
               waypoint_name="Look at Tray"
               joint_group_name="manipulator"
             />
-            <SubTree ID="Take Wrist Camera Snapshot" _collapsed="true" />
+            <SubTree ID="take_wrist_camera_snapshot" _collapsed="true" />
             <SubTree
-              ID="Take Wrist Camera Image"
+              ID="take_wrist_camera_image"
               _collapsed="true"
               wrist_camera_image="{tray_bottle_image}"
               wrist_camera_info="{tray_bottle_camera_info}"
@@ -172,7 +172,7 @@
               marker_size="0.1"
             />
             <SubTree
-              ID="Pick from Pose"
+              ID="pick_from_pose"
               _collapsed="true"
               grasp_pose="{tray_grasp_pose}"
               approach_distance="0.1"
@@ -184,7 +184,7 @@
               pass re-detects the tag, so a small placement error does not accumulate.-->
           <Control ID="Sequence" name="Place on table">
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               _collapsed="true"
               waypoint_name="3 Waypoint Mid Point"
               joint_group_name="manipulator"
@@ -193,14 +193,14 @@
                 approach/retract as the tray place. Releasing from a joint waypoint
                 drops the bottle and it topples, hiding the tag from the next scan.-->
             <SubTree
-              ID="Place at Pose"
+              ID="place_at_pose"
               _collapsed="true"
               place_pose="{table_grasp_pose}"
               approach_distance="0.1"
               retract_xyz="0;0;-0.1"
             />
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               _collapsed="true"
               waypoint_name="3 Waypoint Mid Point"
               joint_group_name="manipulator"
@@ -212,10 +212,11 @@
   </BehaviorTree>
 
   <TreeNodesModel>
-    <SubTree ID="3 Waypoints Pick and Place with AprilTags">
+    <SubTree ID="3_waypoints_pick_and_place_with_apriltags">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="3 Waypoints Pick and Place with AprilTags" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

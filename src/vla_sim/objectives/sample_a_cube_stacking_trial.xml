@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Sample a Cube Stacking Trial">
+<root BTCPP_format="4" main_tree_to_execute="sample_a_cube_stacking_trial">
   <!--
     The reset Objective, the task Objective, the scoring Objective, and the milestone Objective for evaluating the cube-stacking policy all call this Subtree with the same trial_index, so they agree on each trial's layout and cube pair. Only this Subtree sets the seed. Another seed gives another set of layouts.
   -->
   <BehaviorTree
-    ID="Sample a Cube Stacking Trial"
+    ID="sample_a_cube_stacking_trial"
     _description="Turns trial_index into that trial's pair of cubes to stack and a cube layout inside the area the shipped cube-stacking policy was trained on. The same trial_index always gives the same layout and pair."
     _favorite="false"
   >
@@ -22,10 +22,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Sample a Cube Stacking Trial">
+    <SubTree ID="sample_a_cube_stacking_trial">
       <MetadataFields>
         <Metadata subcategory="Application - VLA Examples" />
         <Metadata runnable="false" />
+        <Metadata display_name="Sample a Cube Stacking Trial" />
       </MetadataFields>
       <input_port name="trial_index" default="{trial_index}" type="int">
         The number of the trial to sample, counting from 0.

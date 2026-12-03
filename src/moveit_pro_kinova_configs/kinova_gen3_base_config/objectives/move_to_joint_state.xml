@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move to Joint State">
+<root BTCPP_format="4" main_tree_to_execute="move_to_joint_state">
   <BehaviorTree
-    ID="Move to Joint State"
+    ID="move_to_joint_state"
     _description="Move to a specified joint state"
   >
     <Control ID="Sequence">
@@ -22,7 +22,7 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move to Joint State">
+    <SubTree ID="move_to_joint_state">
       <inout_port name="target_joint_state" default="{target_joint_state}" />
       <inout_port name="joint_group_name" default="manipulator" />
       <inout_port
@@ -42,6 +42,7 @@
       />
       <MetadataFields>
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Move to Joint State" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

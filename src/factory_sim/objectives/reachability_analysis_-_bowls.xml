@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Reachability Analysis - bowls">
+<root BTCPP_format="4" main_tree_to_execute="reachability_analysis_-_bowls">
   <!--//////////-->
   <BehaviorTree
-    ID="Reachability Analysis - bowls"
+    ID="reachability_analysis_-_bowls"
     _description="An example of performing reachability analysis for a object-normal task such as painting or sanding."
     _favorite="true"
   >
     <Control ID="Sequence" name="">
       <Control ID="Sequence" name="Visualize what we are planning to">
-        <SubTree ID="Clear Snapshot" _collapsed="true" />
-        <SubTree ID="Take Snapshot" _collapsed="true" />
+        <SubTree ID="clear_snapshot" _collapsed="true" />
+        <SubTree ID="take_snapshot" _collapsed="true" />
       </Control>
       <SubTree
-        ID="Reachability Analysis for mesh"
+        ID="reachability_analysis_for_mesh"
         _collapsed="true"
         approach_translation="0;0;-0.1"
         ik_frame="tool0"
@@ -29,10 +29,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Reachability Analysis - bowls">
+    <SubTree ID="reachability_analysis_-_bowls">
       <MetadataFields>
         <Metadata subcategory="Reachability" />
         <Metadata runnable="true" />
+        <Metadata display_name="Reachability Analysis - bowls" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

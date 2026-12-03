@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Write PickNik">
+<root BTCPP_format="4" main_tree_to_execute="write_picknik">
   <!--//////////-->
   <BehaviorTree
-    ID="Write PickNik"
+    ID="write_picknik"
     _description=""
     _favorite="true"
     _hardcoded="false"
   >
     <Control ID="Sequence">
-      <SubTree ID="Move to Waypoint" _collapsed="true" waypoint_name="Home" />
+      <SubTree ID="move_to_waypoint" _collapsed="true" waypoint_name="Home" />
       <Action
         ID="CreatePoseStamped"
         reference_frame="base_link"
@@ -74,9 +74,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Write PickNik">
+    <SubTree ID="write_picknik">
       <MetadataFields>
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Write PickNik" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

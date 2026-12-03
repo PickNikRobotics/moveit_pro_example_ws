@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Load Bin Configuration">
+<root BTCPP_format="4" main_tree_to_execute="load_bin_configuration">
   <BehaviorTree
-    ID="Load Bin Configuration"
+    ID="load_bin_configuration"
     _description="Loads the pick and place bin poses and derives the perception and placement poses in the same configuration snapshot."
   >
     <Control ID="Sequence" name="Load Bin Configuration">
@@ -75,13 +75,13 @@
         </Control>
       </Control>
       <SubTree
-        ID="Validate Bin Pose Values"
+        ID="validate_bin_pose_values"
         bin_pose="{pick_bin_pose}"
         bin_name="pick bin"
         configuration_file="{configuration_file}"
       />
       <SubTree
-        ID="Validate Bin Pose Values"
+        ID="validate_bin_pose_values"
         bin_pose="{place_bin_pose}"
         bin_name="place bin"
         configuration_file="{configuration_file}"
@@ -111,10 +111,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Load Bin Configuration">
+    <SubTree ID="load_bin_configuration">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Planning" />
+        <Metadata display_name="Load Bin Configuration" />
       </MetadataFields>
       <input_port
         name="configuration_file"

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Check Source Heat Reach">
+<root BTCPP_format="4" main_tree_to_execute="rebot_check_source_heat_reach">
   <BehaviorTree
-    ID="reBot Check Source Heat Reach"
+    ID="rebot_check_source_heat_reach"
     _description="Check collision-free IK and the joint2 heat-reach bound for a pose at the unstack's source stack: its approach hover, grasp or lift. No motion is executed."
   >
     <Sequence>
@@ -35,10 +35,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Check Source Heat Reach">
+    <SubTree ID="rebot_check_source_heat_reach">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Check Source Heat Reach" />
       </MetadataFields>
       <input_port name="target" type="geometry_msgs::msg::PoseStamped" />
     </SubTree>

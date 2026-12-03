@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Joint Diagnostic">
+<root BTCPP_format="4" main_tree_to_execute="joint_diagnostic">
   <!--//////////-->
   <BehaviorTree
-    ID="Joint Diagnostic"
+    ID="joint_diagnostic"
     _description="Example of cycling through the min and max limits of a single joint, for hardware testing"
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <!--Setup by moving home-->
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         waypoint_name="Home"
         joint_group_name="manipulator"
       />
@@ -17,13 +17,13 @@
         <Control ID="Sequence">
           <!--If you use two waypoints that have identical joint values, except for one joint, you can use this Objective as a way to test a single joint repeatedly. This is useful for things like hardware diagnostics and hardware bringup.-->
           <SubTree
-            ID="Move to Waypoint"
+            ID="move_to_waypoint"
             waypoint_name="Wrist 2 Max"
             joint_group_name="manipulator"
             collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
           />
           <SubTree
-            ID="Move to Waypoint"
+            ID="move_to_waypoint"
             waypoint_name="Wrist 2 Min"
             joint_group_name="manipulator"
             collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
@@ -33,10 +33,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Joint Diagnostic">
+    <SubTree ID="joint_diagnostic">
       <MetadataFields>
         <Metadata subcategory="Application - Basic Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Joint Diagnostic" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

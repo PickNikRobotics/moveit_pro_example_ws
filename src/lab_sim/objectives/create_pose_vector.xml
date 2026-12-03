@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Create Pose Vector">
+<root BTCPP_format="4" main_tree_to_execute="create_pose_vector">
   <!--//////////-->
   <BehaviorTree
-    ID="Create Pose Vector"
+    ID="create_pose_vector"
     _favorite="false"
     _description="Creates a sequence of stamped poses and adds them to a vector"
     target_poses="{target_poses}"
@@ -116,11 +116,12 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Create Pose Vector">
+    <SubTree ID="create_pose_vector">
       <inout_port name="target_poses" default="{target_poses}" />
       <MetadataFields>
         <Metadata subcategory="Vector Handling" />
         <Metadata runnable="false" />
+        <Metadata display_name="Create Pose Vector" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

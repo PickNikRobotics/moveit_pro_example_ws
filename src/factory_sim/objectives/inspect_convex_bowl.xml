@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Inspect Convex Bowl">
+<root BTCPP_format="4" main_tree_to_execute="inspect_convex_bowl">
   <!--//////////-->
   <BehaviorTree
-    ID="Inspect Convex Bowl"
+    ID="inspect_convex_bowl"
     _description="Inspect the Convex bowl with the blue tool. If a tool is already attached, it will return it to the correct holder first."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Automated Return Held Tool" _collapsed="true" />
-      <SubTree ID="Reset Planning Scene" _collapsed="true" />
-      <SubTree ID="Setup Initial Planning Scene" _collapsed="true" />
+      <SubTree ID="automated_return_held_tool" _collapsed="true" />
+      <SubTree ID="reset_planning_scene" _collapsed="true" />
+      <SubTree ID="setup_initial_planning_scene" _collapsed="true" />
       <SubTree
-        ID="Pick Up Tool from Holder"
+        ID="pick_up_tool_from_holder"
         _collapsed="true"
         tool_name="inspector"
         tool_attach_site="inspection_tool_attach_site"
@@ -71,7 +71,7 @@
         />
         <Action ID="PlanMTCTask" solution="{mtc_solution}" task="{mtc_task}" />
         <SubTree
-          ID="Execute MTC Solution"
+          ID="execute_mtc_solution"
           solution="{mtc_solution}"
           goal_duration_tolerance="-1.0"
         />
@@ -79,10 +79,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Inspect Convex Bowl">
+    <SubTree ID="inspect_convex_bowl">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Inspect Convex Bowl" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

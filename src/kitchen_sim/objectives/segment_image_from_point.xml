@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Segment Image from Point">
+<root BTCPP_format="4" main_tree_to_execute="segment_image_from_point">
   <!--//////////-->
   <BehaviorTree
-    ID="Segment Image from Point"
+    ID="segment_image_from_point"
     _description="Run an ML model to find an area around a clicked point and visualize the mask with bounding boxes."
     _favorite="true"
   >
@@ -43,10 +43,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Segment Image from Point">
+    <SubTree ID="segment_image_from_point">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="Segment Image from Point" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

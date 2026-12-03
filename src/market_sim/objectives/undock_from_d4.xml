@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Undock From D4">
+<root BTCPP_format="4" main_tree_to_execute="undock_from_d4">
   <BehaviorTree
-    ID="Undock From D4"
+    ID="undock_from_d4"
     _description="Back straight away from the simulated dock before navigation. Requires stowed arms and active base_jgvc. Undock owns the base command through cleanup; competing sources are ignored. Commands pass through localization and encoder watchdogs, with zero velocity on every exit."
     _favorite="false"
   >
@@ -18,13 +18,21 @@
         wrench_stamped="{zero_wrench_stamped}"
         wrench="{zero_wrench}"
       />
-      <Control ID="Finally" name="Release command ownership on every exit">
+      <Control
+        ID="Finally"
+        name="Release command ownership on every exit"
+        halt_timeout_msec="10000"
+      >
         <Control ID="Sequence" name="Own the base command and undock">
           <Action
             ID="CallTriggerService"
             service_name="/market_sim/acquire_undock"
           />
-          <Control ID="Finally" name="Stop the base on every exit">
+          <Control
+            ID="Finally"
+            name="Stop the base on every exit"
+            halt_timeout_msec="10000"
+          >
             <Control ID="Sequence" name="Reverse from the dock">
               <Action
                 ID="CreateTwistStamped"
@@ -102,10 +110,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Undock From D4">
+    <SubTree ID="undock_from_d4">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Undock From D4" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

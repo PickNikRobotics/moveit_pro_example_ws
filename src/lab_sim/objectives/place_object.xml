@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Place Object">
+<root BTCPP_format="4" main_tree_to_execute="place_object">
   <BehaviorTree
-    ID="Place Object"
+    ID="place_object"
     _description="Place an object in the gripper at a manually specified location"
     _favorite="false"
   >
@@ -24,17 +24,18 @@
         />
       </Control>
       <SubTree
-        ID="Place at Pose with Approval"
+        ID="place_at_pose_with_approval"
         _collapsed="true"
         place_poses="{place_poses}"
       />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Place Object">
+    <SubTree ID="place_object">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Manipulation" />
+        <Metadata display_name="Place Object" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

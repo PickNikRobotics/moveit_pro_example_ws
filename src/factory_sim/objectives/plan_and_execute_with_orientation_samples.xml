@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Plan And Execute With Orientation Samples"
+  main_tree_to_execute="plan_and_execute_with_orientation_samples"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Plan And Execute With Orientation Samples"
+    ID="plan_and_execute_with_orientation_samples"
     _description="Free space plan to an approach pose then Cartesian plan to a target pose with tool frame z-axis variations. This will increase planning success if your tool does not have a continuous z-axis."
   >
     <Control ID="Sequence" name="">
@@ -140,12 +140,12 @@
               >
                 <Control ID="Sequence">
                   <SubTree
-                    ID="Execute MTC Solution"
+                    ID="execute_mtc_solution"
                     controller_names="{controller_names}"
                     solution="{mtc_solution}"
                   />
                   <SubTree
-                    ID="Move to Joint State"
+                    ID="move_to_joint_state"
                     _collapsed="false"
                     target_joint_state="{starting_joint_state}"
                     controller_action_server="{controller_action_server}"
@@ -175,10 +175,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Plan And Execute With Orientation Samples">
+    <SubTree ID="plan_and_execute_with_orientation_samples">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Execution" />
+        <Metadata display_name="Plan And Execute With Orientation Samples" />
       </MetadataFields>
       <inout_port name="approach_distance" default="{approach_distance}" />
       <inout_port name="approach_pose" default="{approach_pose}" />

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Collect Training Data with Behaviors"
+  main_tree_to_execute="collect_training_data_with_behaviors"
 >
   <BehaviorTree
-    ID="Collect Training Data with Behaviors"
+    ID="collect_training_data_with_behaviors"
     _description="Wraps the Pick April Tag Labeled Object task with data-recording Behaviors: starts a Trainer recording, runs the task, saves the successful episode, and converts the dataset to LeRobotDataset v3.0. A failed pick is discarded and the Objective fails."
     _favorite="false"
   >
@@ -24,7 +24,7 @@
           name="Let recording settle"
           delay_duration="2.0"
         />
-        <SubTree ID="Pick April Tag Labeled Object" _collapsed="true" />
+        <SubTree ID="pick_april_tag_labeled_object" _collapsed="true" />
         <Action ID="SaveEpisode" name="Keep successful demonstration" />
         <!--Let the saved episode finish updating in Trainer before the
              session closes.-->
@@ -55,10 +55,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Collect Training Data with Behaviors">
+    <SubTree ID="collect_training_data_with_behaviors">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Collect Training Data with Behaviors" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

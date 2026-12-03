@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Navigate with NavFn">
+<root BTCPP_format="4" main_tree_to_execute="navigate_with_navfn">
   <BehaviorTree
-    ID="Navigate with NavFn"
+    ID="navigate_with_navfn"
     _description="Prompt for a point on the map and drive there under Nav2, with the arms stowed, planned with NavFn. NavFn plans for the robot's centre point only, so a goal next to an obstacle can be accepted and then fail after Nav2's recoveries."
     _favorite="false"
   >
@@ -16,7 +16,7 @@
       />
       <!-- NavFn is Nav2's GridBased planner. -->
       <SubTree
-        ID="Drive Base using Nav2"
+        ID="drive_base_using_nav2"
         _collapsed="true"
         goal_pose="{goal_pose}"
         planner_id="GridBased"
@@ -24,10 +24,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Navigate with NavFn">
+    <SubTree ID="navigate_with_navfn">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Navigate with NavFn" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

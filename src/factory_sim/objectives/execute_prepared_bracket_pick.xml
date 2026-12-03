@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Execute Prepared Bracket Pick">
+<root BTCPP_format="4" main_tree_to_execute="execute_prepared_bracket_pick">
   <BehaviorTree
-    ID="Execute Prepared Bracket Pick"
+    ID="execute_prepared_bracket_pick"
     _description="Executes a planned suction pick and attaches the bracket collision model to tool0."
   >
     <Control ID="Sequence" name="Execute prepared bracket pick">
-      <SubTree ID="Activate Vacuum" _collapsed="true" />
+      <SubTree ID="activate_vacuum" _collapsed="true" />
       <Action ID="StopwatchBegin" timepoint="{t_exec}" />
       <SubTree
-        ID="Execute MTC Solution"
+        ID="execute_mtc_solution"
         solution="{solution}"
         goal_duration_tolerance="30.0"
       />
@@ -39,10 +39,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Execute Prepared Bracket Pick">
+    <SubTree ID="execute_prepared_bracket_pick">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Execute Prepared Bracket Pick" />
       </MetadataFields>
       <input_port
         name="bracket_part_pose"

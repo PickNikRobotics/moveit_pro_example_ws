@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Pick and Place Brackets with Lookahead"
+  main_tree_to_execute="pick_and_place_brackets_with_lookahead"
 >
   <BehaviorTree
-    ID="Pick and Place Brackets with Lookahead"
+    ID="pick_and_place_brackets_with_lookahead"
     _description="Picks brackets through the jig while preparing the next pick from the Home handoff. Sequential mode uses the same motions."
   >
     <Control
@@ -28,20 +28,20 @@
         </Control>
       </Control>
       <Action ID="ClearSnapshot" />
-      <SubTree ID="Reset Planning Scene" _collapsed="true" />
-      <SubTree ID="Setup Initial Planning Scene" _collapsed="true" />
+      <SubTree ID="reset_planning_scene" _collapsed="true" />
+      <SubTree ID="setup_initial_planning_scene" _collapsed="true" />
       <SubTree
-        ID="Add Bins to Planning Scene"
+        ID="add_bins_to_planning_scene"
         _collapsed="true"
         pick_guess_pose="{pick_guess_pose}"
         pick_crop_pose="{pick_crop_pose}"
         drop_pose="{drop_pose}"
       />
-      <SubTree ID="Visualize Bins and Jig" _collapsed="true" />
-      <SubTree ID="Indicate Jig Empty" _collapsed="true" />
-      <SubTree ID="Automated Return Held Tool" _collapsed="true" />
+      <SubTree ID="visualize_bins_and_jig" _collapsed="true" />
+      <SubTree ID="indicate_jig_empty" _collapsed="true" />
+      <SubTree ID="automated_return_held_tool" _collapsed="true" />
       <SubTree
-        ID="Automated Tool Changing Example Subtree"
+        ID="automated_tool_changing_example_subtree"
         _collapsed="true"
         pickup_tool="suction_gripper"
         tool_1_name="suction_gripper"
@@ -56,7 +56,7 @@
         <Condition ID="IsLookaheadEnabled" enabled="{near_jig_wait}" />
         <Action ID="AlwaysSuccess" />
         <SubTree
-          ID="Move to Named Waypoint"
+          ID="move_to_named_waypoint"
           _collapsed="true"
           waypoint_name="Home"
         />
@@ -78,7 +78,7 @@
                   code="next_ready &amp;&amp; next_cycle == cycle"
                 />
                 <SubTree
-                  ID="Wait for Bracket Pick Handoff"
+                  ID="wait_for_bracket_pick_handoff"
                   solution="{next_solution}"
                   planning_scene="{handoff_scene}"
                   reason="{handoff_reason}"
@@ -137,7 +137,7 @@
                   code="fallback_count = fallback_count + 1"
                 />
                 <SubTree
-                  ID="Look for Bracket Part or Empty Bin"
+                  ID="look_for_bracket_part_or_empty_bin"
                   _collapsed="true"
                   pick_guess_pose="{pick_guess_pose}"
                   pick_crop_pose="{pick_crop_pose}"
@@ -147,7 +147,7 @@
                 <Control ID="IfThenElse">
                   <Condition ID="IsLookaheadEnabled" enabled="{part_found}" />
                   <SubTree
-                    ID="Plan Bracket Pick"
+                    ID="plan_bracket_pick"
                     _collapsed="true"
                     bracket_part_pose="{registered_pose}"
                     solution="{selected_solution}"
@@ -167,14 +167,14 @@
               <Control ID="Sequence">
                 <Action ID="Script" code="next_ready = false" />
                 <SubTree
-                  ID="Execute Prepared Bracket Pick"
+                  ID="execute_prepared_bracket_pick"
                   _collapsed="true"
                   bracket_part_pose="{registered_pose}"
                   solution="{selected_solution}"
                   part_name="single_bracket_part"
                 />
                 <SubTree
-                  ID="Drop Bracket Part on Jig Subtree"
+                  ID="drop_bracket_part_on_jig_subtree"
                   _collapsed="true"
                   part_name="single_bracket_part"
                 />
@@ -184,11 +184,11 @@
                     enabled="{near_jig_wait}"
                   />
                   <SubTree
-                    ID="Move to Named Waypoint"
+                    ID="move_to_named_waypoint"
                     waypoint_name="Jig Wait"
                   />
                   <SubTree
-                    ID="Move to Named Waypoint"
+                    ID="move_to_named_waypoint"
                     _collapsed="true"
                     waypoint_name="Intermediate Jig Pose"
                   />
@@ -255,7 +255,7 @@
                   </Control>
                 </Control>
                 <SubTree
-                  ID="Prepare Pick During Bracket Cycle"
+                  ID="prepare_pick_during_bracket_cycle"
                   _collapsed="true"
                   parallel="{parallel}"
                   home_solution="{home_solution}"
@@ -296,10 +296,10 @@
           </Control>
         </Decorator>
       </Decorator>
-      <SubTree ID="Visualize Bins and Jig" _collapsed="true" />
-      <SubTree ID="Automated Return Held Tool" _collapsed="true" />
+      <SubTree ID="visualize_bins_and_jig" _collapsed="true" />
+      <SubTree ID="automated_return_held_tool" _collapsed="true" />
       <SubTree
-        ID="Move to Named Waypoint"
+        ID="move_to_named_waypoint"
         _collapsed="true"
         acceleration_scale_factor="1.0"
         controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
@@ -310,14 +310,15 @@
         waypoint_name="Home"
       />
       <Action ID="ClearSnapshot" />
-      <SubTree ID="Reset Planning Scene" collapsed="true" _collapsed="true" />
+      <SubTree ID="reset_planning_scene" collapsed="true" _collapsed="true" />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick and Place Brackets with Lookahead">
+    <SubTree ID="pick_and_place_brackets_with_lookahead">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Pick and Place Brackets with Lookahead" />
       </MetadataFields>
       <input_port name="parallel" type="bool" default="true" />
       <input_port name="num_cycles" type="int" default="3" />

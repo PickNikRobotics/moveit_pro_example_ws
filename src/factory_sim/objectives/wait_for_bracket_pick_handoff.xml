@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Wait for Bracket Pick Handoff">
+<root BTCPP_format="4" main_tree_to_execute="wait_for_bracket_pick_handoff">
   <BehaviorTree
-    ID="Wait for Bracket Pick Handoff"
+    ID="wait_for_bracket_pick_handoff"
     _description="Wait up to two seconds for fresh stopped feedback at the prepared pick start."
   >
     <Decorator ID="Timeout" msec="2000">
@@ -37,10 +37,11 @@
     </Decorator>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Wait for Bracket Pick Handoff">
+    <SubTree ID="wait_for_bracket_pick_handoff">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Planning" />
+        <Metadata display_name="Wait for Bracket Pick Handoff" />
       </MetadataFields>
       <input_port name="solution" type="moveit_mtc_msgs::msg::Solution" />
       <output_port

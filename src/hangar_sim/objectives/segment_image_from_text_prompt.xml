@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Segment Image from Text Prompt">
+<root BTCPP_format="4" main_tree_to_execute="segment_image_from_text_prompt">
   <!--//////////-->
   <BehaviorTree
-    ID="Segment Image from Text Prompt"
+    ID="segment_image_from_text_prompt"
     _description="Run text based segmentation and visualize the masks."
     _favorite="false"
   >
     <Control ID="Sequence">
       <SubTree
-        ID="Move to Waypoint (JTC)"
+        ID="move_to_waypoint_jtc"
         _collapsed="true"
         acceleration_scale_factor="1.0"
         controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
@@ -19,7 +19,7 @@
         waypoint_name="View Boxes"
       />
       <SubTree
-        ID="Segment Image from Text Prompt Subtree"
+        ID="segment_image_from_text_prompt_subtree"
         _collapsed="true"
         masks_visualization_topic="/masks_visualization"
         model_package="moveit_pro_sam3"
@@ -31,10 +31,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Segment Image from Text Prompt">
+    <SubTree ID="segment_image_from_text_prompt">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - ML" />
+        <Metadata display_name="Segment Image from Text Prompt" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

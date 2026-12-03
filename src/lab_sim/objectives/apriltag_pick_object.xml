@@ -1,29 +1,30 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick April Tag Labeled Object">
+<root BTCPP_format="4" main_tree_to_execute="pick_april_tag_labeled_object">
   <BehaviorTree
-    ID="Pick April Tag Labeled Object"
+    ID="pick_april_tag_labeled_object"
     _description="Picks up an object that has an AprilTag marker."
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence" _collapsed="false">
       <SubTree
-        ID="Detect AprilTags on Table"
+        ID="detect_apriltags_on_table"
         _collapsed="true"
         detections="{detections}"
         detection_count="{detection_count}"
       />
       <SubTree
-        ID="Pick from AprilTag Detections"
+        ID="pick_from_apriltag_detections"
         _collapsed="true"
         detections="{detections}"
       />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick April Tag Labeled Object">
+    <SubTree ID="pick_april_tag_labeled_object">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Pick April Tag Labeled Object" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

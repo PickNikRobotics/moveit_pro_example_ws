@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move to a StampedPose">
+<root BTCPP_format="4" main_tree_to_execute="move_to_a_stampedpose">
   <BehaviorTree
-    ID="Move to a StampedPose"
+    ID="move_to_a_stampedpose"
     _description="Uses inverse kinematics to move the robot tip to a given pose"
   >
     <Control ID="Fallback" name="root">
@@ -30,11 +30,11 @@
           task="{move_to_pose_task}"
         />
         <SubTree
-          ID="Wait for Trajectory Approval if User Available"
+          ID="wait_for_trajectory_approval_if_user_available"
           solution="{move_to_pose_solution}"
         />
         <SubTree
-          ID="Execute MTC Solution (JTC)"
+          ID="execute_mtc_solution_jtc"
           controller_names="{controller_names}"
           solution="{move_to_pose_solution}"
           controller_action_name="/joint_trajectory_controller/follow_joint_trajectory"
@@ -59,10 +59,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move to a StampedPose">
+    <SubTree ID="move_to_a_stampedpose">
       <MetadataFields>
         <Metadata subcategory="Motion - Execute" />
         <Metadata runnable="false" />
+        <Metadata display_name="Move to a StampedPose" />
       </MetadataFields>
       <inout_port
         name="controller_names"

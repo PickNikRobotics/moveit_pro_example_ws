@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Take Scene Camera Snapshot">
+<root BTCPP_format="4" main_tree_to_execute="take_scene_camera_snapshot">
   <!--//////////-->
   <BehaviorTree
-    ID="Take Scene Camera Snapshot"
+    ID="take_scene_camera_snapshot"
     _description="Use the camera that is not fixed to the robot, to capture a point cloud"
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <Action ID="ClearSnapshot" />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="Out of the way"
       />
@@ -75,14 +75,15 @@
         pcd_topic="/pcd_pointcloud_captures"
         point_cloud="{point_cloud}"
       />
-      <SubTree ID="Move to Waypoint" _collapsed="true" waypoint_name="Home" />
+      <SubTree ID="move_to_waypoint" _collapsed="true" waypoint_name="Home" />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Take Scene Camera Snapshot">
+    <SubTree ID="take_scene_camera_snapshot">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Visualization" />
+        <Metadata display_name="Take Scene Camera Snapshot" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

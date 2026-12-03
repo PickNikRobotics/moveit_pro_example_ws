@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Locate reBot Cubes">
+<root BTCPP_format="4" main_tree_to_execute="locate_rebot_cubes">
   <BehaviorTree
-    ID="Locate reBot Cubes"
+    ID="locate_rebot_cubes"
     _description="Measure the blue and red cube top poses with SAM3 and calibrated RGB. Does not move the arm."
   >
     <!-- Two cubes on the mat cannot stand closer than a cube width: if blue
@@ -13,13 +13,13 @@
     <RetryUntilSuccessful num_attempts="3">
       <Sequence>
         <SubTree
-          ID="Locate reBot Cube"
+          ID="locate_rebot_cube"
           prompt="red cube"
           mask_topic="/rebot/red_cube_mask"
           cube_top="{red_top}"
         />
         <SubTree
-          ID="Locate reBot Cube"
+          ID="locate_rebot_cube"
           prompt="blue cube"
           mask_topic="/rebot/blue_cube_mask"
           cube_top="{blue_top}"
@@ -61,10 +61,11 @@
     </RetryUntilSuccessful>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Locate reBot Cubes">
+    <SubTree ID="locate_rebot_cubes">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="Locate reBot Cubes" />
       </MetadataFields>
       <output_port name="blue_top" type="geometry_msgs::msg::PoseStamped" />
       <output_port name="red_top" type="geometry_msgs::msg::PoseStamped" />

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Add Racks to Planning Scene">
+<root BTCPP_format="4" main_tree_to_execute="add_racks_to_planning_scene">
   <BehaviorTree
-    ID="Add Racks to Planning Scene"
+    ID="add_racks_to_planning_scene"
     _description="Add the store's shelf racks to the planning scene, so arm motions plan around them. Collision checking uses one box per gondola; the shelf meshes are visual only and load just when show_visual_geometry is set."
     _favorite="false"
   >
@@ -25,10 +25,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Add Racks to Planning Scene">
+    <SubTree ID="add_racks_to_planning_scene">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - Planning Scene" />
+        <Metadata display_name="Add Racks to Planning Scene" />
       </MetadataFields>
       <input_port name="show_visual_geometry" default="false" type="bool">
         Also load the shelf meshes for display. Off by default: the aisles where

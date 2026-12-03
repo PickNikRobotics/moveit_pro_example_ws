@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Segment Image from Point">
+<root BTCPP_format="4" main_tree_to_execute="segment_image_from_point">
   <!--//////////-->
   <BehaviorTree
-    ID="Segment Image from Point"
+    ID="segment_image_from_point"
     _description="Captures an image and segments it using the user provided prompt points."
     _favorite="false"
   >
     <Control ID="Sequence">
       <SubTree
-        ID="Segment Image from Point Subtree"
+        ID="segment_image_from_point_subtree"
         _collapsed="true"
         model_bundle_manifest="models/sam2_bundle.yaml"
         runtime_id="onnxruntime"
@@ -21,10 +21,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Segment Image from Point">
+    <SubTree ID="segment_image_from_point">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - ML" />
+        <Metadata display_name="Segment Image from Point" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

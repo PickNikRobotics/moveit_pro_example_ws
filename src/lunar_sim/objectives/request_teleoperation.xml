@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Request Teleoperation">
+<root BTCPP_format="4" main_tree_to_execute="request_teleoperation">
   <!-- Arm-free override of core's Request Teleoperation (see objective_library_paths in
        config.yaml). Keeps only the mobile base branch: core's BaseJog in the Base tab's mode
        (BASE_JOG, 8), after activating the base controller the Desktop App names. -->
   <BehaviorTree
-    ID="Request Teleoperation"
+    ID="request_teleoperation"
     _description="Drives the Husky A300 base over /cmd_vel from the Base tab's pad or a gamepad's left stick."
     _favorite="false"
     _hardcoded="false"
@@ -43,10 +43,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Request Teleoperation">
+    <SubTree ID="request_teleoperation">
       <MetadataFields>
         <Metadata subcategory="User Input" />
         <Metadata runnable="false" />
+        <Metadata display_name="Request Teleoperation" />
       </MetadataFields>
       <input_port name="enable_user_interaction" default="false" type="bool">
         Enable interactive user prompts during teleoperation mode selection

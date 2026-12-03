@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Look for Bracket Part or Empty Bin"
+  main_tree_to_execute="look_for_bracket_part_or_empty_bin"
 >
   <BehaviorTree
-    ID="Look for Bracket Part or Empty Bin"
+    ID="look_for_bracket_part_or_empty_bin"
     _description="Register a bracket in the left-bin crop, or report a valid empty crop without registration."
   >
     <Control
@@ -13,7 +13,7 @@
     >
       <Action ID="Script" code="part_found := false" />
       <SubTree
-        ID="Load Bracket Part Pointcloud Subtree"
+        ID="load_bracket_part_pointcloud_subtree"
         _collapsed="true"
         color="0;0;255"
         initial_pose="{pick_guess_pose}"
@@ -110,7 +110,7 @@
             name="Visualize the registered bracket point cloud in scene"
           >
             <SubTree
-              ID="Load Bracket Part Pointcloud Subtree"
+              ID="load_bracket_part_pointcloud_subtree"
               _collapsed="true"
               color="0;255;0"
               initial_pose="{registered_pose}"
@@ -124,7 +124,7 @@
               output_vector="{additional_clouds}"
             />
             <SubTree
-              ID="Visualize Bins and Jig Subtree"
+              ID="visualize_bins_and_jig_subtree"
               _collapsed="true"
               additional_clouds="{additional_clouds}"
             />
@@ -136,10 +136,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Look for Bracket Part or Empty Bin">
+    <SubTree ID="look_for_bracket_part_or_empty_bin">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Perception - 3D Point Cloud" />
+        <Metadata display_name="Look for Bracket Part or Empty Bin" />
       </MetadataFields>
       <inout_port
         name="registered_pose"

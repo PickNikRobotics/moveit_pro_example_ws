@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="ML Find Bottles on Table from Image Exemplar"
+  main_tree_to_execute="ml_find_bottles_on_table_from_image_exemplar"
 >
   <BehaviorTree
-    ID="ML Find Bottles on Table from Image Exemplar"
+    ID="ml_find_bottles_on_table_from_image_exemplar"
     _description="Uses the image exemplar feature of SAM3 to find and segment the square bottles on the table. Publishes masks on masks_visualization topic and exemplar with bounding box on bboxes_visualization for introspection. Combine image exemplar with text prompt to improve performance."
     _favorite="false"
   >
@@ -22,12 +22,12 @@
         padding_percent="0.07"
       />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="Look at Bottles Left"
         velocity_scale_factor="1.0"
       />
-      <SubTree ID="Take Wrist Camera Image" _collapsed="true" />
+      <SubTree ID="take_wrist_camera_image" _collapsed="true" />
       <Action
         ID="GetMasks2DFromExemplar"
         model_package="moveit_pro_sam3"
@@ -56,10 +56,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="ML Find Bottles on Table from Image Exemplar">
+    <SubTree ID="ml_find_bottles_on_table_from_image_exemplar">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="ML Find Bottles on Table from Image Exemplar" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

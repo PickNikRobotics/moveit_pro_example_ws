@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Vacuum Pick Bracket Part Subtree">
+<root BTCPP_format="4" main_tree_to_execute="vacuum_pick_bracket_part_subtree">
   <!--//////////-->
   <BehaviorTree
-    ID="Vacuum Pick Bracket Part Subtree"
+    ID="vacuum_pick_bracket_part_subtree"
     _description="Picks the bracket part using vacuum gripper.&#10;The pick and approach poses specific to the bracket part are hardcoded into this subtree."
   >
     <Control ID="Sequence" name="">
-      <SubTree ID="Activate Vacuum" _collapsed="true" />
+      <SubTree ID="activate_vacuum" _collapsed="true" />
       <!--The rear solid top face supports the 10 mm-radius suction cup clear of
           the holes and recessed pockets, while improving reach for far-side parts.-->
       <Action
@@ -145,7 +145,7 @@
       />
       <Action ID="StopwatchBegin" timepoint="{t_exec}" />
       <SubTree
-        ID="Execute MTC Solution"
+        ID="execute_mtc_solution"
         solution="{mtc_solution}"
         goal_duration_tolerance="-1.0"
       />
@@ -176,10 +176,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Vacuum Pick Bracket Part Subtree">
+    <SubTree ID="vacuum_pick_bracket_part_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Vacuum Pick Bracket Part Subtree" />
       </MetadataFields>
       <inout_port name="part_name" default="{part_name}" type="std::string">
         Name to use for the part URDF attached to the suction gripper.

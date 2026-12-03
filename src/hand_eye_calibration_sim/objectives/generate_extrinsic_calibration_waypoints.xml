@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Generate Extrinsic Calibration Waypoints"
+  main_tree_to_execute="generate_extrinsic_calibration_waypoints"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Generate Extrinsic Calibration Waypoints"
+    ID="generate_extrinsic_calibration_waypoints"
     _description="Move to Home, then generate the calibration_01, calibration_02, ... waypoints for Calibrate Wrist Camera, Calibrate Scene Camera, and Calibrate Multiple Cameras by tilting the arm around a point on the world board. See the Camera Calibration guide at https://docs.picknik.ai/how_to/robotics_applications/camera_calibration/."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Named Waypoint"
+        ID="move_to_named_waypoint"
         _collapsed="true"
         waypoint_name="Home"
       />
       <SubTree
-        ID="Generate Calibration Waypoints"
+        ID="generate_calibration_waypoints"
         _collapsed="true"
         waypoint_prefix="calibration"
         pivot_distance="0.5"
@@ -26,10 +26,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Generate Extrinsic Calibration Waypoints">
+    <SubTree ID="generate_extrinsic_calibration_waypoints">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - Camera Calibration" />
+        <Metadata display_name="Generate Extrinsic Calibration Waypoints" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

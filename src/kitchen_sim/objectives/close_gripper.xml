@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Close Gripper">
-  <BehaviorTree ID="Close Gripper" _description="Close the Franka Hand">
+<root BTCPP_format="4" main_tree_to_execute="close_gripper">
+  <BehaviorTree ID="close_gripper" _description="Close the Franka Hand">
     <Control ID="Sequence" name="root">
       <Action
         ID="MoveGripperAction"
@@ -11,10 +11,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Close Gripper">
+    <SubTree ID="close_gripper">
       <MetadataFields>
         <Metadata subcategory="Grasping" />
         <Metadata runnable="true" />
+        <Metadata display_name="Close Gripper" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Recover Home">
+<root BTCPP_format="4" main_tree_to_execute="rebot_recover_home">
   <BehaviorTree
-    ID="reBot Recover Home"
+    ID="rebot_recover_home"
     _description="After a failed leg, return the arm home holding the jaw at its command, then close the jaw unless it may be around the cube, even if the return home fails, and detach the cube from the planning scene. Fails only if the return home fails."
   >
     <Sequence>
@@ -10,7 +10,7 @@
       <Fallback>
         <Sequence>
           <SubTree
-            ID="reBot Move to Arm Waypoint"
+            ID="rebot_move_to_arm_waypoint"
             waypoint_name="Zeroed Rest"
             velocity_scale_factor="{velocity_scale_factor}"
             acceleration_scale_factor="{acceleration_scale_factor}"
@@ -20,7 +20,7 @@
         </Sequence>
         <Script code="went_home := false" />
       </Fallback>
-      <SubTree ID="Close Gripper" _skipIf="holding" />
+      <SubTree ID="close_gripper" _skipIf="holding" />
       <!-- A cube still attached to the jaw in the planning scene makes the
            next leg's scene setup refuse it. Detach it once home: the move home
            above still plans around it. -->
@@ -31,10 +31,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Recover Home">
+    <SubTree ID="rebot_recover_home">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Recover Home" />
       </MetadataFields>
       <input_port name="holding" type="bool">
         True while the jaw may be around the cube, from just before the grasp

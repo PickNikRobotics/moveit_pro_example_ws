@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Find Red Block">
+<root BTCPP_format="4" main_tree_to_execute="find_red_block">
   <!--//////////-->
-  <BehaviorTree ID="Find Red Block" _description="" _favorite="false">
+  <BehaviorTree ID="find_red_block" _description="" _favorite="false">
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Find with prompt"
+        ID="find_with_prompt"
         _collapsed="false"
         prompt="a red block"
         object_centroid="{object_centroid}"
@@ -13,10 +13,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Find Red Block">
+    <SubTree ID="find_red_block">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - ML" />
+        <Metadata display_name="Find Red Block" />
       </MetadataFields>
       <output_port
         name="detections_empty"

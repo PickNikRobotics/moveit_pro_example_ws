@@ -81,12 +81,12 @@
             >
               <Control ID="Sequence">
                 <SubTree
-                  ID="Execute MTC Solution"
+                  ID="execute_mtc_solution"
                   controller_names="{controller_names}"
                   solution="{mtc_solution}"
                 />
                 <SubTree
-                  ID="Move to Joint State"
+                  ID="move_to_joint_state"
                   _collapsed="false"
                   target_joint_state="{starting_joint_state}"
                   controller_action_server="{controller_action_server}"

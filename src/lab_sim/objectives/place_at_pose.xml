@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Place at Pose">
+<root BTCPP_format="4" main_tree_to_execute="place_at_pose">
   <!--//////////-->
   <BehaviorTree
-    ID="Place at Pose"
+    ID="place_at_pose"
     _description="Takes a place pose as input and places the object at that pose"
     _favorite="false"
   >
@@ -58,8 +58,8 @@
         task="{mtc_task}"
       />
       <Action ID="PlanMTCTask" solution="{mtc_solution}" task="{mtc_task}" />
-      <SubTree ID="Execute MTC Solution" solution="{mtc_solution}" />
-      <SubTree ID="Open Gripper" _collapsed="true" />
+      <SubTree ID="execute_mtc_solution" solution="{mtc_solution}" />
+      <SubTree ID="open_gripper" _collapsed="true" />
       <Action
         ID="CreatePoseStamped"
         reference_frame="grasp_link"
@@ -90,10 +90,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Place at Pose">
+    <SubTree ID="place_at_pose">
       <MetadataFields>
         <Metadata subcategory="Manipulation" />
         <Metadata runnable="false" />
+        <Metadata display_name="Place at Pose" />
       </MetadataFields>
       <inout_port name="approach_distance" default="0.1" />
       <inout_port name="place_pose" default="{place_pose}" />

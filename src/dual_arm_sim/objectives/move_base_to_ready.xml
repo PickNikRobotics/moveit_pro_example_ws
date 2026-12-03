@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move Base to Ready">
+<root BTCPP_format="4" main_tree_to_execute="move_base_to_ready">
   <!-- Nav2 drives the base, so the same Objective serves mock and sim. -->
   <BehaviorTree
-    ID="Move Base to Ready"
+    ID="move_base_to_ready"
     _description="Stow the arms, then drive the mobile base to the Base Ready pose with Nav2"
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Stow Arms for Navigation" _collapsed="true" />
+      <SubTree ID="stow_arms_for_navigation" _collapsed="true" />
       <Action
         ID="CreatePoseStamped"
         reference_frame="map"
@@ -26,10 +26,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move Base to Ready">
+    <SubTree ID="move_base_to_ready">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Move Base to Ready" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

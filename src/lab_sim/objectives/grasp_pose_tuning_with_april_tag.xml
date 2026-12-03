@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Grasp Pose Tuning With April Tag">
+<root BTCPP_format="4" main_tree_to_execute="grasp_pose_tuning_with_april_tag">
   <BehaviorTree
-    ID="Grasp Pose Tuning With April Tag"
+    ID="grasp_pose_tuning_with_april_tag"
     _description="Moves the gripper to the April Tag and then prompts the user to teleop to a grasp pose. Saves the resulting pose to a YAML file."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence" _collapsed="false">
-      <SubTree ID="Open Gripper" _collapsed="true" />
+      <SubTree ID="open_gripper" _collapsed="true" />
       <!--Be sure that no previous obstacle left in the scene interferes with planning.-->
-      <SubTree ID="Clear Previous Obstacles" _collapsed="true" />
+      <SubTree ID="clear_previous_obstacles" _collapsed="true" />
       <!--Look at Table, find an april tag.-->
-      <SubTree ID="Look at Table" _collapsed="true" />
-      <SubTree ID="Take Wrist Camera Snapshot" _collapsed="true" />
+      <SubTree ID="look_at_table" _collapsed="true" />
+      <SubTree ID="take_wrist_camera_snapshot" _collapsed="true" />
       <SubTree
-        ID="Take Wrist Camera Image"
+        ID="take_wrist_camera_image"
         _collapsed="true"
         wrist_camera_image="{wrist_camera_image}"
         wrist_camera_info="{wrist_camera_info}"
         wrist_camera_parameters="{wrist_camera_parameters}"
       />
       <SubTree
-        ID="Get AprilTag Pose from Image"
+        ID="get_apriltag_pose_from_image"
         _collapsed="true"
         image="{wrist_camera_image}"
         camera_info="{wrist_camera_info}"
@@ -48,13 +48,13 @@
         visualize_pose="false"
       />
       <SubTree
-        ID="Plan Move To Pose"
+        ID="plan_move_to_pose"
         _collapsed="true"
         target_pose="{view_pose}"
         move_to_pose_solution="{move_to_pose_solution}"
       />
       <SubTree
-        ID="Execute MTC Solution"
+        ID="execute_mtc_solution"
         _collapsed="true"
         solution="{move_to_pose_solution}"
         controller_names="joint_trajectory_admittance_controller"
@@ -68,7 +68,7 @@
       />
       <!--Now that we know where the april tag is, prompt the user to position the gripper to pick it up.-->
       <SubTree
-        ID="Request Teleoperation"
+        ID="request_teleoperation"
         _collapsed="true"
         enable_user_interaction="true"
         initial_teleop_mode="4"
@@ -83,7 +83,7 @@
       />
       <!--Compute the offset from the april tag to the specified gripper pose and save that to yaml.-->
       <SubTree
-        ID="Get Transform Frame Pose"
+        ID="get_transform_frame_pose"
         _collapsed="true"
         requested_frame="grasp_link"
         requested_pose="{gripper_pose}"
@@ -104,10 +104,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Grasp Pose Tuning With April Tag">
+    <SubTree ID="grasp_pose_tuning_with_april_tag">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Grasp Pose Tuning With April Tag" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick object">
+<root BTCPP_format="4" main_tree_to_execute="pick_object">
   <!--//////////-->
   <BehaviorTree
-    ID="Pick object"
+    ID="pick_object"
     _description="Opens the gripper, defines a target pose for the object and performs a motion for picking it."
     _favorite="false"
   >
     <Control ID="Sequence">
-      <SubTree ID="Open Gripper" />
+      <SubTree ID="open_gripper" />
       <Action ID="SwitchUIPrimaryView" primary_view_name="Visualization" />
       <Action
         ID="CreatePoseStamped"
@@ -24,7 +24,7 @@
         pose="{pose_stamped}"
       />
       <SubTree
-        ID="Pick from Pose"
+        ID="pick_from_pose"
         _collapsed="true"
         grasp_pose="{pose_stamped}"
         approach_distance="0.1"
@@ -33,10 +33,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick object">
+    <SubTree ID="pick_object">
       <MetadataFields>
         <Metadata subcategory="Motion - Execute" />
         <Metadata runnable="false" />
+        <Metadata display_name="Pick object" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

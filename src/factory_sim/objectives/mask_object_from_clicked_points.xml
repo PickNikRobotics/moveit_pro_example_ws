@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Mask Object from Clicked Points">
+<root BTCPP_format="4" main_tree_to_execute="mask_object_from_clicked_points">
   <BehaviorTree
-    ID="Mask Object from Clicked Points"
+    ID="mask_object_from_clicked_points"
     _description="Capture an image and segment one object using three clicked points."
     _favorite="true"
   >
@@ -42,10 +42,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Mask Object from Clicked Points">
+    <SubTree ID="mask_object_from_clicked_points">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - ML" />
+        <Metadata display_name="Mask Object from Clicked Points" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

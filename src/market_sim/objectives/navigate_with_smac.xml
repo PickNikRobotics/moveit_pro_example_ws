@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Navigate with SMAC">
+<root BTCPP_format="4" main_tree_to_execute="navigate_with_smac">
   <BehaviorTree
-    ID="Navigate with SMAC"
+    ID="navigate_with_smac"
     _description="Prompt for a point on the map and drive there under Nav2, with the arms stowed, planned with the Smac State Lattice planner, which checks the whole footprint along the plan: a goal where the footprint would touch an obstacle fails at once."
     _favorite="false"
   >
@@ -16,7 +16,7 @@
       />
       <!-- SmacLattice is Nav2's Smac State Lattice planner. -->
       <SubTree
-        ID="Drive Base using Nav2"
+        ID="drive_base_using_nav2"
         _collapsed="true"
         goal_pose="{goal_pose}"
         planner_id="SmacLattice"
@@ -24,10 +24,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Navigate with SMAC">
+    <SubTree ID="navigate_with_smac">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Navigate with SMAC" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,7 +1,7 @@
-<root BTCPP_format="4" main_tree_to_execute="Deactivate Vacuum">
+<root BTCPP_format="4" main_tree_to_execute="deactivate_vacuum">
   <!--//////////-->
   <BehaviorTree
-    ID="Deactivate Vacuum"
+    ID="deactivate_vacuum"
     _description="Deactivate the vacuum gripper"
   >
     <Control ID="Sequence" name="root">
@@ -13,9 +13,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Deactivate Vacuum">
+    <SubTree ID="deactivate_vacuum">
       <MetadataFields>
         <Metadata subcategory="Grasping" />
+        <Metadata display_name="Deactivate Vacuum" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

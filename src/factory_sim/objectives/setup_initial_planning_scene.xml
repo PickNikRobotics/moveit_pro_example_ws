@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Setup Initial Planning Scene">
+<root BTCPP_format="4" main_tree_to_execute="setup_initial_planning_scene">
   <!--//////////-->
   <BehaviorTree
-    ID="Setup Initial Planning Scene"
+    ID="setup_initial_planning_scene"
     _description="Sets the tools at their initial pose in the Planning Scene"
     _favorite="false"
   >
@@ -34,9 +34,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Setup Initial Planning Scene">
+    <SubTree ID="setup_initial_planning_scene">
       <MetadataFields>
         <Metadata subcategory="Motion - Planning" />
+        <Metadata display_name="Setup Initial Planning Scene" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

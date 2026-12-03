@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Drop Bracket Part in Right Bin with Cached Motion"
+  main_tree_to_execute="drop_bracket_part_in_right_bin_with_cached_motion"
 >
   <BehaviorTree
-    ID="Drop Bracket Part in Right Bin with Cached Motion"
+    ID="drop_bracket_part_in_right_bin_with_cached_motion"
     _description="Drops the bracket part into the right bin, using an intermediate pose."
   >
     <Control ID="Sequence" name="Move to the right bin to drop">
@@ -76,7 +76,7 @@
         acceleration_scale_factor="0.5"
       />
       <SubTree
-        ID="Plan or Execute Cached Fanuc Motion"
+        ID="plan_or_execute_cached_fanuc_motion"
         task="{mtc_task}"
         cache_enabled="{cache_transfers}"
         cache_ready="{right_bin_ready}"
@@ -85,10 +85,10 @@
         execution_label="EXECUTION: drop in right bin"
         cache_hit_message="CACHE HIT: right_bin"
       />
-      <SubTree ID="Deactivate Vacuum" _collapsed="true" />
+      <SubTree ID="deactivate_vacuum" _collapsed="true" />
       <Action ID="StopwatchBegin" timepoint="{t_scene}" />
       <SubTree
-        ID="Detach and Remove Tool"
+        ID="detach_and_remove_tool"
         _collapsed="true"
         tool_name="{part_name}"
       />
@@ -100,10 +100,13 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Drop Bracket Part in Right Bin with Cached Motion">
+    <SubTree ID="drop_bracket_part_in_right_bin_with_cached_motion">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata
+          display_name="Drop Bracket Part in Right Bin with Cached Motion"
+        />
       </MetadataFields>
       <inout_port name="part_name" default="{part_name}" type="std::string">
         Name to use for the part URDF attached to the suction gripper.

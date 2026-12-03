@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Stack Cubes with the VLA Policy">
+<root BTCPP_format="4" main_tree_to_execute="stack_cubes_with_the_vla_policy">
   <BehaviorTree
-    ID="Stack Cubes with the VLA Policy"
+    ID="stack_cubes_with_the_vla_policy"
     _description="Stack one colored cube on another using a vision-language-action policy."
     _favorite="true"
   >
@@ -34,7 +34,7 @@
         gripper_command_action_name="/robotiq_gripper_controller/gripper_cmd"
         position="0.0"
       />
-      <SubTree ID="Move to Waypoint" _collapsed="true" waypoint_name="Home" />
+      <SubTree ID="move_to_waypoint" _collapsed="true" waypoint_name="Home" />
       <Action
         ID="ExecutePolicy"
         name="ExecutePolicy"
@@ -57,10 +57,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Stack Cubes with the VLA Policy">
+    <SubTree ID="stack_cubes_with_the_vla_policy">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - VLA Examples" />
+        <Metadata display_name="Stack Cubes with the VLA Policy" />
       </MetadataFields>
       <input_port name="use_in_process_policy" default="false" type="bool">
         Run pi0.5 in this Runtime with RTC. Set model_bundle_manifest when true.

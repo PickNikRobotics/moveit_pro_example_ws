@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Validate Bin Pose Values">
+<root BTCPP_format="4" main_tree_to_execute="validate_bin_pose_values">
   <BehaviorTree
-    ID="Validate Bin Pose Values"
+    ID="validate_bin_pose_values"
     _description="Rejects non-finite position and orientation components before bin targets or geometry are derived."
   >
     <Control ID="Sequence">
@@ -49,10 +49,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Validate Bin Pose Values">
+    <SubTree ID="validate_bin_pose_values">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Planning" />
+        <Metadata display_name="Validate Bin Pose Values" />
       </MetadataFields>
       <input_port name="bin_pose" type="geometry_msgs::msg::PoseStamped" />
       <input_port name="bin_name" type="std::string" />

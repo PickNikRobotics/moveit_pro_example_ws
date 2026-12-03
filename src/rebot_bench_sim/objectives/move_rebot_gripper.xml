@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move reBot Gripper">
+<root BTCPP_format="4" main_tree_to_execute="move_rebot_gripper">
   <BehaviorTree
-    ID="Move reBot Gripper"
+    ID="move_rebot_gripper"
     _description="Move the reBot jaw from its measured position to a named gripper waypoint, holding the arm at its command. Executes even when the jaw is already there."
   >
     <Control ID="Sequence">
@@ -74,10 +74,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move reBot Gripper">
+    <SubTree ID="move_rebot_gripper">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="Move reBot Gripper" />
       </MetadataFields>
       <input_port name="waypoint_name" type="std::string">
         Gripper waypoint, such as Stack Gripper Open or Stack Gripper Hold.

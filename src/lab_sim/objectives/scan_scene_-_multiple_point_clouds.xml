@@ -1,29 +1,29 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Scan Scene - Multiple Point Clouds"
+  main_tree_to_execute="scan_scene_-_multiple_point_clouds"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Scan Scene - Multiple Point Clouds"
+    ID="scan_scene_-_multiple_point_clouds"
     _description="Take multiple snapshots from the wrist camera at 3 positions (center, left, right) using Cartesian offsets and merge them into a single point cloud."
     _favorite="false"
   >
     <Control ID="Sequence">
       <!--Clear previous data-->
-      <SubTree ID="Clear Snapshot" _collapsed="true" />
+      <SubTree ID="clear_snapshot" _collapsed="true" />
       <Action ID="SwitchUIPrimaryView" primary_view_name="Visualization" />
       <!--Start a fresh point cloud vector before accumulating snapshots into it.-->
       <Action ID="ResetVector" vector="{point_cloud_vector}" />
       <!--Move to center scan position and capture-->
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         joint_group_name="manipulator"
         waypoint_name="Look at Table"
       />
       <SubTree
-        ID="Add Point Cloud to Vector"
+        ID="add_point_cloud_to_vector"
         _collapsed="true"
         point_cloud_vector="{point_cloud_vector}"
         topic_name="/wrist_camera/points"
@@ -57,7 +57,7 @@
       />
       <Action ID="ExecuteTrajectory" />
       <SubTree
-        ID="Add Point Cloud to Vector"
+        ID="add_point_cloud_to_vector"
         _collapsed="true"
         point_cloud_vector="{point_cloud_vector}"
         topic_name="/wrist_camera/points"
@@ -91,7 +91,7 @@
       />
       <Action ID="ExecuteTrajectory" />
       <SubTree
-        ID="Add Point Cloud to Vector"
+        ID="add_point_cloud_to_vector"
         _collapsed="true"
         point_cloud_vector="{point_cloud_vector}"
         topic_name="/wrist_camera/points"
@@ -111,10 +111,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Scan Scene - Multiple Point Clouds">
+    <SubTree ID="scan_scene_-_multiple_point_clouds">
       <MetadataFields>
         <Metadata subcategory="Perception - 3D Point Cloud" />
         <Metadata runnable="true" />
+        <Metadata display_name="Scan Scene - Multiple Point Clouds" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

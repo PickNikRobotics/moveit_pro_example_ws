@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Cycle Between Waypoints">
+<root BTCPP_format="4" main_tree_to_execute="cycle_between_waypoints">
   <BehaviorTree
-    ID="Cycle Between Waypoints"
+    ID="cycle_between_waypoints"
     _description="Example of repeatedly moving between two saved poses."
     _favorite="false"
   >
     <Decorator ID="KeepRunningUntilFailure">
       <Control ID="Sequence">
         <SubTree
-          ID="Move to Waypoint"
+          ID="move_to_waypoint"
           waypoint_name="Above Pick Object"
           joint_group_name="manipulator"
         />
         <SubTree
-          ID="Move to Waypoint"
+          ID="move_to_waypoint"
           waypoint_name="Look at Table"
           joint_group_name="manipulator"
         />
@@ -21,9 +21,10 @@
     </Decorator>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Cycle Between Waypoints">
+    <SubTree ID="cycle_between_waypoints">
       <MetadataFields>
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="Cycle Between Waypoints" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Open Gripper">
+<root BTCPP_format="4" main_tree_to_execute="open_gripper">
   <BehaviorTree
-    ID="Open Gripper"
+    ID="open_gripper"
     _description="Release the vacuum gripper"
     _favorite="false"
   >
@@ -15,10 +15,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Open Gripper">
+    <SubTree ID="open_gripper">
       <MetadataFields>
         <Metadata subcategory="Grasping" />
         <Metadata runnable="true" />
+        <Metadata display_name="Open Gripper" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

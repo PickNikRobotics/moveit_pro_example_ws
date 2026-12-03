@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Load MuJoCo Robot State">
+<root BTCPP_format="4" main_tree_to_execute="load_mujoco_robot_state">
   <!--//////////-->
   <BehaviorTree
-    ID="Load MuJoCo Robot State"
+    ID="load_mujoco_robot_state"
     _description="Load the Robot State from file and update the Robot State in the MuJoCo simulation."
     _favorite="false"
   >
@@ -36,10 +36,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Load MuJoCo Robot State">
+    <SubTree ID="load_mujoco_robot_state">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="MuJoCo Simulation" />
+        <Metadata display_name="Load MuJoCo Robot State" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

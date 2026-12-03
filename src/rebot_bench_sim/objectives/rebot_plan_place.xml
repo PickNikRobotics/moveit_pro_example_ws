@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Plan Place">
+<root BTCPP_format="4" main_tree_to_execute="rebot_plan_place">
   <BehaviorTree
-    ID="reBot Plan Place"
+    ID="rebot_plan_place"
     _description="Choose a reachable place hover above a support surface and the release pose that rests the held cube on it. No motion is executed."
   >
     <Sequence>
       <SubTree
-        ID="reBot Select Place Hover"
+        ID="rebot_select_place_hover"
         red_top="{support_top}"
         place_hover="{place_hover}"
       />
@@ -23,10 +23,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Plan Place">
+    <SubTree ID="rebot_plan_place">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Plan Place" />
       </MetadataFields>
       <input_port name="support_top" type="geometry_msgs::msg::PoseStamped">
         Centre of the surface the held cube is set down on, in world: red's

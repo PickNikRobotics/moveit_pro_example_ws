@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Reset MuJoCo Sim">
+<root BTCPP_format="4" main_tree_to_execute="reset_mujoco_sim">
   <BehaviorTree
-    ID="Reset MuJoCo Sim"
+    ID="reset_mujoco_sim"
     _description="Reset the Duo and market to the default keyframe. Synchronize Fuse and localization at the reset pose before restoring controllers; a failure leaves command controllers inactive."
     _favorite="false"
   >
@@ -44,10 +44,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Reset MuJoCo Sim">
+    <SubTree ID="reset_mujoco_sim">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="MuJoCo Simulation" />
+        <Metadata display_name="Reset MuJoCo Sim" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

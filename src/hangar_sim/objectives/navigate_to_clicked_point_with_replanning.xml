@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Navigate to Clicked Point with Replanning"
+  main_tree_to_execute="navigate_to_clicked_point_with_replanning"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Navigate to Clicked Point with Replanning"
+    ID="navigate_to_clicked_point_with_replanning"
     _description="Navigate to a point clicked by the user in the UI. This Objective will repeatedly replan the path as new obstacles appear on the local costmap. Asks you to localize the robot first if needed."
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <!--Stops if the scans do not fit the map.-->
-      <SubTree ID="Refine Localization In Place" />
+      <SubTree ID="refine_localization_in_place" />
       <Action
         ID="CreatePoseStamped"
         reference_frame="base_link"
@@ -43,10 +43,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Navigate to Clicked Point with Replanning">
+    <SubTree ID="navigate_to_clicked_point_with_replanning">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Navigate to Clicked Point with Replanning" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Solution - Spray Plane">
+<root BTCPP_format="4" main_tree_to_execute="solution_-_spray_plane">
   <!--//////////-->
-  <BehaviorTree ID="Solution - Spray Plane" _description="" _favorite="false">
+  <BehaviorTree ID="solution_-_spray_plane" _description="" _favorite="false">
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint (JTC)"
+        ID="move_to_waypoint_jtc"
         _collapsed="true"
         acceleration_scale_factor="1.0"
         controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
@@ -64,10 +64,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Solution - Spray Plane">
+    <SubTree ID="solution_-_spray_plane">
       <MetadataFields>
         <Metadata subcategory="Training Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Solution - Spray Plane" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

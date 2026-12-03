@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Stack Motion">
+<root BTCPP_format="4" main_tree_to_execute="rebot_stack_motion">
   <BehaviorTree
-    ID="reBot Stack Motion"
+    ID="rebot_stack_motion"
     _description="Load the pick-and-stack planning scale factors from objectives/rebot_stack_motion.yaml (full speed by default)."
   >
     <Sequence>
@@ -32,10 +32,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Stack Motion">
+    <SubTree ID="rebot_stack_motion">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Stack Motion" />
       </MetadataFields>
       <output_port name="joint_velocity_scale_factor" type="double" />
       <output_port name="joint_acceleration_scale_factor" type="double" />

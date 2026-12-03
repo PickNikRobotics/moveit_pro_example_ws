@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Calibrate Multiple Cameras">
+<root BTCPP_format="4" main_tree_to_execute="calibrate_multiple_cameras">
   <BehaviorTree
-    ID="Calibrate Multiple Cameras"
+    ID="calibrate_multiple_cameras"
     _description="Calibrate all the cameras on a rig in one run. This Objective calibrates the simulation's eye-in-hand camera mounted on the arm and its two eye-to-hand cameras fixed in the workspace: the robot moves through saved calibration waypoints, captures one image per camera at each one, and solves each camera's pose. A bundle adjustment then refines all cameras together and its refined poses replace the solved ones; when the refinement fails, the per-camera results stand and the reason is reported. To calibrate one camera, run Calibrate Wrist Camera or Calibrate Scene Camera. Adapt this Objective to a different rig by adding or removing Capture Calibration Sample instances with matching Solve nodes. The two boards must use different ArUco dictionaries so a camera never records the wrong board. Save waypoints whose names start with the waypoint_prefix before running, for example with Generate Extrinsic Calibration Waypoints. At the end, the solved poses are drawn in the 3D view as labeled coordinate frames. See the Camera Calibration guide at https://docs.picknik.ai/how_to/robotics_applications/camera_calibration/."
     _favorite="false"
   >
@@ -40,7 +40,7 @@
       >
         <Control ID="Sequence">
           <SubTree
-            ID="Move to Waypoint"
+            ID="move_to_waypoint"
             _collapsed="true"
             waypoint_name="{current_waypoint}"
             joint_group_name="{joint_group_name}"
@@ -48,7 +48,7 @@
           />
           <Action ID="WaitForDuration" delay_duration="{settle_seconds}" />
           <SubTree
-            ID="Capture Calibration Sample"
+            ID="capture_calibration_sample"
             _collapsed="true"
             image_topic="{eye_in_hand_image_topic}"
             camera_info="{eye_in_hand_camera_info}"
@@ -60,7 +60,7 @@
             samples="{calibration_samples}"
           />
           <SubTree
-            ID="Capture Calibration Sample"
+            ID="capture_calibration_sample"
             _collapsed="true"
             image_topic="{eye_to_hand_camera_a_image_topic}"
             camera_info="{eye_to_hand_camera_a_camera_info}"
@@ -72,7 +72,7 @@
             samples="{calibration_samples}"
           />
           <SubTree
-            ID="Capture Calibration Sample"
+            ID="capture_calibration_sample"
             _collapsed="true"
             image_topic="{eye_to_hand_camera_b_image_topic}"
             camera_info="{eye_to_hand_camera_b_camera_info}"
@@ -201,7 +201,7 @@
       <!--Snapshot the cameras' point clouds. Capture Camera Point Cloud places them with the camera poses already in TF, not the poses just solved.-->
       <Action ID="ResetVector" vector="{snapshot_clouds}" />
       <SubTree
-        ID="Capture Camera Point Cloud"
+        ID="capture_camera_point_cloud"
         _collapsed="true"
         point_cloud_topic="{eye_in_hand_point_cloud_topic}"
         target_frame="{base_frame}"
@@ -209,7 +209,7 @@
         point_cloud_vector="{snapshot_clouds}"
       />
       <SubTree
-        ID="Capture Camera Point Cloud"
+        ID="capture_camera_point_cloud"
         _collapsed="true"
         point_cloud_topic="{eye_to_hand_camera_a_point_cloud_topic}"
         target_frame="{base_frame}"
@@ -217,7 +217,7 @@
         point_cloud_vector="{snapshot_clouds}"
       />
       <SubTree
-        ID="Capture Camera Point Cloud"
+        ID="capture_camera_point_cloud"
         _collapsed="true"
         point_cloud_topic="{eye_to_hand_camera_b_point_cloud_topic}"
         target_frame="{base_frame}"
@@ -248,10 +248,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Calibrate Multiple Cameras">
+    <SubTree ID="calibrate_multiple_cameras">
       <MetadataFields>
         <Metadata subcategory="Perception - Camera Calibration" />
         <Metadata runnable="true" />
+        <Metadata display_name="Calibrate Multiple Cameras" />
       </MetadataFields>
       <input_port
         name="waypoint_prefix"

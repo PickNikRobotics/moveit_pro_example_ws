@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="ML Segment Image">
+<root BTCPP_format="4" main_tree_to_execute="ml_segment_image">
   <!--//////////-->
   <BehaviorTree
-    ID="ML Segment Image"
+    ID="ml_segment_image"
     _description="Run an ML model to find all objects and visualize the masks with bounding boxes, from a text prompt."
     _favorite="false"
   >
@@ -12,7 +12,7 @@
         primary_view_name="/masks_visualization"
       />
       <SubTree
-        ID="Segment Image from No Negative Text Prompt Subtree"
+        ID="segment_image_from_no_negative_text_prompt_subtree"
         _collapsed="true"
         masks_visualization_topic="/masks_visualization"
         model_package="moveit_pro_sam3"
@@ -24,10 +24,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="ML Segment Image">
+    <SubTree ID="ml_segment_image">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="ML Segment Image" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

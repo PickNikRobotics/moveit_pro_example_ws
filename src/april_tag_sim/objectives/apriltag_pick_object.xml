@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick April Tag Labeled Object">
+<root BTCPP_format="4" main_tree_to_execute="pick_april_tag_labeled_object">
   <!--//////////-->
   <BehaviorTree
-    ID="Pick April Tag Labeled Object"
+    ID="pick_april_tag_labeled_object"
     _description="Picks up an object that has an AprilTag marker."
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Look at Table" _collapsed="true" />
+      <SubTree ID="look_at_table" _collapsed="true" />
       <Action ID="ClearSnapshot" />
-      <SubTree ID="Take Wrist Camera Snapshot" _collapsed="true" />
+      <SubTree ID="take_wrist_camera_snapshot" _collapsed="true" />
       <Control ID="Sequence" name="Setup">
-        <SubTree ID="Open Gripper" />
+        <SubTree ID="open_gripper" />
       </Control>
       <Action
         ID="GetCameraInfo"
@@ -26,7 +26,7 @@
         message_timeout_sec="5.000000"
       />
       <SubTree
-        ID="Get AprilTag Pose from Image"
+        ID="get_apriltag_pose_from_image"
         image="{image}"
         camera_info="{camera_info}"
         _collapsed="true"
@@ -40,12 +40,12 @@
         translation_xyz="0;0.1;0.15"
       />
       <SubTree
-        ID="Plan Move To Pose"
+        ID="plan_move_to_pose"
         target_pose="{view_pose}"
         move_to_pose_solution="{move_to_pose_solution}"
       />
       <SubTree
-        ID="Execute MTC Solution"
+        ID="execute_mtc_solution"
         solution="{move_to_pose_solution}"
         goal_duration_tolerance="-1.0"
       />
@@ -56,7 +56,7 @@
         message_timeout_sec="5.000000"
       />
       <SubTree
-        ID="Get AprilTag Pose from Image"
+        ID="get_apriltag_pose_from_image"
         image="{image}"
         camera_info="{camera_info}"
         _collapsed="true"
@@ -70,7 +70,7 @@
         translation_xyz="0;0;0.01"
       />
       <SubTree
-        ID="Pick from Pose"
+        ID="pick_from_pose"
         _collapsed="true"
         grasp_pose="{offset_pose}"
         approach_distance="0.1"
@@ -79,10 +79,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick April Tag Labeled Object">
+    <SubTree ID="pick_april_tag_labeled_object">
       <MetadataFields>
         <Metadata subcategory="Application - Advanced Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Pick April Tag Labeled Object" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

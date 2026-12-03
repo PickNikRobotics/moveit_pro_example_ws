@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Wiggle SO101 Follower">
+<root BTCPP_format="4" main_tree_to_execute="wiggle_so101_follower">
   <BehaviorTree
-    ID="Wiggle SO101 Follower"
+    ID="wiggle_so101_follower"
     _description="Ticks a second so101_arm_bridge instance that always runs in its fake source, regardless of hardware_interface: each joint sweeps about 0.1 rad either side of the pose the arm is measured in when it starts, a joint-by-joint check that every servo is alive and moving the right way. Unlike Mirror SO101 Follower, this stays runnable on real hardware even when the leader is not plugged in."
     _favorite="true"
   >
@@ -41,10 +41,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Wiggle SO101 Follower">
+    <SubTree ID="wiggle_so101_follower">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="SO-101" />
+        <Metadata display_name="Wiggle SO101 Follower" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

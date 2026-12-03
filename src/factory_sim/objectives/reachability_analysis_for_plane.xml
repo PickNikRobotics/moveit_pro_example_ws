@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Reachability Analysis for plane">
+<root BTCPP_format="4" main_tree_to_execute="reachability_analysis_for_plane">
   <!--//////////-->
   <BehaviorTree
-    ID="Reachability Analysis for plane"
+    ID="reachability_analysis_for_plane"
     column_spacing_translation="0;0.25;0"
     num_45_deg_rotations="0"
     num_columns="3"
@@ -28,7 +28,7 @@
           waypoint_name="{starting_waypoint}"
         />
         <SubTree
-          ID="Move to Joint State"
+          ID="move_to_joint_state"
           _collapsed="false"
           target_joint_state="{starting_joint_state}"
           controller_action_server="{controller_action_server}"
@@ -193,7 +193,7 @@
               />
             </Control>
             <SubTree
-              ID="Plan And Execute With Orientation Samples"
+              ID="plan_and_execute_with_orientation_samples"
               _collapsed="true"
               starting_joint_state="{starting_joint_state}"
               approach_pose="{approach_pose}"
@@ -212,10 +212,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Reachability Analysis for plane">
+    <SubTree ID="reachability_analysis_for_plane">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Reachability" />
+        <Metadata display_name="Reachability Analysis for plane" />
       </MetadataFields>
 
       <inout_port name="approach_distance" default="{approach_distance}" />

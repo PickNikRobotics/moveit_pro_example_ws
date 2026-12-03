@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Grapple Moving Satellite via Fiducial Tracking"
+  main_tree_to_execute="grapple_moving_satellite_via_fiducial_tracking"
 >
   <BehaviorTree
-    ID="Grapple Moving Satellite via Fiducial Tracking"
+    ID="grapple_moving_satellite_via_fiducial_tracking"
     _description="Track and grapple satellite using state estimation of target April tags. Initiate satellite motion or reset position with Key 1 in the MuJoCo viewer."
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Open Gripper" _collapsed="true" />
+      <SubTree ID="open_gripper" _collapsed="true" />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="View Tag"
         acceleration_scale_factor="1.0"
@@ -198,17 +198,20 @@
               />
             </Control>
           </Decorator>
-          <SubTree ID="Close Gripper" _collapsed="true" />
+          <SubTree ID="close_gripper" _collapsed="true" />
         </Control>
       </Control>
       <Action ID="LogMessage" log_level="info" message="'Mission complete'" />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Grapple Moving Satellite via Fiducial Tracking">
+    <SubTree ID="grapple_moving_satellite_via_fiducial_tracking">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata
+          display_name="Grapple Moving Satellite via Fiducial Tracking"
+        />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

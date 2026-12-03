@@ -6,16 +6,16 @@
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Clear Previous Obstacles" _collapsed="true" />
+      <SubTree ID="clear_previous_obstacles" _collapsed="true" />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         joint_group_name="manipulator"
         waypoint_name="Look at Flasks"
       />
-      <SubTree ID="Take Wrist Camera Snapshot" _collapsed="true" />
+      <SubTree ID="take_wrist_camera_snapshot" _collapsed="true" />
       <SubTree
-        ID="Segment Image from Text Prompt Subtree"
+        ID="segment_image_from_text_prompt_subtree"
         _collapsed="true"
         masks_visualization_topic="/masks_visualization"
         masks2d="{masks2d}"

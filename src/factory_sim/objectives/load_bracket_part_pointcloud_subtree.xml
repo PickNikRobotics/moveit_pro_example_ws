@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Load Bracket Part Pointcloud Subtree"
+  main_tree_to_execute="load_bracket_part_pointcloud_subtree"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Load Bracket Part Pointcloud Subtree"
+    ID="load_bracket_part_pointcloud_subtree"
     _description="Loads the bracket part CAD into a point cloud at the specified pose."
     _favorite="false"
     color="255;0;0"
@@ -32,10 +32,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Load Bracket Part Pointcloud Subtree">
+    <SubTree ID="load_bracket_part_pointcloud_subtree">
       <MetadataFields>
         <Metadata subcategory="Perception - 3D Point Cloud" />
         <Metadata runnable="false" />
+        <Metadata display_name="Load Bracket Part Pointcloud Subtree" />
       </MetadataFields>
       <inout_port name="bracket_part_cloud" default="{bracket_part_cloud}" />
       <inout_port name="color" default="255;0;0" />

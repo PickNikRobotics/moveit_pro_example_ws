@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Automated Return Held Tool">
+<root BTCPP_format="4" main_tree_to_execute="automated_return_held_tool">
   <!--//////////-->
   <BehaviorTree
-    ID="Automated Return Held Tool"
+    ID="automated_return_held_tool"
     _description="Returns the currently held tool to the correct holder"
     _favorite="false"
   >
@@ -24,7 +24,7 @@
           />
         </Control>
         <SubTree
-          ID="Automated Return Tool Subtree"
+          ID="automated_return_tool_subtree"
           _collapsed="true"
           return_tool="{tool_name}"
           tool_1_name="suction_gripper"
@@ -50,10 +50,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Automated Return Held Tool">
+    <SubTree ID="automated_return_held_tool">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Automated Return Held Tool" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

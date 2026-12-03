@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Request Teleoperation">
+<root BTCPP_format="4" main_tree_to_execute="request_teleoperation">
   <!--The integer value used here for teleoperation mode comes from the moveit_studio_sdk_msgs/TeleoperationMode ROS message.-->
   <BehaviorTree
-    ID="Request Teleoperation"
+    ID="request_teleoperation"
     _description="Handles the different variations of teleoperation from the web UI, with the option of interactive user prompts and choosing the initial mode. Should be used as a subtree with port remapping as part of an another Objective."
     _favorite="false"
     _hardcoded="false"
@@ -27,10 +27,10 @@
           <Control ID="Sequence">
             <!--Closing and opening the gripper-->
             <Decorator ID="ForceSuccess" _skipIf="teleop_mode != 7">
-              <SubTree ID="Close Gripper" />
+              <SubTree ID="close_gripper" />
             </Decorator>
             <Decorator ID="ForceSuccess" _skipIf="teleop_mode != 6">
-              <SubTree ID="Open Gripper" />
+              <SubTree ID="open_gripper" />
             </Decorator>
             <!--Joint sliders interpolate to joint state-->
             <Decorator ID="ForceSuccess" _while="teleop_mode == 5">
@@ -43,7 +43,7 @@
                       joint_state="{target_joint_state}"
                     />
                     <SubTree
-                      ID="Interpolate to Joint State"
+                      ID="interpolate_to_joint_state"
                       _collapsed="false"
                       target_joint_state="{target_joint_state}"
                       controller_names="{joint_trajectory_controller_name}"
@@ -98,7 +98,7 @@
                       <Action ID="AlwaysSuccess" />
                     </Decorator>
                     <SubTree
-                      ID="Move to Pose"
+                      ID="move_to_pose"
                       _collapsed="false"
                       target_pose="{target_pose}"
                       controller_names="{joint_trajectory_controller_name}"
@@ -143,7 +143,7 @@
                       joint_state="{target_joint_state}"
                     />
                     <SubTree
-                      ID="Move to Joint State"
+                      ID="move_to_joint_state"
                       _collapsed="false"
                       target_joint_state="{target_joint_state}"
                       acceleration_scale_factor="1.0"
@@ -264,10 +264,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Request Teleoperation">
+    <SubTree ID="request_teleoperation">
       <MetadataFields>
         <Metadata subcategory="User Input" />
         <Metadata runnable="false" />
+        <Metadata display_name="Request Teleoperation" />
       </MetadataFields>
       <input_port
         name="controller_action_server"

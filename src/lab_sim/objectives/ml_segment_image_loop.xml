@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="ML Segment Image Loop">
+<root BTCPP_format="4" main_tree_to_execute="ml_segment_image_loop">
   <BehaviorTree
-    ID="ML Segment Image Loop"
+    ID="ml_segment_image_loop"
     _description="for looping the ML Segment Image objective"
     _favorite="false"
   >
@@ -18,7 +18,7 @@
         _skipIf="false"
       >
         <SubTree
-          ID="ML Segment Image"
+          ID="ml_segment_image"
           name="ML Segment Image"
           _collapsed="false"
           _external="false"
@@ -28,10 +28,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="ML Segment Image Loop">
+    <SubTree ID="ml_segment_image_loop">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="ML Segment Image Loop" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

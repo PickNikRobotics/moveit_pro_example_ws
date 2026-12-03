@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Select Place Hover">
+<root BTCPP_format="4" main_tree_to_execute="rebot_select_place_hover">
   <BehaviorTree
-    ID="reBot Select Place Hover"
+    ID="rebot_select_place_hover"
     _description="Check a tilted place hover for reach; fall back to vertical when the wrist would hit nearby scene geometry. No motion is executed."
   >
     <Sequence>
@@ -67,10 +67,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Select Place Hover">
+    <SubTree ID="rebot_select_place_hover">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Select Place Hover" />
       </MetadataFields>
       <input_port name="red_top" type="geometry_msgs::msg::PoseStamped" />
       <output_port name="place_hover" type="geometry_msgs::msg::PoseStamped" />

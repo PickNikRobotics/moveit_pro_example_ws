@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Compliant Grasp RAFTI VFC">
+<root BTCPP_format="4" main_tree_to_execute="compliant_grasp_rafti_vfc">
   <!--//////////-->
   <BehaviorTree
-    ID="Compliant Grasp RAFTI VFC"
+    ID="compliant_grasp_rafti_vfc"
     _description="Grasp RAFTI with admittance."
     _favorite="true"
     _hardcoded="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <Action ID="ClearSnapshot" />
-      <SubTree ID="Open Gripper" _collapsed="true" />
-      <SubTree ID="Move to Waypoint" waypoint_name="View Satellite" />
-      <SubTree ID="Take Snapshot" _collapsed="false" />
+      <SubTree ID="open_gripper" _collapsed="true" />
+      <SubTree ID="move_to_waypoint" waypoint_name="View Satellite" />
+      <SubTree ID="take_snapshot" _collapsed="false" />
       <SubTree
-        ID="Sample April Tag"
+        ID="sample_april_tag"
         _collapsed="false"
         num_samples="1"
         tag_id="5"
@@ -192,7 +192,7 @@
       />
       <Action ID="PlanMTCTask" task="{mtc_task}" solution="{mtc_solution}" />
       <SubTree
-        ID="Execute MTC Solution"
+        ID="execute_mtc_solution"
         solution="{mtc_solution}"
         goal_duration_tolerance="-1.0"
       />
@@ -221,9 +221,9 @@
         ignore_environment_collisions="false"
       />
       <Action ID="PlanMTCTask" task="{mtc_task}" solution="{mtc_solution}" />
-      <SubTree ID="Re-Zero Force-Torque Sensors" _collapsed="true" />
+      <SubTree ID="re-zero_force-torque_sensors" _collapsed="true" />
       <SubTree
-        ID="Execute MTC Solution"
+        ID="execute_mtc_solution"
         solution="{mtc_solution}"
         goal_duration_tolerance="-1.0"
       />
@@ -276,7 +276,7 @@
           wrench_gain="0.0"
           wrench="{wrench}"
         />
-        <SubTree ID="Close Gripper" _collapsed="true" />
+        <SubTree ID="close_gripper" _collapsed="true" />
       </Control>
       <Decorator ID="Delay" delay_msec="1000">
         <Action
@@ -293,9 +293,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Compliant Grasp RAFTI VFC">
+    <SubTree ID="compliant_grasp_rafti_vfc">
       <MetadataFields>
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Compliant Grasp RAFTI VFC" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

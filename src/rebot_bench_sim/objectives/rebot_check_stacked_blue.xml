@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Check Stacked Blue">
+<root BTCPP_format="4" main_tree_to_execute="rebot_check_stacked_blue">
   <BehaviorTree
-    ID="reBot Check Stacked Blue"
+    ID="rebot_check_stacked_blue"
     _description="Confirm blue is above red in RGB and aligned depth. Fails without motion when depth is missing or blue is on the mat."
   >
     <Sequence>
@@ -55,10 +55,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Check Stacked Blue">
+    <SubTree ID="rebot_check_stacked_blue">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Check Stacked Blue" />
       </MetadataFields>
       <input_port name="cube_top" type="geometry_msgs::msg::PoseStamped" />
       <input_port name="support_top" type="geometry_msgs::msg::PoseStamped" />

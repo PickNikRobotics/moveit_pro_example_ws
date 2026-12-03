@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="3 Waypoints Pick and Place">
+<root BTCPP_format="4" main_tree_to_execute="3_waypoints_pick_and_place">
   <!--//////////-->
   <BehaviorTree
-    ID="3 Waypoints Pick and Place"
+    ID="3_waypoints_pick_and_place"
     _description="Basic example of repeatedly grabbing a small (invisible) object, placing it at desired destination, and then moving back to a home position"
     _favorite="true"
   >
@@ -11,7 +11,7 @@
       <Action ID="ClearSnapshot" />
       <!--Setup the environment to its "home" configuration - move to center and open gripper-->
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         waypoint_name="Look at Machine"
         joint_group_name="manipulator"
       />
@@ -26,7 +26,7 @@
           <!--Pick object from left, put it down at the CNC machine, and go back to center pose-->
           <Control ID="Sequence">
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               waypoint_name="Grasp Left"
               joint_group_name="manipulator"
             />
@@ -36,12 +36,12 @@
               position="0.7929"
             />
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               waypoint_name="Look at Machine"
               joint_group_name="manipulator"
             />
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               waypoint_name="Grasp Machine"
               joint_group_name="manipulator"
             />
@@ -51,7 +51,7 @@
               position="0"
             />
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               waypoint_name="Look at Machine"
               joint_group_name="manipulator"
             />
@@ -59,7 +59,7 @@
           <!--Pick object from the CNC machine, put it down on the right, and go back to center pose-->
           <Control ID="Sequence">
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               waypoint_name="Grasp Machine"
               joint_group_name="manipulator"
             />
@@ -69,12 +69,12 @@
               position="0.7929"
             />
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               waypoint_name="Look at Machine"
               joint_group_name="manipulator"
             />
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               waypoint_name="Grasp Left"
               joint_group_name="manipulator"
             />
@@ -84,7 +84,7 @@
               position="0"
             />
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               waypoint_name="Look at Machine"
               joint_group_name="manipulator"
             />
@@ -94,9 +94,14 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="3 Waypoint Pick and Place">
+    <SubTree ID="3_waypoint_pick_and_place">
       <MetadataFields>
         <Metadata subcategory="Application - Basic Examples" />
+      </MetadataFields>
+    </SubTree>
+    <SubTree ID="3_waypoints_pick_and_place">
+      <MetadataFields>
+        <Metadata display_name="3 Waypoints Pick and Place" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

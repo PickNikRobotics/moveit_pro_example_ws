@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Open Gripper">
-  <BehaviorTree ID="Open Gripper" _description="Open the Franka Hand">
+<root BTCPP_format="4" main_tree_to_execute="open_gripper">
+  <BehaviorTree ID="open_gripper" _description="Open the Franka Hand">
     <Control ID="Sequence" name="root">
       <Action
         ID="MoveGripperAction"
@@ -11,10 +11,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Open Gripper">
+    <SubTree ID="open_gripper">
       <MetadataFields>
         <Metadata subcategory="Grasping" />
         <Metadata runnable="true" />
+        <Metadata display_name="Open Gripper" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

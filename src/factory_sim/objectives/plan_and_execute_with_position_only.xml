@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Plan And Execute With Position Only"
+  main_tree_to_execute="plan_and_execute_with_position_only"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Plan And Execute With Position Only"
+    ID="plan_and_execute_with_position_only"
     _description="Cartesian plan to an approach pose then cartesian plan to a target pose with an optional Cartesian constraint. A position-only constraint largely decreases the solving constraints by ignoring the orientation of the approach and target poses."
   >
     <Control ID="Sequence">
@@ -86,7 +86,7 @@
               >
                 <Action ID="ExecuteTrajectory" />
                 <SubTree
-                  ID="Move to Joint State"
+                  ID="move_to_joint_state"
                   _collapsed="true"
                   target_joint_state="{starting_joint_state}"
                   controller_action_server="{controller_action_server}"
@@ -115,10 +115,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Plan And Execute With Position Only">
+    <SubTree ID="plan_and_execute_with_position_only">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Execution" />
+        <Metadata display_name="Plan And Execute With Position Only" />
       </MetadataFields>
       <inout_port name="approach_pose" default="{approach_pose}" />
       <inout_port

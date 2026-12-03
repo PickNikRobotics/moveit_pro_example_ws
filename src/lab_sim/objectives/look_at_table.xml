@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Look at Table">
+<root BTCPP_format="4" main_tree_to_execute="look_at_table">
   <!--//////////-->
   <BehaviorTree
-    ID="Look at Table"
+    ID="look_at_table"
     _description="Move the arm to a position that faces the table surface"
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="Look at Table"
         joint_group_name="manipulator"
@@ -17,10 +17,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Look at Table">
+    <SubTree ID="look_at_table">
       <MetadataFields>
         <Metadata subcategory="Application - Basic Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Look at Table" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

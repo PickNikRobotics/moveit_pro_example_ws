@@ -1,23 +1,24 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Record and Replay Scanning Motion">
+<root BTCPP_format="4" main_tree_to_execute="record_and_replay_scanning_motion">
   <!--//////////-->
   <BehaviorTree
-    ID="Record and Replay Scanning Motion"
+    ID="record_and_replay_scanning_motion"
     _description="Build a trajectory from a series of waypoints and MTC tasks to scan the environment, then save the trajectory to disk. If the trajectory is approved, it will be saved and then executed."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <!--First we build the trajectory using caresian and joint-state waypoint. If the trajecotry is approved, it will be saved.-->
-      <SubTree ID="Plan and Save Trajectory" _collapsed="false" />
+      <SubTree ID="plan_and_save_trajectory" _collapsed="false" />
       <!--Next we load the saved trajectory from disk an execute it. This stage does not require motion planning-->
-      <SubTree ID="Load and Execute Joint Trajectory" _collapsed="false" />
+      <SubTree ID="load_and_execute_joint_trajectory" _collapsed="false" />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Record and Replay Scanning Motion">
+    <SubTree ID="record_and_replay_scanning_motion">
       <MetadataFields>
         <Metadata subcategory="Application - Advanced Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Record and Replay Scanning Motion" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Clear reBot Stack Scene">
+<root BTCPP_format="4" main_tree_to_execute="clear_rebot_stack_scene">
   <BehaviorTree
-    ID="Clear reBot Stack Scene"
+    ID="clear_rebot_stack_scene"
     _description="Detach the blue cube and remove the bench, wall, and cube collision objects from the planning scene."
   >
     <Sequence>
@@ -15,10 +15,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Clear reBot Stack Scene">
+    <SubTree ID="clear_rebot_stack_scene">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="Clear reBot Stack Scene" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

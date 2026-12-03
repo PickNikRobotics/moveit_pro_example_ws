@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Check if the Top Cube Moved">
+<root BTCPP_format="4" main_tree_to_execute="check_if_the_top_cube_moved">
   <!--
     A milestone Objective for evaluating the cube-stacking policy. Next to Check the Cube Stacking Trial, its count separates trials where the policy never moved the cube it was asked to pick from trials where it moved that cube but did not stack it. A placed cube does not drift from where the reset Objective put it, so the 1.5 cm tolerance, half a cube width as in Check if One Cube Is on Another, only has to be larger than a light push from the gripper. top_start_pose carries no time stamp, so TransformPoseFrame takes the latest transform and neither waits nor warns.
   -->
   <BehaviorTree
-    ID="Check if the Top Cube Moved"
+    ID="check_if_the_top_cube_moved"
     _description="Checks the simulator's cube poses once, for evaluating the cube-stacking policy. Returns SUCCESS if the cube the trial's prompt asks to pick up is more than 1.5 cm from where the reset Objective placed it, and FAILURE otherwise."
     _favorite="false"
   >
     <Control ID="Sequence" name="root">
       <SubTree
-        ID="Sample a Cube Stacking Trial"
+        ID="sample_a_cube_stacking_trial"
         _collapsed="true"
         trial_index="{trial_index}"
         cube_poses="{cube_poses}"
@@ -39,10 +39,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Check if the Top Cube Moved">
+    <SubTree ID="check_if_the_top_cube_moved">
       <MetadataFields>
         <Metadata subcategory="Application - VLA Examples" />
         <Metadata runnable="false" />
+        <Metadata display_name="Check if the Top Cube Moved" />
       </MetadataFields>
       <input_port name="trial_index" default="0" type="int">
         The number of the trial to check, counting from 0. An evaluation sets it

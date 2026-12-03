@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move Along Path">
+<root BTCPP_format="4" main_tree_to_execute="move_along_path">
   <!--//////////-->
   <BehaviorTree
-    ID="Move Along Path"
+    ID="move_along_path"
     _description="Example of using Cartesian control to draw a rectangle in the air."
     _favorite="true"
     _hardcoded="false"
@@ -81,7 +81,7 @@
         <Control ID="Sequence">
           <!--Move to starting position, before planning and executing Cartesian path-->
           <SubTree
-            ID="Move to Waypoint"
+            ID="move_to_waypoint"
             waypoint_name="Look at Right Table"
             joint_group_name="manipulator"
           />
@@ -118,9 +118,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move Along Path">
+    <SubTree ID="move_along_path">
       <MetadataFields>
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Move Along Path" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

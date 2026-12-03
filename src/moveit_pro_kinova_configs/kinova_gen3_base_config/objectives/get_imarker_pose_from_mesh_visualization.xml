@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Get IMarker Pose From Mesh Visualization"
+  main_tree_to_execute="get_imarker_pose_from_mesh_visualization"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Get IMarker Pose From Mesh Visualization"
+    ID="get_imarker_pose_from_mesh_visualization"
     _description="Visualize a mesh in the UI and use an IMarker to get a grasp pose based on that mesh"
     _favorite="false"
   >
@@ -27,12 +27,13 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Get IMarker Pose From Mesh Visualization">
+    <SubTree ID="get_imarker_pose_from_mesh_visualization">
       <inout_port name="adjusted_poses" default="{adjusted_poses}" />
       <inout_port name="mesh_path" default="{mesh_path}" />
       <inout_port name="mesh_pose" default="{mesh_pose}" />
       <MetadataFields>
         <Metadata subcategory="User Input" />
+        <Metadata display_name="Get IMarker Pose From Mesh Visualization" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

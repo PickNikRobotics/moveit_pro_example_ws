@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Localize Robot If Needed">
+<root BTCPP_format="4" main_tree_to_execute="localize_robot_if_needed">
   <!--//////////-->
   <BehaviorTree
-    ID="Localize Robot If Needed"
+    ID="localize_robot_if_needed"
     _description="Runs Localize Robot if the robot is not localized."
     _favorite="false"
   >
@@ -24,7 +24,7 @@
           log_level="warn"
           message="Robot not localized. Set its position with the marker."
         />
-        <SubTree ID="Localize Robot" />
+        <SubTree ID="localize_robot" />
       </Control>
       <!--The Inverter re-tests for a UI, so a Localize Robot rejection above is not reported as "no UI attached".-->
       <Control ID="Sequence" name="Pose unreadable, and nobody to ask">
@@ -41,10 +41,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Localize Robot If Needed">
+    <SubTree ID="localize_robot_if_needed">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Localize Robot If Needed" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

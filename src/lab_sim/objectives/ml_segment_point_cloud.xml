@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="ML Segment Point Cloud">
+<root BTCPP_format="4" main_tree_to_execute="ml_segment_point_cloud">
   <!--//////////-->
   <BehaviorTree
-    ID="ML Segment Point Cloud"
+    ID="ml_segment_point_cloud"
     _description="Captures a point cloud and segments out all possible objects from a text prompt"
     _favorite="false"
   >
     <Control ID="Sequence">
       <SubTree
-        ID="Segment Point Cloud from Text Prompt Subtree"
+        ID="segment_point_cloud_from_text_prompt_subtree"
         _collapsed="true"
         camera_topic_name="/wrist_camera/camera_info"
         image_topic_name="/wrist_camera/color"
@@ -24,10 +24,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="ML Segment Point Cloud">
+    <SubTree ID="ml_segment_point_cloud">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="ML Segment Point Cloud" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

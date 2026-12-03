@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Capture Point Cloud">
+<root BTCPP_format="4" main_tree_to_execute="capture_point_cloud">
   <!--//////////-->
-  <BehaviorTree ID="Capture Point Cloud" _description="" _favorite="false">
+  <BehaviorTree ID="capture_point_cloud" _description="" _favorite="false">
     <Control ID="Sequence" name="TopLevelSequence">
       <Action
         ID="GetPointCloud"
@@ -36,10 +36,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Capture Point Cloud">
+    <SubTree ID="capture_point_cloud">
       <MetadataFields>
         <Metadata subcategory="Perception - 3D Point Cloud" />
         <Metadata runnable="true" />
+        <Metadata display_name="Capture Point Cloud" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

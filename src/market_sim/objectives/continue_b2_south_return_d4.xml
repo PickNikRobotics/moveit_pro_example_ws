@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Continue B2 South and Return D4">
+<root BTCPP_format="4" main_tree_to_execute="continue_b2_south_and_return_d4">
   <BehaviorTree
-    ID="Continue B2 South and Return D4"
+    ID="continue_b2_south_and_return_d4"
     _description="Complete the B2 south-side run using lidar localization, then return to D4. Simulation only."
     _favorite="true"
   >
     <Control ID="Sequence" name="root">
-      <SubTree ID="Stow Arms for Navigation" />
+      <SubTree ID="stow_arms_for_navigation" />
       <Action ID="SwitchController" activate_controllers="base_jgvc" />
       <Action ID="ResetVector" vector="{b2_run_poses}" />
       <Action
@@ -129,10 +129,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Continue B2 South and Return D4">
+    <SubTree ID="continue_b2_south_and_return_d4">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Continue B2 South and Return D4" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

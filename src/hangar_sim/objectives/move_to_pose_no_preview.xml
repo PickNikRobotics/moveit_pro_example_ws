@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move to Pose No Preview">
+<root BTCPP_format="4" main_tree_to_execute="move_to_pose_no_preview">
   <BehaviorTree
-    ID="Move to Pose No Preview"
+    ID="move_to_pose_no_preview"
     _description="Plan and execute motion to a Cartesian coordinate pose in a ROS message type, using inverse kinematics."
     target_pose="{target_pose}"
   >
@@ -43,11 +43,12 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move to Pose No Preview">
+    <SubTree ID="move_to_pose_no_preview">
       <inout_port name="target_pose" default="{target_pose}" />
       <MetadataFields>
         <Metadata subcategory="Motion - Execute" />
         <Metadata runnable="false" />
+        <Metadata display_name="Move to Pose No Preview" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

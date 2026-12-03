@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Find and Spray Plane">
+<root BTCPP_format="4" main_tree_to_execute="find_and_spray_plane">
   <!--//////////-->
   <BehaviorTree
-    ID="Find and Spray Plane"
+    ID="find_and_spray_plane"
     _description="Finds the plane then generates and executes a coverage path"
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint (JTC)"
+        ID="move_to_waypoint_jtc"
         _collapsed="true"
         acceleration_scale_factor="1.0"
         controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
@@ -26,7 +26,7 @@
         position_xyz="0;0;1"
       />
       <SubTree
-        ID="Get Point Cloud Center Pose"
+        ID="get_point_cloud_center_pose"
         _collapsed="true"
         input_pose="{pose_stamped}"
         output_pose="{center_pose}"
@@ -74,10 +74,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Find and Spray Plane">
+    <SubTree ID="find_and_spray_plane">
       <MetadataFields>
         <Metadata subcategory="Training Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Find and Spray Plane" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

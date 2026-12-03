@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Re-Zero Force-Torque Sensors">
+<root BTCPP_format="4" main_tree_to_execute="re-zero_force-torque_sensors">
   <!--//////////-->
   <BehaviorTree
-    ID="Re-Zero Force-Torque Sensors"
+    ID="re-zero_force-torque_sensors"
     _description="Zero the force or torque sensors to mitigate accumulated drift error"
     _favorite="false"
     _hardcoded="false"
@@ -18,9 +18,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Re-Zero Force-Torque Sensors">
+    <SubTree ID="re-zero_force-torque_sensors">
       <MetadataFields>
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Re-Zero Force-Torque Sensors" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

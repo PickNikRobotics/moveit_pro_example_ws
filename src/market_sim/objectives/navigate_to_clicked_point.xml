@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Navigate to Clicked Point">
+<root BTCPP_format="4" main_tree_to_execute="navigate_to_clicked_point">
   <!--//////////-->
   <BehaviorTree
-    ID="Navigate to Clicked Point"
+    ID="navigate_to_clicked_point"
     _description="Drive the base to a point clicked in the Visualization pane, with the arms stowed first. Nav2 plans, follows and replans the path."
     _favorite="true"
   >
@@ -16,17 +16,18 @@
         view_name="Visualization"
       />
       <SubTree
-        ID="Drive Base using Nav2"
+        ID="drive_base_using_nav2"
         _collapsed="true"
         goal_pose="{goal}"
       />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Navigate to Clicked Point">
+    <SubTree ID="navigate_to_clicked_point">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Navigate to Clicked Point" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

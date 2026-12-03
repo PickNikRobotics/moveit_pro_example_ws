@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick Up Tool from Holder">
+<root BTCPP_format="4" main_tree_to_execute="pick_up_tool_from_holder">
   <!--//////////-->
   <BehaviorTree
-    ID="Pick Up Tool from Holder"
+    ID="pick_up_tool_from_holder"
     _description="Pick up the tool from the tool holder"
   >
     <Control ID="Sequence" name="TopLevelSequence">
@@ -78,7 +78,7 @@
       />
       <Action ID="PlanMTCTask" task="{mtc_task}" solution="{mtc_solution}" />
       <SubTree
-        ID="Execute MTC Solution"
+        ID="execute_mtc_solution"
         solution="{mtc_solution}"
         goal_duration_tolerance="-1.0"
       />
@@ -97,10 +97,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick Up Tool from Holder">
+    <SubTree ID="pick_up_tool_from_holder">
       <MetadataFields>
         <Metadata subcategory="Grasping" />
         <Metadata runnable="false" />
+        <Metadata display_name="Pick Up Tool from Holder" />
       </MetadataFields>
       <inout_port name="tool_attach_site" default="" />
       <inout_port name="tool_name" default="" />

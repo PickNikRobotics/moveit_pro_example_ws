@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Fit Bottle Model Subtree">
+<root BTCPP_format="4" main_tree_to_execute="fit_bottle_model_subtree">
   <BehaviorTree
-    ID="Fit Bottle Model Subtree"
+    ID="fit_bottle_model_subtree"
     _description="Fit a bottle STL model to a masked point cloud via ICP and return a grasp pose at the top of the bottle body."
     _favorite="false"
   >
@@ -140,10 +140,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Fit Bottle Model Subtree">
+    <SubTree ID="fit_bottle_model_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Perception - 3D Point Cloud" />
+        <Metadata display_name="Fit Bottle Model Subtree" />
       </MetadataFields>
       <inout_port name="masked_cloud_world" default="{masked_cloud_world}" />
       <inout_port name="initial_guess_pose" default="{initial_guess_pose}" />

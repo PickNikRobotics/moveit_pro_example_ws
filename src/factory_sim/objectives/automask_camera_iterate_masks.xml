@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Automask Camera Iterate Masks">
+<root BTCPP_format="4" main_tree_to_execute="automask_camera_iterate_masks">
   <BehaviorTree
-    ID="Automask Camera Iterate Masks"
+    ID="automask_camera_iterate_masks"
     _description="Runs automask on bin camera image and visualizes each mask individually using breakpoints. Useful for tuning mask parameters."
     _favorite="false"
   >
@@ -52,13 +52,14 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Automask Camera Iterate Masks">
+    <SubTree ID="automask_camera_iterate_masks">
       <MetadataFields>
         <Metadata
           description="Takes pictures from two different perspectives and runs automask on each using a loop"
         />
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - ML" />
+        <Metadata display_name="Automask Camera Iterate Masks" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

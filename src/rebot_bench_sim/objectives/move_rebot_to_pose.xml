@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move reBot to Pose">
+<root BTCPP_format="4" main_tree_to_execute="move_rebot_to_pose">
   <BehaviorTree
-    ID="Move reBot to Pose"
+    ID="move_rebot_to_pose"
     _description="Plan and execute a reBot move to a Cartesian gripper pose, by default pointing straight down above the cubes. The pose is in base_link, so it stays reachable wherever the bench layout puts the robot."
     _favorite="true"
   >
@@ -14,7 +14,7 @@
         pose_stamped="{target_pose}"
       />
       <SubTree
-        ID="Move to Cartesian Pose"
+        ID="move_to_cartesian_pose"
         _collapsed="true"
         target_pose="{target_pose}"
         ik_frame="gripper_end"
@@ -28,10 +28,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move reBot to Pose">
+    <SubTree ID="move_rebot_to_pose">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="Move reBot to Pose" />
       </MetadataFields>
       <input_port
         name="position_xyz"

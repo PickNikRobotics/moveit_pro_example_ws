@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Reset Simulation">
+<root BTCPP_format="4" main_tree_to_execute="reset_simulation">
   <!--//////////-->
   <BehaviorTree
-    ID="Reset Simulation"
+    ID="reset_simulation"
     _description="Reset the MuJoCo simulation to the `default` keyframe (if specified in the mujoco model)."
     _favorite="false"
   >
@@ -26,10 +26,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Reset Simulation">
+    <SubTree ID="reset_simulation">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="MuJoCo Simulation" />
+        <Metadata display_name="Reset Simulation" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

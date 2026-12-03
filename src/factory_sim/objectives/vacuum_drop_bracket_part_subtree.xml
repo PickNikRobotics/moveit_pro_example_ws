@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Vacuum Drop Bracket Part Subtree">
+<root BTCPP_format="4" main_tree_to_execute="vacuum_drop_bracket_part_subtree">
   <!--//////////-->
   <BehaviorTree
-    ID="Vacuum Drop Bracket Part Subtree"
+    ID="vacuum_drop_bracket_part_subtree"
     _description="Assuming the vacuum gripper is engaged with a bracket part, moves over the right bin and drops the part."
   >
     <Control ID="Sequence">
@@ -49,23 +49,24 @@
       />
       <Action ID="PlanMTCTask" solution="{mtc_solution}" task="{mtc_task}" />
       <SubTree
-        ID="Execute MTC Solution"
+        ID="execute_mtc_solution"
         solution="{mtc_solution}"
         goal_duration_tolerance="-1.0"
       />
-      <SubTree ID="Deactivate Vacuum" _collapsed="true" />
+      <SubTree ID="deactivate_vacuum" _collapsed="true" />
       <SubTree
-        ID="Detach and Remove Tool"
+        ID="detach_and_remove_tool"
         _collapsed="true"
         tool_name="single_bracket_part"
       />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Vacuum Drop Bracket Part Subtree">
+    <SubTree ID="vacuum_drop_bracket_part_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Vacuum Drop Bracket Part Subtree" />
       </MetadataFields>
       <input_port name="drop_pose" type="geometry_msgs::msg::PoseStamped" />
     </SubTree>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Pick Bracket Part from Jig with Cached Motions"
+  main_tree_to_execute="pick_bracket_part_from_jig_with_cached_motions"
 >
   <BehaviorTree
-    ID="Pick Bracket Part from Jig with Cached Motions"
+    ID="pick_bracket_part_from_jig_with_cached_motions"
     _description="Moves to jig approach pose and picks bracket part off of jig"
   >
     <Control ID="Sequence">
@@ -35,7 +35,7 @@
           velocity_scale_factor="1.0"
         />
         <SubTree
-          ID="Plan or Execute Cached Fanuc Motion"
+          ID="plan_or_execute_cached_fanuc_motion"
           task="{mtc_task}"
           cache_enabled="{cache_transfers}"
           cache_ready="{jig_approach_ready}"
@@ -44,7 +44,7 @@
           execution_label="EXECUTION: move to jig approach pose"
           cache_hit_message="CACHE HIT: jig_approach"
         />
-        <SubTree ID="Activate Vacuum" _collapsed="true" />
+        <SubTree ID="activate_vacuum" _collapsed="true" />
         <Action
           ID="CreatePoseStamped"
           reference_frame="world"
@@ -96,7 +96,7 @@
           task="{mtc_task}"
         />
         <SubTree
-          ID="Plan or Execute Cached Fanuc Motion"
+          ID="plan_or_execute_cached_fanuc_motion"
           task="{mtc_task}"
           cache_enabled="{cache_transfers}"
           cache_ready="{jig_contact_ready}"
@@ -171,7 +171,7 @@
           task="{mtc_task}"
         />
         <SubTree
-          ID="Plan or Execute Cached Fanuc Motion"
+          ID="plan_or_execute_cached_fanuc_motion"
           task="{mtc_task}"
           cache_enabled="{cache_transfers}"
           cache_ready="{jig_retreat_ready}"
@@ -185,10 +185,13 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick Bracket Part from Jig with Cached Motions">
+    <SubTree ID="pick_bracket_part_from_jig_with_cached_motions">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata
+          display_name="Pick Bracket Part from Jig with Cached Motions"
+        />
       </MetadataFields>
       <inout_port name="part_name" default="{part_name}" type="std::string">
         Name to use for the part URDF attached to the suction gripper.

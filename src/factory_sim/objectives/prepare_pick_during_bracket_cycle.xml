@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Prepare Pick During Bracket Cycle">
+<root BTCPP_format="4" main_tree_to_execute="prepare_pick_during_bracket_cycle">
   <BehaviorTree
-    ID="Prepare Pick During Bracket Cycle"
+    ID="prepare_pick_during_bracket_cycle"
     _description="Prepares the next bracket pick during or after the current jig and bin transfer."
   >
     <Control
@@ -16,7 +16,7 @@
         _onHalted="next_ready := false; next_empty := false"
       >
         <SubTree
-          ID="Finish Bracket Cycle"
+          ID="finish_bracket_cycle"
           _collapsed="true"
           home_solution="{home_solution}"
           part_name="{part_name}"
@@ -49,7 +49,7 @@
                   message="LOOKAHEAD: next bracket observation and planning started."
                 />
                 <SubTree
-                  ID="Look for Bracket Part or Empty Bin"
+                  ID="look_for_bracket_part_or_empty_bin"
                   _collapsed="true"
                   pick_guess_pose="{pick_guess_pose}"
                   pick_crop_pose="{pick_crop_pose}"
@@ -60,7 +60,7 @@
                   <Condition ID="IsLookaheadEnabled" enabled="{part_found}" />
                   <Control ID="Sequence">
                     <SubTree
-                      ID="Plan Bracket Pick"
+                      ID="plan_bracket_pick"
                       _collapsed="true"
                       bracket_part_pose="{next_pose}"
                       use_future_start="true"
@@ -93,7 +93,7 @@
       </Control>
       <Control ID="Sequence">
         <SubTree
-          ID="Finish Bracket Cycle"
+          ID="finish_bracket_cycle"
           _collapsed="true"
           home_solution="{home_solution}"
           part_name="{part_name}"
@@ -126,7 +126,7 @@
                   message="LOOKAHEAD: next bracket observation and planning started."
                 />
                 <SubTree
-                  ID="Look for Bracket Part or Empty Bin"
+                  ID="look_for_bracket_part_or_empty_bin"
                   _collapsed="true"
                   pick_guess_pose="{pick_guess_pose}"
                   pick_crop_pose="{pick_crop_pose}"
@@ -137,7 +137,7 @@
                   <Condition ID="IsLookaheadEnabled" enabled="{part_found}" />
                   <Control ID="Sequence">
                     <SubTree
-                      ID="Plan Bracket Pick"
+                      ID="plan_bracket_pick"
                       _collapsed="true"
                       bracket_part_pose="{next_pose}"
                       use_future_start="true"
@@ -171,10 +171,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Prepare Pick During Bracket Cycle">
+    <SubTree ID="prepare_pick_during_bracket_cycle">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Prepare Pick During Bracket Cycle" />
       </MetadataFields>
       <input_port name="parallel" type="bool" default="true" />
       <input_port name="home_solution" type="moveit_mtc_msgs::msg::Solution" />

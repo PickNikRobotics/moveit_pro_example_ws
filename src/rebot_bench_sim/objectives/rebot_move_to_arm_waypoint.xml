@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Move to Arm Waypoint">
+<root BTCPP_format="4" main_tree_to_execute="rebot_move_to_arm_waypoint">
   <BehaviorTree
-    ID="reBot Move to Arm Waypoint"
+    ID="rebot_move_to_arm_waypoint"
     _description="Plan to a named arm waypoint from the measured arm clamped into its joint bounds, collision-check it, and execute from the controller's command, holding the jaw at its command (where it measures if that command is stale). If the planner refuses that start, move point-to-point from the command instead."
   >
     <Sequence>
@@ -112,10 +112,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Move to Arm Waypoint">
+    <SubTree ID="rebot_move_to_arm_waypoint">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Move to Arm Waypoint" />
       </MetadataFields>
       <input_port name="waypoint_name" type="std::string">
         Named reBot arm waypoint.

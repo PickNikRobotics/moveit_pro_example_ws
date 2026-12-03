@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Segment Image from No Negative Text Prompt Subtree"
+  main_tree_to_execute="segment_image_from_no_negative_text_prompt_subtree"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Segment Image from No Negative Text Prompt Subtree"
+    ID="segment_image_from_no_negative_text_prompt_subtree"
     _description="Run SAM3 text-based segmentation and visualize the masks."
     _favorite="false"
   >
@@ -36,10 +36,13 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Segment Image from No Negative Text Prompt Subtree">
+    <SubTree ID="segment_image_from_no_negative_text_prompt_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Perception - ML" />
+        <Metadata
+          display_name="Segment Image from No Negative Text Prompt Subtree"
+        />
       </MetadataFields>
       <inout_port name="confidence_threshold" default="0.5" />
       <inout_port name="image_topic_name" default="{image_topic_name}" />

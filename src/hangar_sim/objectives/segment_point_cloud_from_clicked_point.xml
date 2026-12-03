@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Segment Point Cloud from Clicked Point"
+  main_tree_to_execute="segment_point_cloud_from_clicked_point"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Segment Point Cloud from Clicked Point"
+    ID="segment_point_cloud_from_clicked_point"
     _description="Captures a point cloud and requests the user to click an object in the image to be segmented. The point cloud is then filtered to only include the selected object."
     _favorite="false"
   >
     <Control ID="Sequence">
       <SubTree
-        ID="Segment Point Cloud from Clicked Point Subtree"
+        ID="segment_point_cloud_from_clicked_point_subtree"
         camera_topic_name="/wrist_camera/camera_info"
         model_bundle_manifest="models/sam2_bundle.yaml"
         runtime_id="onnxruntime"
@@ -23,10 +23,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Segment Point Cloud from Clicked Point">
+    <SubTree ID="segment_point_cloud_from_clicked_point">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - ML" />
+        <Metadata display_name="Segment Point Cloud from Clicked Point" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

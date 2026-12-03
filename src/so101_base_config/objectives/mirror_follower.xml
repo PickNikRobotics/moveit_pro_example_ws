@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Mirror SO101 Follower">
+<root BTCPP_format="4" main_tree_to_execute="mirror_so101_follower">
   <BehaviorTree
-    ID="Mirror SO101 Follower"
+    ID="mirror_so101_follower"
     _description="so101_arm_bridge drives joint_trajectory_controller for as long as this Objective runs. On mock and on real hardware in --fake mode, it is the wiggle test: each joint sweeps about 0.1 rad either side of the pose the arm is measured in when it starts, a joint-by-joint check that every servo is alive and moving the right way. On real hardware with the leader connected (--real), it instead mirrors the leader arm's pose onto the follower."
     _favorite="true"
   >
@@ -40,10 +40,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Mirror SO101 Follower">
+    <SubTree ID="mirror_so101_follower">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="SO-101" />
+        <Metadata display_name="Mirror SO101 Follower" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Reachability Analysis for mesh">
+<root BTCPP_format="4" main_tree_to_execute="reachability_analysis_for_mesh">
   <!--//////////-->
   <BehaviorTree
-    ID="Reachability Analysis for mesh"
+    ID="reachability_analysis_for_mesh"
     _description="Given a starting waypoint and mesh in the URDF, attempt to move to an approach and target pose for each mesh normal."
     controller_action_server="{controller_action_server}"
     controller_name="{controller_name}"
@@ -22,7 +22,7 @@
           waypoint_name="{starting_waypoint}"
         />
         <SubTree
-          ID="Move to Joint State"
+          ID="move_to_joint_state"
           _collapsed="false"
           target_joint_state="{starting_joint_state}"
           controller_action_server="{controller_action_server}"
@@ -100,7 +100,7 @@
               translation_xyz="{approach_translation}"
             />
             <SubTree
-              ID="Plan And Execute With Orientation Samples"
+              ID="plan_and_execute_with_orientation_samples"
               _collapsed="true"
               starting_joint_state="{starting_joint_state}"
               approach_pose="{approach_pose}"
@@ -119,10 +119,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Reachability Analysis for mesh">
+    <SubTree ID="reachability_analysis_for_mesh">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Reachability" />
+        <Metadata display_name="Reachability Analysis for mesh" />
       </MetadataFields>
 
       <inout_port name="approach_distance" default="{approach_distance}" />

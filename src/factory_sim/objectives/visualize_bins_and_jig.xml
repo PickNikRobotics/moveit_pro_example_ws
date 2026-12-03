@@ -1,24 +1,25 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Visualize Bins and Jig">
+<root BTCPP_format="4" main_tree_to_execute="visualize_bins_and_jig">
   <!--//////////-->
   <BehaviorTree
-    ID="Visualize Bins and Jig"
+    ID="visualize_bins_and_jig"
     _description="Captures scene point cloud and crops out everything except the parts bins and jig"
   >
     <Control ID="Sequence">
       <Action ID="ResetVector" vector="{additional_clouds}" />
       <SubTree
-        ID="Visualize Bins and Jig Subtree"
+        ID="visualize_bins_and_jig_subtree"
         _collapsed="true"
         additional_clouds="{additional_clouds}"
       />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Visualize Bins and Jig">
+    <SubTree ID="visualize_bins_and_jig">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - 3D Point Cloud" />
+        <Metadata display_name="Visualize Bins and Jig" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

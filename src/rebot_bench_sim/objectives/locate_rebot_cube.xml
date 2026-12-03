@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Locate reBot Cube">
+<root BTCPP_format="4" main_tree_to_execute="locate_rebot_cube">
   <BehaviorTree
-    ID="Locate reBot Cube"
+    ID="locate_rebot_cube"
     _description="Segment one cube with SAM3 and measure its top face in the printed world frame."
   >
     <!-- SAM3 segments a cube against a like-coloured mat differently frame to
@@ -63,10 +63,11 @@
     </RetryUntilSuccessful>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Locate reBot Cube">
+    <SubTree ID="locate_rebot_cube">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="Locate reBot Cube" />
       </MetadataFields>
       <input_port name="prompt" type="std::string">
         Cube description, such as blue cube or red cube.

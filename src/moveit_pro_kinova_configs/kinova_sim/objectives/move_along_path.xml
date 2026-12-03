@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move Along Path">
+<root BTCPP_format="4" main_tree_to_execute="move_along_path">
   <!--//////////-->
   <BehaviorTree
-    ID="Move Along Path"
+    ID="move_along_path"
     _description="Moves the robot tip on a rectangular path."
     _favorite="true"
     _hardcoded="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="false"
         waypoint_name="View Satellite"
       />
@@ -107,9 +107,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move Along Path">
+    <SubTree ID="move_along_path">
       <MetadataFields>
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="Move Along Path" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

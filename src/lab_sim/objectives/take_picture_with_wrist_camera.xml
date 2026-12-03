@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Take Wrist Camera Image">
+<root BTCPP_format="4" main_tree_to_execute="take_wrist_camera_image">
   <!--//////////-->
   <BehaviorTree
-    ID="Take Wrist Camera Image"
+    ID="take_wrist_camera_image"
     _description="Loads wrist camera parameters and records color image."
     _favorite="false"
   >
@@ -22,12 +22,13 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Take Wrist Camera Image">
+    <SubTree ID="take_wrist_camera_image">
       <inout_port name="wrist_camera_image" default="{wrist_camera_image}" />
       <inout_port name="wrist_camera_info" default="{wrist_camera_info}" />
       <MetadataFields>
         <Metadata subcategory="Perception - 2D Image" />
         <Metadata runnable="false" />
+        <Metadata display_name="Take Wrist Camera Image" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

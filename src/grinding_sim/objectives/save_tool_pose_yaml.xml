@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Save Tool Pose Yaml">
+<root BTCPP_format="4" main_tree_to_execute="save_tool_pose_yaml">
   <!--//////////-->
-  <BehaviorTree ID="Save Tool Pose Yaml" _description="" _favorite="false">
+  <BehaviorTree ID="save_tool_pose_yaml" _description="" _favorite="false">
     <Control ID="Sequence" name="TopLevelSequence">
       <!-- Create a pose at the grasp_link by creating in the grasp_link frame without transforming it -->
       <Action
@@ -24,10 +24,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Save Tool Pose Yaml">
+    <SubTree ID="save_tool_pose_yaml">
       <MetadataFields>
         <Metadata subcategory="Grasping" />
         <Metadata runnable="true" />
+        <Metadata display_name="Save Tool Pose Yaml" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

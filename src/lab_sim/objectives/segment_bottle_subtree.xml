@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Segment Bottle Subtree">
+<root BTCPP_format="4" main_tree_to_execute="segment_bottle_subtree">
   <BehaviorTree
-    ID="Segment Bottle Subtree"
+    ID="segment_bottle_subtree"
     _description="Segment a bottle with SAM3 and output the masked point cloud in world frame. The wrist camera must stay still from point cloud capture until the masked cloud is in world frame."
     _favorite="false"
   >
@@ -167,10 +167,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Segment Bottle Subtree">
+    <SubTree ID="segment_bottle_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Perception - ML" />
+        <Metadata display_name="Segment Bottle Subtree" />
       </MetadataFields>
       <inout_port name="camera_image_topic" default="{camera_image_topic}" />
       <inout_port name="camera_info_topic" default="{camera_info_topic}" />

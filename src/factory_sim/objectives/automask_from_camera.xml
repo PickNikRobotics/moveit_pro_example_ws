@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Automask from Camera">
+<root BTCPP_format="4" main_tree_to_execute="automask_from_camera">
   <BehaviorTree
-    ID="Automask from Camera"
+    ID="automask_from_camera"
     _description="Runs automask on image from camera"
     _favorite="false"
   >
@@ -37,13 +37,14 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Automask from Camera">
+    <SubTree ID="automask_from_camera">
       <MetadataFields>
         <Metadata
           description="Takes pictures from two different perspectives and runs automask on each using a loop"
         />
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - ML" />
+        <Metadata display_name="Automask from Camera" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

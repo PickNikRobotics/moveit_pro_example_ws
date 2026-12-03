@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Refine Localization In Place Subtree"
+  main_tree_to_execute="refine_localization_in_place_subtree"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Refine Localization In Place Subtree"
+    ID="refine_localization_in_place_subtree"
     _description="Seeds the localizer at a pose, refines it in place, and keeps the result only if it fits the scan. Otherwise restores restore_pose."
     _favorite="false"
   >
@@ -110,10 +110,11 @@
   </BehaviorTree>
 
   <TreeNodesModel>
-    <SubTree ID="Refine Localization In Place Subtree">
+    <SubTree ID="refine_localization_in_place_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Refine Localization In Place Subtree" />
       </MetadataFields>
       <input_port
         name="seed_pose"

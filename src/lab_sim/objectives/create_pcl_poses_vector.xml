@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Create PCL Poses Vector">
+<root BTCPP_format="4" main_tree_to_execute="create_pcl_poses_vector">
   <!--//////////-->
   <BehaviorTree
-    ID="Create PCL Poses Vector"
+    ID="create_pcl_poses_vector"
     _favorite="false"
     _description="Creates a sequence of stamped poses and adds them to a vector"
     target_poses="{target_poses}"
@@ -77,10 +77,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Create PCL Poses Vector">
+    <SubTree ID="create_pcl_poses_vector">
       <MetadataFields>
         <Metadata subcategory="Vector Handling" />
         <Metadata runnable="false" />
+        <Metadata display_name="Create PCL Poses Vector" />
       </MetadataFields>
       <inout_port name="target_poses" default="{target_poses}" />
     </SubTree>

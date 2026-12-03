@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Plan or Execute Cached Fanuc Motion"
+  main_tree_to_execute="plan_or_execute_cached_fanuc_motion"
 >
   <BehaviorTree
-    ID="Plan or Execute Cached Fanuc Motion"
+    ID="plan_or_execute_cached_fanuc_motion"
     _description="Reuse a checked Fanuc motion within one Objective run, or plan from the current state."
   >
     <Control
@@ -18,7 +18,7 @@
           <Control ID="Sequence">
             <Condition ID="IsLookaheadEnabled" enabled="{cache_ready}" />
             <SubTree
-              ID="Wait for Bracket Pick Handoff"
+              ID="wait_for_bracket_pick_handoff"
               solution="{cached_solution}"
               planning_scene="{current_scene}"
               reason="{cache_reason}"
@@ -97,7 +97,7 @@
         />
         <Action ID="StopwatchBegin" timepoint="{execute_time}" />
         <SubTree
-          ID="Execute MTC Solution"
+          ID="execute_mtc_solution"
           solution="{current_solution}"
           goal_duration_tolerance="30.0"
         />
@@ -110,10 +110,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Plan or Execute Cached Fanuc Motion">
+    <SubTree ID="plan_or_execute_cached_fanuc_motion">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Planning" />
+        <Metadata display_name="Plan or Execute Cached Fanuc Motion" />
       </MetadataFields>
       <inout_port
         name="task"

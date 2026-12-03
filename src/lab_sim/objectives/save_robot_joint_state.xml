@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Save Robot Joint State">
+<root BTCPP_format="4" main_tree_to_execute="save_robot_joint_state">
   <!--//////////-->
-  <BehaviorTree ID="Save Robot Joint State" _description="" _favorite="false">
+  <BehaviorTree ID="save_robot_joint_state" _description="" _favorite="false">
     <Control ID="Sequence" name="TopLevelSequence">
       <Action ID="GetCurrentPlanningScene" />
       <Action ID="GetJointState" />
@@ -13,10 +13,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Save Robot Joint State">
+    <SubTree ID="save_robot_joint_state">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="MuJoCo Simulation" />
+        <Metadata display_name="Save Robot Joint State" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

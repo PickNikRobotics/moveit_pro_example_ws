@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Plan Bracket Pick">
+<root BTCPP_format="4" main_tree_to_execute="plan_bracket_pick">
   <BehaviorTree
-    ID="Plan Bracket Pick"
+    ID="plan_bracket_pick"
     _description="Plans a suction approach from the current state or the final scene of a previous solution."
   >
     <Control ID="Sequence" name="Plan bracket approach">
@@ -171,10 +171,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Plan Bracket Pick">
+    <SubTree ID="plan_bracket_pick">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Plan Bracket Pick" />
       </MetadataFields>
       <input_port
         name="bracket_part_pose"

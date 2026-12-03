@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Dead Reckon Square">
+<root BTCPP_format="4" main_tree_to_execute="dead_reckon_square">
   <BehaviorTree
-    ID="Dead Reckon Square"
+    ID="dead_reckon_square"
     _description="Drives the base around a 1.8 m square by dead reckoning: each side drives until odometry has measured 1.8 m, and each corner turns until the IMU-fused heading has changed by 90 deg. With no map, drift accumulates, so the end pose differs from the start by the odometry error."
     _favorite="false"
   >
@@ -13,10 +13,11 @@
     </Decorator>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Dead Reckon Square">
+    <SubTree ID="dead_reckon_square">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Mobile Base" />
+        <Metadata display_name="Dead Reckon Square" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Close Gripper">
+<root BTCPP_format="4" main_tree_to_execute="close_gripper">
   <!--//////////-->
   <BehaviorTree
-    ID="Close Gripper"
+    ID="close_gripper"
     _description="Close the right gripper by default"
     _favorite="true"
   >
@@ -16,10 +16,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Close Gripper">
+    <SubTree ID="close_gripper">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Grasping" />
+        <Metadata display_name="Close Gripper" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

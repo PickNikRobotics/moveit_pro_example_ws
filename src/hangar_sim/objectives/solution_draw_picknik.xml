@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Solution - Draw Picknik">
+<root BTCPP_format="4" main_tree_to_execute="solution_-_draw_picknik">
   <!--//////////-->
   <BehaviorTree
-    ID="Solution - Draw Picknik"
+    ID="solution_-_draw_picknik"
     _description="Training example that shows how to load a Cartesian path from a file and execute the path"
     _favorite="false"
   >
@@ -63,10 +63,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Solution - Draw Picknik">
+    <SubTree ID="solution_-_draw_picknik">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Training Examples" />
+        <Metadata display_name="Solution - Draw Picknik" />
       </MetadataFields>
       <MetadataFields>
         <Metadata runnable="true" />

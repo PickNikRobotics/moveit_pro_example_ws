@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick the Red Block">
+<root BTCPP_format="4" main_tree_to_execute="pick_the_red_block">
   <!--
     `cube_red_tf` is a MuJoCo site on the cube's centroid, which picknik_mujoco_ros
     publishes to TF whenever `tf_publish_rate` is set. It carries the cube's own
@@ -9,12 +9,12 @@
     **Collect the Red Block Pick** resets on its own.
   -->
   <BehaviorTree
-    ID="Pick the Red Block"
+    ID="pick_the_red_block"
     _description="Pick up the red block from its simulated pose, without recording."
     _favorite="true"
   >
     <Control ID="Sequence" name="root">
-      <SubTree ID="Open Gripper" _collapsed="true" />
+      <SubTree ID="open_gripper" _collapsed="true" />
       <Action ID="SwitchUIPrimaryView" primary_view_name="Visualization" />
       <Action
         ID="GetLatestTransform"
@@ -42,7 +42,7 @@
         pose="{grasp_pose}"
       />
       <SubTree
-        ID="Pick from Pose"
+        ID="pick_from_pose"
         _collapsed="true"
         grasp_pose="{grasp_pose}"
         approach_distance="0.12"
@@ -51,10 +51,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick the Red Block">
+    <SubTree ID="pick_the_red_block">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - VLA Examples" />
+        <Metadata display_name="Pick the Red Block" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

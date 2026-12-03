@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Pick April Tag Labeled Object With Approval"
+  main_tree_to_execute="pick_april_tag_labeled_object_with_approval"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Pick April Tag Labeled Object With Approval"
+    ID="pick_april_tag_labeled_object_with_approval"
     _description="Picks up an object that has an AprilTag marker."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence" _collapsed="false">
-      <SubTree ID="Open Gripper" _collapsed="true" />
+      <SubTree ID="open_gripper" _collapsed="true" />
       <SubTree
-        ID="Clear Previous Obstacles"
+        ID="clear_previous_obstacles"
         name="Clear Previous Obstacles"
         _collapsed="true"
       />
-      <SubTree ID="Look at Table" _collapsed="true" />
-      <SubTree ID="Take Wrist Camera Snapshot" _collapsed="true" />
+      <SubTree ID="look_at_table" _collapsed="true" />
+      <SubTree ID="take_wrist_camera_snapshot" _collapsed="true" />
       <SubTree
-        ID="Take Wrist Camera Image"
+        ID="take_wrist_camera_image"
         name="Take Wrist Camera Image"
         _collapsed="true"
         wrist_camera_image="{image}"
         wrist_camera_info="{camera_info}"
       />
       <SubTree
-        ID="Get AprilTag Pose from Image"
+        ID="get_apriltag_pose_from_image"
         _collapsed="true"
         image="{image}"
         camera_info="{camera_info}"
@@ -53,7 +53,7 @@
         pose="{offset_pose}"
       />
       <SubTree
-        ID="Pick from Pose With Approval"
+        ID="pick_from_pose_with_approval"
         _collapsed="true"
         grasp_pose="{offset_pose}"
         approach_distance="0.1"
@@ -62,10 +62,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick April Tag Labeled Object With Approval">
+    <SubTree ID="pick_april_tag_labeled_object_with_approval">
       <MetadataFields>
         <Metadata subcategory="Application - Advanced Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Pick April Tag Labeled Object With Approval" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

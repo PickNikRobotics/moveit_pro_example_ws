@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="ML Move Boxes to Loading Zone">
+<root BTCPP_format="4" main_tree_to_execute="ml_move_boxes_to_loading_zone">
   <BehaviorTree
-    ID="ML Move Boxes to Loading Zone"
+    ID="ml_move_boxes_to_loading_zone"
     _description="Move all of the boxes into the loading zone using ML perception."
     _favorite="true"
   >
@@ -64,7 +64,7 @@
         <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
           <Control ID="Sequence">
             <SubTree
-              ID="Move Boxes to Loading Zone Start from Waypoint"
+              ID="move_boxes_to_loading_zone_start_from_waypoint"
               _collapsed="true"
               waypoint_name="View Boxes"
               confidence_threshold="0.25"
@@ -84,7 +84,7 @@
               would silently break.-->
             <Action ID="Script" code="picked_at_wp2 := false" />
             <SubTree
-              ID="Move Boxes to Loading Zone Start from Waypoint"
+              ID="move_boxes_to_loading_zone_start_from_waypoint"
               _collapsed="true"
               _skipIf="picked_at_wp1"
               waypoint_name="View Boxes 2"
@@ -112,10 +112,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="ML Move Boxes to Loading Zone">
+    <SubTree ID="ml_move_boxes_to_loading_zone">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="ML Move Boxes to Loading Zone" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

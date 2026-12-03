@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move Along Path Admittance">
+<root BTCPP_format="4" main_tree_to_execute="move_along_path_admittance">
   <!--//////////-->
   <BehaviorTree
-    ID="Move Along Path Admittance"
+    ID="move_along_path_admittance"
     _description="Moves the robot tip on a rectangular path."
     _favorite="true"
     _hardcoded="false"
@@ -11,7 +11,7 @@
       <!-- Prepare at the path's fixed tool orientation before taring. A sensor-frame
            tare does not compensate the tool's gravity load after a rotation. -->
       <SubTree
-        ID="Move to Named Waypoint"
+        ID="move_to_named_waypoint"
         _collapsed="true"
         waypoint_name="Admittance Path Start"
       />
@@ -76,7 +76,7 @@
       </Control>
       <Decorator ID="KeepRunningUntilFailure">
         <Control ID="Sequence">
-          <SubTree ID="Re-Zero Force-Torque Sensors" _collapsed="true" />
+          <SubTree ID="re-zero_force-torque_sensors" _collapsed="true" />
           <Action
             ID="PlanCartesianPath"
             path="{pose_stamped_vector}"
@@ -120,10 +120,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move Along Path Admittance">
+    <SubTree ID="move_along_path_admittance">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="Move Along Path Admittance" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

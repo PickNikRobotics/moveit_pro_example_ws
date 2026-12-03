@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Constrained Pick and Place Subtree"
+  main_tree_to_execute="constrained_pick_and_place_subtree"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Constrained Pick and Place Subtree"
+    ID="constrained_pick_and_place_subtree"
     _description="Takes in pick and place waypoints, auto-computes pre-positions using forward kinematics with a height offset, and uses force-controlled lowering for placement."
     _favorite="false"
   >
@@ -97,15 +97,15 @@
             task="{pre_pick_task}"
             max_solutions="1"
           />
-          <SubTree ID="Execute MTC Solution" solution="{pre_pick_solution}" />
+          <SubTree ID="execute_mtc_solution" solution="{pre_pick_solution}" />
           <SubTree
-            ID="Move to Waypoint"
+            ID="move_to_waypoint"
             waypoint_name="{pick}"
             joint_group_name="manipulator"
             orientation_constraint="[{link_name: grasp_link, angle_tolerance: 0.2}]"
           />
           <!--ForceSuccess because the gripper closes to a position it will never reach (fingers fully closed)-->
-          <SubTree ID="Close Gripper" />
+          <SubTree ID="close_gripper" />
         </Control>
       </Control>
       <!--Retract upward after grasping (Cartesian path, 0.305m = 12 inches)-->
@@ -160,7 +160,7 @@
             task="{pre_place_task}"
             max_solutions="1"
           />
-          <SubTree ID="Execute MTC Solution" solution="{pre_place_solution}" />
+          <SubTree ID="execute_mtc_solution" solution="{pre_place_solution}" />
         </Control>
       </Control>
       <!--Force-controlled lower until contact (force threshold: 20N)-->
@@ -232,7 +232,7 @@
           </Control>
         </Control>
         <SubTree
-          ID="Force Relaxation"
+          ID="force_relaxation"
           _collapsed="true"
           wrench_gain="0.01"
           relaxation_time_ms="500"
@@ -246,7 +246,7 @@
       <!--Release and retract upward-->
       <Control ID="Sequence">
         <Control ID="Sequence" name="Release and Retract">
-          <SubTree ID="Open Gripper" />
+          <SubTree ID="open_gripper" />
           <Action
             ID="CreatePoseStamped"
             reference_frame="grasp_link"
@@ -279,10 +279,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Constrained Pick and Place Subtree">
+    <SubTree ID="constrained_pick_and_place_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Constrained Pick and Place Subtree" />
       </MetadataFields>
       <inout_port name="pick" default="" />
       <inout_port name="place" default="" />

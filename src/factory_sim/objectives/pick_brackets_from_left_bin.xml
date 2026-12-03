@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick Brackets from Left Bin">
+<root BTCPP_format="4" main_tree_to_execute="pick_brackets_from_left_bin">
   <!--//////////-->
   <BehaviorTree
-    ID="Pick Brackets from Left Bin"
+    ID="pick_brackets_from_left_bin"
     _description="Picks brackets from the left bin, and drops them in the right bin."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <!--Prepare the planning scene-->
       <Action ID="ClearSnapshot" />
-      <SubTree ID="Reset Planning Scene" _collapsed="true" />
-      <SubTree ID="Setup Initial Planning Scene" _collapsed="true" />
+      <SubTree ID="reset_planning_scene" _collapsed="true" />
+      <SubTree ID="setup_initial_planning_scene" _collapsed="true" />
       <SubTree
-        ID="Add Bins to Planning Scene"
+        ID="add_bins_to_planning_scene"
         _collapsed="true"
         pick_guess_pose="{pick_guess_pose}"
         pick_crop_pose="{pick_crop_pose}"
         drop_pose="{drop_pose}"
       />
       <!--Pickup vacuum gripper-->
-      <SubTree ID="Automated Return Held Tool" _collapsed="true" />
+      <SubTree ID="automated_return_held_tool" _collapsed="true" />
       <SubTree
-        ID="Automated Tool Changing Example Subtree"
+        ID="automated_tool_changing_example_subtree"
         _collapsed="true"
         pickup_tool="suction_gripper"
         tool_1_name="suction_gripper"
@@ -47,7 +47,7 @@
             <!--Get the bracket pointcloud from the CAD file and make a guess as to where it might be-->
             <Action ID="ClearSnapshot" />
             <SubTree
-              ID="Load Bracket Part Pointcloud Subtree"
+              ID="load_bracket_part_pointcloud_subtree"
               _collapsed="true"
               color="0;0;255"
               initial_pose="{pick_guess_pose}"
@@ -123,7 +123,7 @@
               name="Visualize the registered bracket point cloud in scene"
             >
               <SubTree
-                ID="Load Bracket Part Pointcloud Subtree"
+                ID="load_bracket_part_pointcloud_subtree"
                 _collapsed="true"
                 color="0;255;0"
                 initial_pose="{registered_pose}"
@@ -142,13 +142,13 @@
             message="PERCEPTION: register bracket in left bin"
           />
           <SubTree
-            ID="Vacuum Pick Bracket Part Subtree"
+            ID="vacuum_pick_bracket_part_subtree"
             _collapsed="true"
             bracket_part_pose="{registered_pose}"
             part_name="single_bracket_part"
           />
           <SubTree
-            ID="Vacuum Drop Bracket Part Subtree"
+            ID="vacuum_drop_bracket_part_subtree"
             _collapsed="true"
             drop_pose="{drop_pose}"
           />
@@ -160,9 +160,9 @@
         </Control>
       </Decorator>
       <!--Stow vacuum gripper-->
-      <SubTree ID="Automated Return Held Tool" _collapsed="true" />
+      <SubTree ID="automated_return_held_tool" _collapsed="true" />
       <SubTree
-        ID="Move to Named Waypoint"
+        ID="move_to_named_waypoint"
         _collapsed="true"
         acceleration_scale_factor="1.0"
         controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
@@ -174,14 +174,15 @@
       />
       <!--Cleanup planning scene-->
       <Action ID="ClearSnapshot" />
-      <SubTree ID="Reset Planning Scene" collapsed="true" _collapsed="true" />
+      <SubTree ID="reset_planning_scene" collapsed="true" _collapsed="true" />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick Brackets from Left Bin">
+    <SubTree ID="pick_brackets_from_left_bin">
       <MetadataFields>
         <Metadata subcategory="Application - Advanced Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Pick Brackets from Left Bin" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

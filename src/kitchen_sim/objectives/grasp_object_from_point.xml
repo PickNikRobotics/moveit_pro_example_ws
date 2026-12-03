@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Grasp Object from Point">
+<root BTCPP_format="4" main_tree_to_execute="grasp_object_from_point">
   <!--//////////-->
   <BehaviorTree
-    ID="Grasp Object from Point"
+    ID="grasp_object_from_point"
     _description="Captures a point cloud and requests the user to click on one object in the image to be segmented. The point cloud is then filtered only to include the selected objects, and a grasp pose is generated."
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Take Scene Camera Snapshot" _collapsed="true" />
+      <SubTree ID="take_scene_camera_snapshot" _collapsed="true" />
       <Action
         ID="GetImage"
         message_out="{image}"
@@ -20,7 +20,7 @@
         pixel_coords="{pixel_coords}"
         view_name="/scene_camera/color"
       />
-      <SubTree ID="Move to Waypoint" _collapsed="true" waypoint_name="Ready" />
+      <SubTree ID="move_to_waypoint" _collapsed="true" waypoint_name="Ready" />
       <Action
         ID="GetMasks2DFromPointQuery"
         image="{image}"
@@ -89,7 +89,7 @@
         pose="{output_pose}"
       />
       <SubTree
-        ID="Move to Pose"
+        ID="move_to_pose"
         _collapsed="true"
         controller_names="joint_trajectory_admittance_controller;franka_gripper_controller"
         require_user_approval="true"
@@ -98,10 +98,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Grasp Object from Point">
+    <SubTree ID="grasp_object_from_point">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="Grasp Object from Point" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move Boxes Looping">
+<root BTCPP_format="4" main_tree_to_execute="move_boxes_looping">
   <BehaviorTree
-    ID="Move Boxes Looping"
+    ID="move_boxes_looping"
     _description="For testing purposes"
     _favorite="false"
   >
@@ -24,14 +24,14 @@
           _skipIf="false"
         >
           <SubTree
-            ID="ML Move Boxes to Loading Zone"
+            ID="ml_move_boxes_to_loading_zone"
             name="ML Move Boxes to Loading Zone"
             _collapsed="false"
             _external="false"
             _skipIf="false"
           />
           <SubTree
-            ID="Reset MuJoCo Sim"
+            ID="reset_mujoco_sim"
             name="Reset MuJoCo Sim"
             _collapsed="false"
             _external="false"
@@ -42,10 +42,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move Boxes Looping">
+    <SubTree ID="move_boxes_looping">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="Move Boxes Looping" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

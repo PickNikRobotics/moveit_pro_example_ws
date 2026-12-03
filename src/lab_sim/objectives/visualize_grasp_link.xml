@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Visualize Grasp Link">
+<root BTCPP_format="4" main_tree_to_execute="visualize_grasp_link">
   <!--//////////-->
-  <BehaviorTree ID="Visualize Grasp Link" _description="" _favorite="false">
+  <BehaviorTree ID="visualize_grasp_link" _description="" _favorite="false">
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Get Transform Frame Pose"
+        ID="get_transform_frame_pose"
         _collapsed="true"
         requested_pose="{grasp_pose}"
         requested_frame="grasp_link"
@@ -26,10 +26,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Visualize Grasp Link">
+    <SubTree ID="visualize_grasp_link">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Visualize Grasp Link" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

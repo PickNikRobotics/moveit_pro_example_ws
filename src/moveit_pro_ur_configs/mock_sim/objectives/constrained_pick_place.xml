@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Constrained Pick and Place">
+<root BTCPP_format="4" main_tree_to_execute="constrained_pick_and_place">
   <!-- ////////// -->
   <BehaviorTree
-    ID="Constrained Pick and Place"
+    ID="constrained_pick_and_place"
     _description="More advanced example of picking and placing an (invisible) object with orientation constraints enforced on the gripper's motion"
     _favorite="true"
   >
     <Decorator ID="KeepRunningUntilFailure">
       <Control ID="Sequence">
         <!--Move to pick location-->
-        <SubTree ID="Open Gripper" />
+        <SubTree ID="open_gripper" />
         <!--Note: Sampling based planners can be non-deterministic. The retry decorator improves the likelihood of success-->
         <SubTree
-          ID="Move to Waypoint"
+          ID="move_to_waypoint"
           waypoint_name="Grasp Right"
           joint_group_name="manipulator"
         />
         <!--Pick-->
-        <SubTree ID="Close Gripper" />
+        <SubTree ID="close_gripper" />
         <!--Move to place (drop) location-->
         <SubTree
-          ID="Move to Waypoint"
+          ID="move_to_waypoint"
           joint_group_name="manipulator"
           waypoint_name="Grasp Left"
           collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
@@ -30,10 +30,11 @@
     </Decorator>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Constrained Pick and Place">
+    <SubTree ID="constrained_pick_and_place">
       <MetadataFields>
         <Metadata subcategory="Application - Advanced Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Constrained Pick and Place" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

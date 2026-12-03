@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick from Pose With Approval">
+<root BTCPP_format="4" main_tree_to_execute="pick_from_pose_with_approval">
   <!--//////////-->
   <BehaviorTree
-    ID="Pick from Pose With Approval"
+    ID="pick_from_pose_with_approval"
     _description="Takes a set of grasp poses as input and picks up the object at one of those poses. Asks for approval before executing the trajectory."
     _favorite="false"
   >
@@ -59,13 +59,13 @@
       />
       <Action ID="PlanMTCTask" solution="{mtc_solution}" task="{mtc_task}" />
       <SubTree
-        ID="Wait for Trajectory Approval if User Available"
+        ID="wait_for_trajectory_approval_if_user_available"
         _collapsed="false"
         solution="{mtc_solution}"
         cartesian_path_links="grasp_link"
       />
-      <SubTree ID="Execute MTC Solution" solution="{mtc_solution}" />
-      <SubTree ID="Close Gripper" _collapsed="true" />
+      <SubTree ID="execute_mtc_solution" solution="{mtc_solution}" />
+      <SubTree ID="close_gripper" _collapsed="true" />
       <Action
         ID="CreatePoseStamped"
         reference_frame="grasp_link"
@@ -96,10 +96,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick from Pose With Approval">
+    <SubTree ID="pick_from_pose_with_approval">
       <MetadataFields>
         <Metadata subcategory="Manipulation" />
         <Metadata runnable="false" />
+        <Metadata display_name="Pick from Pose With Approval" />
       </MetadataFields>
       <inout_port name="approach_distance" default="0.1" />
       <inout_port name="grasp_pose" default="{grasp_pose}" />

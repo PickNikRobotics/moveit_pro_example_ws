@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="ML Segment Bottles from File">
+<root BTCPP_format="4" main_tree_to_execute="ml_segment_bottles_from_file">
   <BehaviorTree
-    ID="ML Segment Bottles from File"
+    ID="ml_segment_bottles_from_file"
     _description="Loads image of lab from file and uses SAM3 to find bottles. Useful when you want to file tune or experiment is exemplars before testing in robot scene."
     _favorite="false"
   >
@@ -29,10 +29,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="ML Segment Bottles from File">
+    <SubTree ID="ml_segment_bottles_from_file">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="ML Segment Bottles from File" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

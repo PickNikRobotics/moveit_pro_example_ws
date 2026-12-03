@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move Left Home">
+<root BTCPP_format="4" main_tree_to_execute="move_left_home">
   <!--//////////-->
   <BehaviorTree
-    ID="Move Left Home"
+    ID="move_left_home"
     _description="Move the left arm to the home position"
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         controller_action_server="/left_jtac/follow_joint_trajectory"
         controller_names="left_jtac"
@@ -18,10 +18,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move Left Home">
+    <SubTree ID="move_left_home">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Move Left Home" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Plan Block Transfer">
+<root BTCPP_format="4" main_tree_to_execute="plan_block_transfer">
   <BehaviorTree
-    ID="Plan Block Transfer"
+    ID="plan_block_transfer"
     _description="Plans approach, grasp, lift and a clearance-first carry together so the grasp IK branch can complete the transfer. Returns separate pickup and carry solutions for gripper closure between them."
   >
     <Control ID="Sequence" name="Plan block transfer">
@@ -203,10 +203,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Plan Block Transfer">
+    <SubTree ID="plan_block_transfer">
       <MetadataFields>
         <Metadata subcategory="Motion - Task Planning" />
         <Metadata runnable="false" />
+        <Metadata display_name="Plan Block Transfer" />
       </MetadataFields>
       <input_port name="approach_pose" type="geometry_msgs::msg::PoseStamped" />
       <input_port name="planning_group" type="std::string" />

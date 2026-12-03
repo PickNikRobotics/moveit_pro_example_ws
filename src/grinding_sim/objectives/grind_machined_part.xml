@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Grind Machined Part">
+<root BTCPP_format="4" main_tree_to_execute="grind_machined_part">
   <!--//////////-->
-  <BehaviorTree ID="Grind Machined Part" _description="" _favorite="true">
+  <BehaviorTree ID="grind_machined_part" _description="" _favorite="true">
     <Control ID="Sequence" name="TopLevelSequence">
       <Action ID="ClearSnapshot" />
       <!--View workspace and register part-->
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
         controller_names="joint_trajectory_admittance_controller"
@@ -15,11 +15,11 @@
         name="View Workspace"
       />
       <SubTree
-        ID="Register Machined Part"
+        ID="register_machined_part"
         _collapsed="true"
         registered_pose="{registered_pose}"
       />
-      <SubTree ID="Take Snapshot" _collapsed="true" />
+      <SubTree ID="take_snapshot" _collapsed="true" />
       <!--Publish frame of registered part so we can plan in reference to it-->
       <Control ID="Fallback">
         <Decorator ID="Timeout" msec="500">
@@ -34,7 +34,7 @@
       </Control>
       <!--Move the tool to a pose near the part-->
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
         controller_names="joint_trajectory_admittance_controller"
@@ -85,7 +85,7 @@
       <Action ID="ExecuteTrajectory" />
       <!--Move away from the part after completing the grinding path-->
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
         controller_names="joint_trajectory_admittance_controller"
@@ -95,10 +95,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Grind Machined Part">
+    <SubTree ID="grind_machined_part">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Grinding" />
+        <Metadata display_name="Grind Machined Part" />
       </MetadataFields>
       <MetadataFields>
         <Metadata runnable="true" />

@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Automated Tool Changing Example">
+<root BTCPP_format="4" main_tree_to_execute="automated_tool_changing_example">
   <!--//////////-->
   <BehaviorTree
-    ID="Automated Tool Changing Example"
+    ID="automated_tool_changing_example"
     _description="Pick up the black tool, place it back, then pick up the blue tool. If a tool is already attached, it will return it to the correct holder first."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Automated Return Held Tool" _collapsed="false" />
+      <SubTree ID="automated_return_held_tool" _collapsed="false" />
       <Control ID="Sequence">
-        <SubTree ID="Reset Planning Scene" _collapsed="true" />
-        <SubTree ID="Setup Initial Planning Scene" _collapsed="true" />
+        <SubTree ID="reset_planning_scene" _collapsed="true" />
+        <SubTree ID="setup_initial_planning_scene" _collapsed="true" />
       </Control>
       <SubTree
-        ID="Automated Tool Changing Example Subtree"
+        ID="automated_tool_changing_example_subtree"
         _collapsed="false"
         pickup_tool="suction_gripper"
         tool_1_name="suction_gripper"
@@ -25,7 +25,7 @@
         tool_names="suction_gripper;inspector"
       />
       <SubTree
-        ID="Automated Tool Changing Example Subtree"
+        ID="automated_tool_changing_example_subtree"
         _collapsed="true"
         pickup_tool="inspector"
         tool_1_name="suction_gripper"
@@ -39,10 +39,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Automated Tool Changing Example">
+    <SubTree ID="automated_tool_changing_example">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Automated Tool Changing Example" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

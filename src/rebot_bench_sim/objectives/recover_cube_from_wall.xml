@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Recover Cube from Wall">
+<root BTCPP_format="4" main_tree_to_execute="recover_cube_from_wall">
   <BehaviorTree
-    ID="Recover Cube from Wall"
+    ID="recover_cube_from_wall"
     _description="Pull a cube that sits too close to the foam wall to be picked from above back into the proven stacking area: grasp it from the robot side with a low, tilted approach, carry it over the other cube to the target, set it down, and return home with the jaw closed. Every pose is reach-checked before the arm moves; a step that fails after that still ends home. Speeds come from objectives/rebot_stack_motion.yaml."
   >
     <Sequence>
       <SubTree
-        ID="reBot Stack Motion"
+        ID="rebot_stack_motion"
         joint_velocity_scale_factor="{joint_velocity_scale_factor}"
         joint_acceleration_scale_factor="{joint_acceleration_scale_factor}"
         cartesian_velocity_scale_factor="{cartesian_velocity_scale_factor}"
@@ -24,7 +24,7 @@
           <Script code="effective_support := 'rebot_red'" />
           <Script code="carried_name := 'blue cube'" />
           <SubTree
-            ID="Prepare reBot Unstack"
+            ID="prepare_rebot_unstack"
             blue_top="{cube_top}"
             red_top="{other_top}"
           />
@@ -34,19 +34,19 @@
           <Script code="effective_support := support_object" />
           <Script code="carried_name := prompt" />
           <SubTree
-            ID="Locate reBot Cube"
+            ID="locate_rebot_cube"
             prompt="{prompt}"
             mask_topic="/rebot/cube_masks"
             cube_top="{cube_top}"
           />
           <SubTree
-            ID="Locate reBot Cube"
+            ID="locate_rebot_cube"
             prompt="{other_prompt}"
             mask_topic="/rebot/cube_masks"
             cube_top="{other_top}"
           />
           <SubTree
-            ID="reBot Stack Scene"
+            ID="rebot_stack_scene"
             blue_top="{cube_top}"
             red_top="{other_top}"
           />
@@ -553,7 +553,7 @@
       <Script code="holding := false" />
       <Fallback>
         <Sequence>
-          <SubTree ID="Close Gripper" />
+          <SubTree ID="close_gripper" />
           <Action
             ID="CreateRobotState"
             joint_names="joint1;joint2;joint3;joint4;joint5;joint6;joint7"
@@ -561,13 +561,13 @@
             joint_state_msg="{commanded_state}"
           />
           <SubTree
-            ID="reBot Open Jaw"
+            ID="rebot_open_jaw"
             gripper_velocity_scale_factor="{gripper_velocity_scale_factor}"
             gripper_acceleration_scale_factor="{gripper_acceleration_scale_factor}"
             commanded_state="{commanded_state}"
           />
           <SubTree
-            ID="reBot Grasp Blue"
+            ID="rebot_grasp_blue"
             pick_hover="{pregrasp}"
             pick="{grasp}"
             lift="{lift}"
@@ -582,7 +582,7 @@
             commanded_state="{commanded_state}"
           />
           <SubTree
-            ID="reBot Move to Pose"
+            ID="rebot_move_to_pose"
             target="{carry}"
             gripper_position="2.8125"
             velocity_scale_factor="{joint_velocity_scale_factor}"
@@ -596,7 +596,7 @@
             allow_collision="true"
           />
           <SubTree
-            ID="reBot Move Straight"
+            ID="rebot_move_straight"
             target="{place}"
             gripper_position="2.8125"
             velocity_scale_factor="{cartesian_velocity_scale_factor}"
@@ -604,7 +604,7 @@
             commanded_state="{commanded_state}"
           />
           <SubTree
-            ID="reBot Release and Retreat"
+            ID="rebot_release_and_retreat"
             place_hover="{retreat}"
             holding="{holding}"
             joint_velocity_scale_factor="{joint_velocity_scale_factor}"
@@ -615,12 +615,12 @@
             gripper_acceleration_scale_factor="{gripper_acceleration_scale_factor}"
             commanded_state="{commanded_state}"
           />
-          <SubTree ID="Close Gripper" />
+          <SubTree ID="close_gripper" />
         </Sequence>
         <!-- Any failed step after motion starts ends home; the Objective still fails. -->
         <Sequence>
           <SubTree
-            ID="reBot Recover Home"
+            ID="rebot_recover_home"
             holding="{holding}"
             velocity_scale_factor="{joint_velocity_scale_factor}"
             acceleration_scale_factor="{joint_acceleration_scale_factor}"
@@ -632,10 +632,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Recover Cube from Wall">
+    <SubTree ID="recover_cube_from_wall">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="Recover Cube from Wall" />
       </MetadataFields>
       <input_port name="prompt" default="red cube" type="std::string">
         The cube to pull back from the wall.

@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Stitch Multiple Point Clouds Together"
+  main_tree_to_execute="stitch_multiple_point_clouds_together"
 >
   <BehaviorTree
-    ID="Stitch Multiple Point Clouds Together"
+    ID="stitch_multiple_point_clouds_together"
     _description="Multi-view inspection routine: Captures images and point clouds from multiple viewpoints for 3D reconstruction or quality inspection"
     _favorite="false"
   >
     <Control ID="Sequence">
       <!--Initialize visualization and point cloud vector-->
-      <SubTree ID="Clear Snapshot" />
+      <SubTree ID="clear_snapshot" />
       <Action ID="SwitchUIPrimaryView" primary_view_name="Visualization" />
       <!--Initialize empty point cloud vector-->
       <Action ID="Script" code="cloud_count := 0" />
@@ -113,7 +113,7 @@
             solution="{move_solution}"
             task="{move_task}"
           />
-          <SubTree ID="Execute MTC Solution" solution="{move_solution}" />
+          <SubTree ID="execute_mtc_solution" solution="{move_solution}" />
           <!--Visualize current inspection point-->
           <Action
             ID="VisualizePose"
@@ -192,20 +192,21 @@
         solution="{replay_solution}"
         task="{replay_task}"
       />
-      <SubTree ID="Execute MTC Solution" solution="{replay_solution}" />
+      <SubTree ID="execute_mtc_solution" solution="{replay_solution}" />
       <!--Return to home position-->
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         waypoint_name="Look at Table"
         joint_group_name="manipulator"
       />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Stitch Multiple Point Clouds Together">
+    <SubTree ID="stitch_multiple_point_clouds_together">
       <MetadataFields>
         <Metadata subcategory="Application - Basic Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Stitch Multiple Point Clouds Together" />
       </MetadataFields>
       <!--Output ports-->
       <inout_port name="current_cloud" default="{current_cloud}" />

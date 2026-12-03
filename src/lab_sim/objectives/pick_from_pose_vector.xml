@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick from Pose Vector">
+<root BTCPP_format="4" main_tree_to_execute="pick_from_pose_vector">
   <!--//////////-->
   <BehaviorTree
-    ID="Pick from Pose Vector"
+    ID="pick_from_pose_vector"
     _description="Takes a vector of yaw-equivalent grasp poses. MTC's BatchPoseIK computes IK for each, and RRT-Connect picks the one closest in joint space, avoiding wrist pirouettes for rotationally-symmetric grasps."
     _favorite="false"
   >
@@ -51,8 +51,8 @@
         task="{mtc_task}"
       />
       <Action ID="PlanMTCTask" solution="{mtc_solution}" task="{mtc_task}" />
-      <SubTree ID="Execute MTC Solution" solution="{mtc_solution}" />
-      <SubTree ID="Close Gripper" _collapsed="true" />
+      <SubTree ID="execute_mtc_solution" solution="{mtc_solution}" />
+      <SubTree ID="close_gripper" _collapsed="true" />
       <Action
         ID="CreatePoseStamped"
         reference_frame="grasp_link"
@@ -83,10 +83,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick from Pose Vector">
+    <SubTree ID="pick_from_pose_vector">
       <MetadataFields>
         <Metadata subcategory="Manipulation" />
         <Metadata runnable="false" />
+        <Metadata display_name="Pick from Pose Vector" />
       </MetadataFields>
       <inout_port name="approach_distance" default="0.1" />
       <inout_port name="grasp_poses" default="{grasp_poses}" />

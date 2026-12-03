@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Reachability Analysis - blocks">
+<root BTCPP_format="4" main_tree_to_execute="reachability_analysis_-_blocks">
   <!--//////////-->
   <BehaviorTree
-    ID="Reachability Analysis - blocks"
+    ID="reachability_analysis_-_blocks"
     _description="An example of performing reachability analysis for an overhead picking task."
     _favorite="true"
   >
@@ -13,8 +13,8 @@
         message="Some of the poses in this objective are unreachable, and planning will fail. A warning with instructions how to continue will appear here"
       />
       <Control ID="Sequence" name="Add visualization from scene camera">
-        <SubTree ID="Clear Snapshot" _collapsed="true" />
-        <SubTree ID="Take Snapshot" _collapsed="true" />
+        <SubTree ID="clear_snapshot" _collapsed="true" />
+        <SubTree ID="take_snapshot" _collapsed="true" />
       </Control>
       <Action
         ID="CreatePoseStamped"
@@ -25,7 +25,7 @@
         name="Pose to make a grid of reachability poses from"
       />
       <SubTree
-        ID="Reachability Analysis for plane"
+        ID="reachability_analysis_for_plane"
         _collapsed="true"
         approach_translation="0;0;-0.1"
         end_effector_joint_group="fanuc_ee"
@@ -47,10 +47,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Reachability Analysis - blocks">
+    <SubTree ID="reachability_analysis_-_blocks">
       <MetadataFields>
         <Metadata subcategory="Reachability" />
         <Metadata runnable="true" />
+        <Metadata display_name="Reachability Analysis - blocks" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

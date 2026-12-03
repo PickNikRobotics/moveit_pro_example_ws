@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Live Surface Coverage Demo">
+<root BTCPP_format="4" main_tree_to_execute="live_surface_coverage_demo">
   <BehaviorTree
-    ID="Live Surface Coverage Demo"
+    ID="live_surface_coverage_demo"
     _description="Watch the treated surface fill in while the tool sweeps, recorded from where the tool actually goes."
   >
     <Control ID="Sequence" name="root">
@@ -10,7 +10,7 @@
            0.5 rad path tolerance can abort a sweep when the simulator falls behind realtime. Naming
            plain JTC on every motion avoids the aborts but more than doubles the run on a lagging
            simulator, past the integration test's budget, so the tolerance is lived with instead. -->
-      <SubTree ID="Close Gripper" _collapsed="true" />
+      <SubTree ID="close_gripper" _collapsed="true" />
 
       <!-- 180 deg about the optical X axis points the reference +Z back toward the camera, which is
            the outward surface normal GenerateSurfaceCoveragePath assumes. -->
@@ -21,8 +21,8 @@
         pose_stamped="{region_reference_pose}"
       />
 
-      <SubTree ID="Move to Waypoint" waypoint_name="Look at Table" />
-      <SubTree ID="Get Fresh Point Cloud" point_cloud="{point_cloud}" />
+      <SubTree ID="move_to_waypoint" waypoint_name="Look at Table" />
+      <SubTree ID="get_fresh_point_cloud" point_cloud="{point_cloud}" />
       <Action
         ID="CreatePoseStamped"
         reference_frame="wrist_camera_optical_frame"
@@ -82,14 +82,15 @@
       </Control>
 
       <Action ID="LogMessage" message="Live coverage recorded." />
-      <SubTree ID="Move to Waypoint" waypoint_name="Home" />
+      <SubTree ID="move_to_waypoint" waypoint_name="Home" />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Live Surface Coverage Demo">
+    <SubTree ID="live_surface_coverage_demo">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="Live Surface Coverage Demo" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

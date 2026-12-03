@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="MPC Pose Tracking Dynamic Point Cloud Avoidance with Sphere Down Sample"
+  main_tree_to_execute="mpc_pose_tracking_dynamic_point_cloud_avoidance_with_sphere_down_sample"
 >
   <BehaviorTree
-    ID="MPC Pose Tracking Dynamic Point Cloud Avoidance with Sphere Down Sample"
+    ID="mpc_pose_tracking_dynamic_point_cloud_avoidance_with_sphere_down_sample"
     _description="Example of end effector avoiding a moving point cloud that is down-sampled with spheres."
     _favorite="false"
   >
     <Control ID="Sequence">
-      <SubTree ID="Clear Snapshot" _collapsed="true" />
+      <SubTree ID="clear_snapshot" _collapsed="true" />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="Home"
         joint_group_name="manipulator"
       />
-      <SubTree ID="Create PCL Poses Vector" _collapsed="true" />
+      <SubTree ID="create_pcl_poses_vector" _collapsed="true" />
       <SubTree
         ID="ComputeLinkPoseFromWaypoint"
         _collapsed="true"
@@ -143,11 +143,14 @@
   </BehaviorTree>
   <TreeNodesModel>
     <SubTree
-      ID="MPC Pose Tracking Dynamic Point Cloud Avoidance with Sphere Down Sample"
+      ID="mpc_pose_tracking_dynamic_point_cloud_avoidance_with_sphere_down_sample"
     >
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - MPC Examples" />
+        <Metadata
+          display_name="MPC Pose Tracking Dynamic Point Cloud Avoidance with Sphere Down Sample"
+        />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

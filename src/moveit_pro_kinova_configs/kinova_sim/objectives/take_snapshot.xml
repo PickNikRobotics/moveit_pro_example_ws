@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Take Snapshot">
+<root BTCPP_format="4" main_tree_to_execute="take_snapshot">
   <!--//////////-->
   <BehaviorTree
-    ID="Take Snapshot"
+    ID="take_snapshot"
     _description="Take a pointcloud snapshot of the scene with a depth camera"
     _favorite="true"
   >
@@ -14,9 +14,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Take Snapshot">
+    <SubTree ID="take_snapshot">
       <MetadataFields>
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="Take Snapshot" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

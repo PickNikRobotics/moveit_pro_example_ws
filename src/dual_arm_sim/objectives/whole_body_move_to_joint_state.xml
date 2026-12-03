@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Whole Body Move to Joint State">
+<root BTCPP_format="4" main_tree_to_execute="whole_body_move_to_joint_state">
   <!-- body_jtc runs the plan, base_pid drives the planar joints; JTAC and base_jgvc come back after, also on failure. -->
   <BehaviorTree
-    ID="Whole Body Move to Joint State"
+    ID="whole_body_move_to_joint_state"
     _description="Plan and execute one motion of the base, the spine and the arms to a joint state, then hand the robot back to the arm controller and Nav2's base controller"
     _favorite="false"
   >
     <Control ID="Sequence">
       <Control ID="Fallback">
         <SubTree
-          ID="Move to Joint State"
+          ID="move_to_joint_state"
           _collapsed="true"
           target_joint_state="{target_joint_state}"
           joint_group_name="{joint_group_name}"
@@ -33,10 +33,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Whole Body Move to Joint State">
+    <SubTree ID="whole_body_move_to_joint_state">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Whole Body Move to Joint State" />
       </MetadataFields>
       <input_port
         name="target_joint_state"

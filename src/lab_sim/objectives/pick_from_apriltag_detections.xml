@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick from AprilTag Detections">
+<root BTCPP_format="4" main_tree_to_execute="pick_from_apriltag_detections">
   <BehaviorTree
-    ID="Pick from AprilTag Detections"
+    ID="pick_from_apriltag_detections"
     _description="Selects the first AprilTag detection, transforms its pose, and picks the labeled object."
   >
     <Control ID="Sequence" name="Pick from AprilTag Detections">
@@ -39,7 +39,7 @@
         pose="{offset_pose}"
       />
       <SubTree
-        ID="Pick from Pose"
+        ID="pick_from_pose"
         _collapsed="true"
         grasp_pose="{offset_pose}"
         approach_distance="0.1"
@@ -48,10 +48,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick from AprilTag Detections">
+    <SubTree ID="pick_from_apriltag_detections">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="AprilTag" />
+        <Metadata display_name="Pick from AprilTag Detections" />
       </MetadataFields>
       <inout_port name="detections" default="{detections}" />
     </SubTree>

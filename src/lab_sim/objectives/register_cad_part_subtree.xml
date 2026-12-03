@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Register CAD Part Subtree">
+<root BTCPP_format="4" main_tree_to_execute="register_cad_part_subtree">
   <BehaviorTree
-    ID="Register CAD Part Subtree"
+    ID="register_cad_part_subtree"
     _description="Load an STL from disk and use registration to align the pointcloud with a matching shape in the environment. Return the pose of the object in the world frame."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <Action ID="ClearSnapshot" />
-      <SubTree ID="Look at Table" _collapsed="true" />
+      <SubTree ID="look_at_table" _collapsed="true" />
       <Action
         ID="CreatePoseStamped"
         position_xyz="-0.15;.5;0.7"
@@ -35,7 +35,7 @@
         output_cloud="{red_cloud}"
       />
       <SubTree
-        ID="Fuse Multiple Views Subtree"
+        ID="fuse_multiple_views_subtree"
         _collapsed="true"
         merged_cloud="{wrist_point_cloud}"
         waypoint1="Look at Objects - Right"
@@ -120,10 +120,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Register CAD Part Subtree">
+    <SubTree ID="register_cad_part_subtree">
       <MetadataFields>
         <Metadata subcategory="Perception - 3D Point Cloud" />
         <Metadata runnable="false" />
+        <Metadata display_name="Register CAD Part Subtree" />
       </MetadataFields>
       <inout_port name="grasp_pose" default="{grasp_pose}" />
     </SubTree>

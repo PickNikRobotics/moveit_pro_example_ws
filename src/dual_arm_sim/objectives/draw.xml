@@ -83,7 +83,7 @@
         />
         <Action ID="PlanMTCTask" task="{mtc_task}" solution="{mtc_solution}" />
         <SubTree
-          ID="Execute MTC Solution"
+          ID="execute_mtc_solution"
           _collapsed="true"
           controller_names="{controller_name}"
           controller_action_name="{execute_follow_joint_trajectory_action_name}"

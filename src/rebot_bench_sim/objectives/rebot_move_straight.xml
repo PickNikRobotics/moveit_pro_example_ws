@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Move Straight">
+<root BTCPP_format="4" main_tree_to_execute="rebot_move_straight">
   <BehaviorTree
-    ID="reBot Move Straight"
+    ID="rebot_move_straight"
     _description="Plan from the current measured state, hold the preceding gripper command, collision-check all seven joints, and execute."
   >
     <Sequence>
@@ -65,10 +65,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Move Straight">
+    <SubTree ID="rebot_move_straight">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Move Straight" />
       </MetadataFields>
       <input_port name="target" type="geometry_msgs::msg::PoseStamped" />
       <input_port name="gripper_position" type="double">

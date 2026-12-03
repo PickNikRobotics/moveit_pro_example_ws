@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move reBot to Waypoint">
+<root BTCPP_format="4" main_tree_to_execute="move_rebot_to_waypoint">
   <BehaviorTree
-    ID="Move reBot to Waypoint"
+    ID="move_rebot_to_waypoint"
     _description="Plan and execute a simulated reBot arm waypoint."
     _favorite="true"
   >
     <SubTree
-      ID="Move to Waypoint"
+      ID="move_to_waypoint"
       _collapsed="true"
       waypoint_name="{waypoint_name}"
       joint_group_name="manipulator"
@@ -21,10 +21,11 @@
     />
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move reBot to Waypoint">
+    <SubTree ID="move_rebot_to_waypoint">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="Move reBot to Waypoint" />
       </MetadataFields>
       <input_port name="waypoint_name" default="Raised" type="std::string">
         Named reBot waypoint.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Get AprilTag Pose from Image">
+<root BTCPP_format="4" main_tree_to_execute="get_apriltag_pose_from_image">
   <BehaviorTree
-    ID="Get AprilTag Pose from Image"
+    ID="get_apriltag_pose_from_image"
     _description="Takes an image snapshot from the wrist camera and attempts to detect an april tag for pose estimation."
     _favorite="false"
   >
@@ -36,10 +36,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Get AprilTag Pose from Image">
+    <SubTree ID="get_apriltag_pose_from_image">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Perception - 2D Image" />
+        <Metadata display_name="Get AprilTag Pose from Image" />
       </MetadataFields>
       <inout_port name="camera_info" default="{camera_info}" />
       <inout_port name="detection_pose" default="{detection_pose}" />

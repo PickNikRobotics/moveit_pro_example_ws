@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Generate Graspable Object">
+<root BTCPP_format="4" main_tree_to_execute="generate_graspable_object">
   <!--//////////-->
   <BehaviorTree
-    ID="Generate Graspable Object"
+    ID="generate_graspable_object"
     _description="Captures a point cloud and requests the user to click on one object in the image to be segmented. The point cloud is then filtered only to include the selected objects, and grasp objects are generated."
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Take Scene Camera Snapshot" _collapsed="true" />
-      <SubTree ID="Open Gripper" _collapsed="true" />
+      <SubTree ID="take_scene_camera_snapshot" _collapsed="true" />
+      <SubTree ID="open_gripper" _collapsed="true" />
       <Action
         ID="GetImage"
         message_out="{image}"
@@ -21,7 +21,7 @@
         pixel_coords="{pixel_coords}"
         view_name="/scene_camera/color"
       />
-      <SubTree ID="Move to Waypoint" _collapsed="true" waypoint_name="Home" />
+      <SubTree ID="move_to_waypoint" _collapsed="true" waypoint_name="Home" />
       <Action
         ID="GetMasks2DFromPointQuery"
         image="{image}"
@@ -118,10 +118,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Generate Graspable Object">
+    <SubTree ID="generate_graspable_object">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="Generate Graspable Object" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

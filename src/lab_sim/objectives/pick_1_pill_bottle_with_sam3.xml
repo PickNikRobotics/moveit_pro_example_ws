@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick 1 Pill Bottle with SAM3">
+<root BTCPP_format="4" main_tree_to_execute="pick_1_pill_bottle_with_sam3">
   <BehaviorTree
-    ID="Pick 1 Pill Bottle with SAM3"
+    ID="pick_1_pill_bottle_with_sam3"
     _description="Single-bottle version of Pick All Pill Bottles. Uses SAM3 text-prompt segmentation seeded into an ICP fit, then picks one bottle and drops it in the tray via a Cartesian up-over-down drop."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence" _collapsed="false">
-      <SubTree ID="Open Gripper" _collapsed="true" />
+      <SubTree ID="open_gripper" _collapsed="true" />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         name="Look at pill bottles"
         _collapsed="true"
         joint_group_name="manipulator"
@@ -28,12 +28,12 @@
         name="Let arm settle at look pose"
         delay_duration="1.0"
       />
-      <SubTree ID="Add Table to Planning Scene" _collapsed="true" />
+      <SubTree ID="add_table_to_planning_scene" _collapsed="true" />
       <!--Perception: SAM3 segments a bottle, derives an ICP seed from the
            mask centroid, and fits the bottle CAD model to the masked cloud
            via ICP. Output is a world-frame grasp pose at the bottle cap.-->
       <SubTree
-        ID="Get Bottle Grasp via ICP Subtree"
+        ID="get_bottle_grasp_via_icp_subtree"
         name="Get grasp pose for a pill bottle"
         _collapsed="true"
         camera_image_topic="/wrist_camera/color"
@@ -55,14 +55,14 @@
         marker_text="grasp_pose"
       />
       <SubTree
-        ID="Fan Pose About Tool-Z Subtree"
+        ID="fan_pose_about_tool-z_subtree"
         name="Build yaw-variant grasp poses"
         _collapsed="true"
         input_pose="{output_grasp}"
         output_pose_vector="{grasp_pose_vector}"
       />
       <SubTree
-        ID="Pick from Pose Vector"
+        ID="pick_from_pose_vector"
         name="Pick up pill bottle"
         _collapsed="true"
         approach_distance="0.1"
@@ -172,15 +172,16 @@
           controller_action_name="/joint_trajectory_admittance_controller/follow_joint_trajectory"
           execution_pipeline="jtac"
         />
-        <SubTree ID="Open Gripper" _collapsed="true" />
+        <SubTree ID="open_gripper" _collapsed="true" />
       </Control>
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick 1 Pill Bottle with SAM3">
+    <SubTree ID="pick_1_pill_bottle_with_sam3">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="Pick 1 Pill Bottle with SAM3" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,7 +1,7 @@
-<root BTCPP_format="4" main_tree_to_execute="Take Wrist Camera Snapshot">
+<root BTCPP_format="4" main_tree_to_execute="take_wrist_camera_snapshot">
   <!--//////////-->
   <BehaviorTree
-    ID="Take Wrist Camera Snapshot"
+    ID="take_wrist_camera_snapshot"
     _description="Capture a point cloud snapshot of the wrist camera and send it to the UI"
     _favorite="false"
   >
@@ -12,9 +12,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Take Wrist Camera Snapshot">
+    <SubTree ID="take_wrist_camera_snapshot">
       <MetadataFields>
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="Take Wrist Camera Snapshot" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

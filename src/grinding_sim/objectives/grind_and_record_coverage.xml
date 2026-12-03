@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Grind and Record Coverage">
+<root BTCPP_format="4" main_tree_to_execute="grind_and_record_coverage">
   <BehaviorTree
-    ID="Grind and Record Coverage"
+    ID="grind_and_record_coverage"
     _description="Grind the machined part and watch the ground surface fill in on the 3D view while the tool works, recorded from where the tool actually went."
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <Action ID="ClearSnapshot" />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
         controller_names="joint_trajectory_admittance_controller"
@@ -16,7 +16,7 @@
         name="View Workspace"
       />
       <SubTree
-        ID="Register Machined Part"
+        ID="register_machined_part"
         _collapsed="true"
         registered_pose="{registered_pose}"
       />
@@ -49,7 +49,7 @@
       </Control>
 
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
         controller_names="joint_trajectory_admittance_controller"
@@ -97,7 +97,7 @@
 
       <Action ID="LogMessage" message="Ground surface recorded." />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
         controller_names="joint_trajectory_admittance_controller"
@@ -107,10 +107,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Grind and Record Coverage">
+    <SubTree ID="grind_and_record_coverage">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Grinding" />
+        <Metadata display_name="Grind and Record Coverage" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

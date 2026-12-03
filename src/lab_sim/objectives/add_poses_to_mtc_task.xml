@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Add Poses to MTC Task">
+<root BTCPP_format="4" main_tree_to_execute="add_poses_to_mtc_task">
   <!--//////////-->
   <BehaviorTree
-    ID="Add Poses to MTC Task"
+    ID="add_poses_to_mtc_task"
     _description="Initializes a new MTC task with the current state and adds a sequence of target poses."
     _favorite="false"
   >
@@ -45,10 +45,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Add Poses to MTC Task">
+    <SubTree ID="add_poses_to_mtc_task">
       <MetadataFields>
         <Metadata subcategory="Motion - Task Planning" />
         <Metadata runnable="false" />
+        <Metadata display_name="Add Poses to MTC Task" />
       </MetadataFields>
       <inout_port name="ik_frame" default="grasp_link" />
       <inout_port name="mtc_task" default="{mtc_task}" />

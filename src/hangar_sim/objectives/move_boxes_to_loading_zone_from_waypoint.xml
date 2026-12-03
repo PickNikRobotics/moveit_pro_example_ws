@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Move Boxes to Loading Zone Start from Waypoint"
+  main_tree_to_execute="move_boxes_to_loading_zone_start_from_waypoint"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Move Boxes to Loading Zone Start from Waypoint"
+    ID="move_boxes_to_loading_zone_start_from_waypoint"
     _description="Move boxes to loading zone from waypoint"
     waypoint_name="View Boxes"
     place_pose="{place_pose}"
@@ -36,7 +36,7 @@
         gripper_command_action_name="/vacuum_gripper/gripper_cmd"
       />
       <SubTree
-        ID="Move to Waypoint (JTC)"
+        ID="move_to_waypoint_jtc"
         _collapsed="true"
         acceleration_scale_factor="1.0"
         controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
@@ -47,7 +47,7 @@
         waypoint_name="{waypoint_name}"
         seed="0"
       />
-      <SubTree ID="Clear Snapshot" _collapsed="false" />
+      <SubTree ID="clear_snapshot" _collapsed="false" />
       <Decorator ID="Delay" delay_msec="2000">
         <Action
           ID="GetPointCloud"
@@ -435,7 +435,7 @@
                           task="{task}"
                         />
                         <SubTree
-                          ID="Execute MTC Solution (JTC)"
+                          ID="execute_mtc_solution_jtc"
                           solution="{solution}"
                           goal_duration_tolerance="-1.0"
                         />
@@ -559,7 +559,7 @@
                     <Control ID="Fallback">
                       <Control ID="Sequence">
                         <SubTree
-                          ID="Move to Pose No Preview"
+                          ID="move_to_pose_no_preview"
                           _collapsed="true"
                           target_pose="{place_pose}"
                         />
@@ -615,10 +615,13 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move Boxes to Loading Zone Start from Waypoint">
+    <SubTree ID="move_boxes_to_loading_zone_start_from_waypoint">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata
+          display_name="Move Boxes to Loading Zone Start from Waypoint"
+        />
       </MetadataFields>
       <input_port
         name="confidence_threshold"

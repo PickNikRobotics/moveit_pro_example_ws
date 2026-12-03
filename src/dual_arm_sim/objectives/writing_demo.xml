@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Writing Demo">
+<root BTCPP_format="4" main_tree_to_execute="writing_demo">
   <!--//////////-->
   <BehaviorTree
-    ID="Writing Demo"
+    ID="writing_demo"
     _description="Pick up a pen, draw a text on a flat surface, and place the pen back."
     _favorite="true"
   >
     <Control ID="Sequence">
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
         controller_names="joint_trajectory_admittance_controller"
@@ -33,19 +33,19 @@
       <Decorator ID="Repeat" num_cycles="-1">
         <Control ID="Sequence" name="TopLevelSequence">
           <SubTree
-            ID="Draw and Wipe"
+            ID="draw_and_wipe"
             _collapsed="false"
             file_path="moveit_pro.yaml"
             center="{pose_stamped}"
           />
           <SubTree
-            ID="Draw and Wipe"
+            ID="draw_and_wipe"
             _collapsed="true"
             file_path="loves.yaml"
             center="{pose_stamped}"
           />
           <SubTree
-            ID="Draw and Wipe"
+            ID="draw_and_wipe"
             _collapsed="true"
             file_path="franka.yaml"
             center="{pose_stamped}"
@@ -55,10 +55,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Writing Demo">
+    <SubTree ID="writing_demo">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Writing Demo" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

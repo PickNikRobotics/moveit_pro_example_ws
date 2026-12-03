@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Calibrate Wrist Camera Intrinsics">
+<root BTCPP_format="4" main_tree_to_execute="calibrate_wrist_camera_intrinsics">
   <!--//////////-->
   <BehaviorTree
-    ID="Calibrate Wrist Camera Intrinsics"
+    ID="calibrate_wrist_camera_intrinsics"
     _description="Calibrate the intrinsics of the wrist camera at the intrinsic waypoints and check them against the intrinsics the camera publishes. Run Generate Intrinsic Calibration Waypoints first. See the Camera Calibration guide at https://docs.picknik.ai/how_to/robotics_applications/camera_calibration/."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Calibrate Camera Intrinsics"
+        ID="calibrate_camera_intrinsics"
         _collapsed="true"
         use_waypoints="true"
         image_topic="/wrist_camera/color"
@@ -22,10 +22,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Calibrate Wrist Camera Intrinsics">
+    <SubTree ID="calibrate_wrist_camera_intrinsics">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - Camera Calibration" />
+        <Metadata display_name="Calibrate Wrist Camera Intrinsics" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

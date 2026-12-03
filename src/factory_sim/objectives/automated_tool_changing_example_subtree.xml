@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Automated Tool Changing Example Subtree"
+  main_tree_to_execute="automated_tool_changing_example_subtree"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Automated Tool Changing Example Subtree"
+    ID="automated_tool_changing_example_subtree"
     _description=""
     _favorite="false"
   >
@@ -26,7 +26,7 @@
         />
         <Control ID="Sequence">
           <SubTree
-            ID="Automated Return Tool Subtree"
+            ID="automated_return_tool_subtree"
             _collapsed="true"
             return_tool="{tool_name}"
             tool_1_name="{tool_1_name}"
@@ -37,7 +37,7 @@
             tool_object_name_for_tool_2_return="inspector"
           />
           <SubTree
-            ID="Automated Pickup Tool Subtree"
+            ID="automated_pickup_tool_subtree"
             _collapsed="true"
             pickup_tool="{pickup_tool}"
             tool_1_name="{tool_1_name}"
@@ -53,7 +53,7 @@
         />
       </Control>
       <SubTree
-        ID="Automated Pickup Tool Subtree"
+        ID="automated_pickup_tool_subtree"
         _collapsed="true"
         pickup_tool="{pickup_tool}"
         tool_1_name="{tool_1_name}"
@@ -64,10 +64,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Automated Tool Changing Example Subtree">
+    <SubTree ID="automated_tool_changing_example_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Automated Tool Changing Example Subtree" />
       </MetadataFields>
       <inout_port name="pickup_tool" default="" />
       <inout_port name="tool_1_name" default="" />

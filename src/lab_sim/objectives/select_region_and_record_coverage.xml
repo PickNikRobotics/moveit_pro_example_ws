@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Select Region and Record Coverage">
+<root BTCPP_format="4" main_tree_to_execute="select_region_and_record_coverage">
   <BehaviorTree
-    ID="Select Region and Record Coverage"
+    ID="select_region_and_record_coverage"
     _description="Draw a region on the wrist camera view, sweep a coverage path over it, and paint the treated surface into the 3D view."
   >
     <Control ID="Sequence" name="root">
@@ -18,11 +18,11 @@
            simulator, past the integration test's budget, so the tolerance is lived with instead. -->
 
       <!-- Close the gripper so a pointed tool, not open fingers, sweeps the surface. -->
-      <SubTree ID="Close Gripper" _collapsed="true" />
+      <SubTree ID="close_gripper" _collapsed="true" />
 
       <!-- 2. Take up the viewing pose before prompting. The operator then draws on the same view every
            run, and the sweep is planned from a configuration that can reach what they drew. -->
-      <SubTree ID="Move to Waypoint" waypoint_name="Look at Table" />
+      <SubTree ID="move_to_waypoint" waypoint_name="Look at Table" />
 
       <!-- 3. User draws a bounding box on the wrist camera image. -->
       <Action
@@ -144,7 +144,7 @@
             joint_trajectory_msg="{coverage_trajectory}"
           />
           <SubTree
-            ID="Wait for Joint Trajectory Approval"
+            ID="wait_for_joint_trajectory_approval"
             _collapsed="true"
             joint_trajectory_msg="{coverage_trajectory}"
           />
@@ -183,14 +183,15 @@
 
       <!-- Return the arm to Home. The painted surface is recorded in the world frame, so it stays put
            while the arm and its camera move away. -->
-      <SubTree ID="Move to Waypoint" waypoint_name="Home" />
+      <SubTree ID="move_to_waypoint" waypoint_name="Home" />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Select Region and Record Coverage">
+    <SubTree ID="select_region_and_record_coverage">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="Select Region and Record Coverage" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

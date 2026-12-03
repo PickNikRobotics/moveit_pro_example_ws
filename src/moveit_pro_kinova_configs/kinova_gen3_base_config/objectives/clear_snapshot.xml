@@ -1,16 +1,17 @@
 <?xml version="1.0" ?>
-<root BTCPP_format="4" main_tree_to_execute="Clear Snapshot">
+<root BTCPP_format="4" main_tree_to_execute="clear_snapshot">
   <!-- ////////// -->
   <BehaviorTree
-    ID="Clear Snapshot"
+    ID="clear_snapshot"
     _description="Clear the point cloud snapshot"
   >
     <Action ID="ClearSnapshot" />
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Clear Snapshot">
+    <SubTree ID="clear_snapshot">
       <MetadataFields>
         <Metadata subcategory="Perception - 3D Point Cloud" />
+        <Metadata display_name="Clear Snapshot" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

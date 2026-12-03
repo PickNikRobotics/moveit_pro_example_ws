@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Stack Cubes with the VLA Policy or Fail When Time Runs Out"
+  main_tree_to_execute="stack_cubes_with_the_vla_policy_or_fail_when_time_runs_out"
 >
   <!--
     The policy branch of the Objectives that end the run once the cubes are
@@ -14,7 +14,7 @@
     into this required input; this helper does not select or reload a policy.
   -->
   <BehaviorTree
-    ID="Stack Cubes with the VLA Policy or Fail When Time Runs Out"
+    ID="stack_cubes_with_the_vla_policy_or_fail_when_time_runs_out"
     _description="Runs the cube-stacking VLA policy and fails when its 300-step budget, 30 s of policy motion, runs out or the policy ends the run. It never returns SUCCESS. A check ahead of it in a ReactiveFallback, or a detector next to it under a Parallel, ends the run when the cubes are stacked."
     _favorite="false"
   >
@@ -47,7 +47,7 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Stack Cubes with the VLA Policy or Fail When Time Runs Out">
+    <SubTree ID="stack_cubes_with_the_vla_policy_or_fail_when_time_runs_out">
       <input_port
         name="policy"
         type="std::shared_ptr&lt;moveit_pro::behaviors::PolicyInterface&gt;"
@@ -57,6 +57,9 @@
       <MetadataFields>
         <Metadata subcategory="Application - VLA Examples" />
         <Metadata runnable="false" />
+        <Metadata
+          display_name="Stack Cubes with the VLA Policy or Fail When Time Runs Out"
+        />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

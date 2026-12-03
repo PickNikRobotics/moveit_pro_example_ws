@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Force Relaxation">
+<root BTCPP_format="4" main_tree_to_execute="force_relaxation">
   <BehaviorTree
-    ID="Force Relaxation"
+    ID="force_relaxation"
     _description="Relaxes the force sensed at the force/torque sensor by moving the robot tip in the direction of the sensed force."
     _favorite="false"
   >
@@ -65,10 +65,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Force Relaxation">
+    <SubTree ID="force_relaxation">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Controls" />
+        <Metadata display_name="Force Relaxation" />
       </MetadataFields>
       <inout_port name="relaxation_time_ms" default="500" />
       <inout_port name="tip_link" default="grasp_link" />

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Get Point Cloud Center Pose">
+<root BTCPP_format="4" main_tree_to_execute="get_point_cloud_center_pose">
   <!--//////////-->
   <BehaviorTree
-    ID="Get Point Cloud Center Pose"
+    ID="get_point_cloud_center_pose"
     _description="Take a Wrist Camera Snapshot and return the center pose of the point cloud"
     _favorite="false"
     input_pose="{pose_stamped}"
@@ -42,12 +42,13 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Get Point Cloud Center Pose">
+    <SubTree ID="get_point_cloud_center_pose">
       <inout_port name="input_pose" default="{pose_stamped}" />
       <inout_port name="output_pose" default="{plane_pose}" />
       <MetadataFields>
         <Metadata subcategory="Training Examples" />
         <Metadata runnable="false" />
+        <Metadata display_name="Get Point Cloud Center Pose" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

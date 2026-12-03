@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Calibrate SAM3 Mask Areas">
+<root BTCPP_format="4" main_tree_to_execute="calibrate_sam3_mask_areas">
   <!--
     Diagnostic Objective for tuning FilterMasks2DByArea thresholds.
 
@@ -20,7 +20,7 @@
     WaitForDuration node to slow down or speed up the cycle.
   -->
   <BehaviorTree
-    ID="Calibrate SAM3 Mask Areas"
+    ID="calibrate_sam3_mask_areas"
     _description="Runs SAM3 segmentation on the current wrist camera image, then cycles /masks_visualization through each detected mask labeled with its pixel area. Use to pick FilterMasks2DByArea thresholds."
     _favorite="false"
   >
@@ -96,10 +96,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Calibrate SAM3 Mask Areas">
+    <SubTree ID="calibrate_sam3_mask_areas">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="Calibrate SAM3 Mask Areas" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

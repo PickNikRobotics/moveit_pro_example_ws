@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Navigate to Demo Dock D4">
+<root BTCPP_format="4" main_tree_to_execute="navigate_to_demo_dock_d4">
   <BehaviorTree
-    ID="Navigate to Demo Dock D4"
+    ID="navigate_to_demo_dock_d4"
     _description="Drive to the virtual dock D4 at map (25, 0). Simulation only."
     _favorite="true"
   >
     <Control ID="Sequence" name="root">
-      <SubTree ID="Stow Arms for Navigation" />
+      <SubTree ID="stow_arms_for_navigation" />
       <Action ID="SwitchController" activate_controllers="base_jgvc" />
       <Action
         ID="CreatePoseStamped"
@@ -26,10 +26,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Navigate to Demo Dock D4">
+    <SubTree ID="navigate_to_demo_dock_d4">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Navigate to Demo Dock D4" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

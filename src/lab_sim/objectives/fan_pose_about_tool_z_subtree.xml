@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Fan Pose About Tool-Z Subtree">
+<root BTCPP_format="4" main_tree_to_execute="fan_pose_about_tool-z_subtree">
   <BehaviorTree
-    ID="Fan Pose About Tool-Z Subtree"
+    ID="fan_pose_about_tool-z_subtree"
     _description="Expand a single pose into a vector of four yaw-equivalent poses rotated 0/90/180/270 degrees about the tool Z axis. Useful when the object is rotationally symmetric about the gripper axis (e.g., pill bottles, cylinders) — feeding all four variants to an MTC BatchPoseIK lets the planner pick the one closest in joint space to the current arm configuration, avoiding an unnecessary wrist pirouette."
     _favorite="false"
   >
@@ -78,10 +78,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Fan Pose About Tool-Z Subtree">
+    <SubTree ID="fan_pose_about_tool-z_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Vector Handling" />
+        <Metadata display_name="Fan Pose About Tool-Z Subtree" />
       </MetadataFields>
       <inout_port name="input_pose" default="{input_pose}" />
       <inout_port name="output_pose_vector" default="{output_pose_vector}" />

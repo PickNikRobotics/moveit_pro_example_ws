@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="RRTConnect Test">
+<root BTCPP_format="4" main_tree_to_execute="rrtconnect_test">
   <!--//////////-->
   <BehaviorTree
-    ID="RRTConnect Test"
+    ID="rrtconnect_test"
     _description="A test to move between waypoints using RRTConnect"
     _favorite="true"
     _hardcoded="false"
@@ -35,9 +35,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="RRTConnect Test">
+    <SubTree ID="rrtconnect_test">
       <MetadataFields>
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="RRTConnect Test" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

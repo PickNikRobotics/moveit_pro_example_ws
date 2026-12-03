@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="April Tag Object Registration">
+<root BTCPP_format="4" main_tree_to_execute="april_tag_object_registration">
   <!--//////////-->
   <BehaviorTree
-    ID="April Tag Object Registration"
+    ID="april_tag_object_registration"
     _description="Estimate the pose of an object using ICP."
     _favorite="true"
     _hardcoded="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Move to Waypoint" waypoint_name="View Satellite" />
+      <SubTree ID="move_to_waypoint" waypoint_name="View Satellite" />
       <Action ID="ClearSnapshot" />
-      <SubTree ID="Open Gripper" _collapsed="true" />
-      <SubTree ID="Take Snapshot" _collapsed="true" />
+      <SubTree ID="open_gripper" _collapsed="true" />
+      <SubTree ID="take_snapshot" _collapsed="true" />
       <SubTree
-        ID="Sample April Tag"
+        ID="sample_april_tag"
         _collapsed="true"
         num_samples="1"
         tag_id="5"
@@ -257,13 +257,14 @@
         <Action ID="ExecuteTrajectory" />
         <Action ID="AlwaysSuccess" />
       </Control>
-      <SubTree ID="Close Gripper" _collapsed="true" />
+      <SubTree ID="close_gripper" _collapsed="true" />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="April Tag Object Registration">
+    <SubTree ID="april_tag_object_registration">
       <MetadataFields>
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="April Tag Object Registration" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

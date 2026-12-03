@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Pick Bracket Part from Jig Subtree"
+  main_tree_to_execute="pick_bracket_part_from_jig_subtree"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Pick Bracket Part from Jig Subtree"
+    ID="pick_bracket_part_from_jig_subtree"
     _description="Moves to jig approach pose and picks bracket part off of jig"
   >
     <Control ID="Sequence">
@@ -45,7 +45,7 @@
         />
         <Action ID="StopwatchBegin" timepoint="{t_exec}" />
         <SubTree
-          ID="Execute MTC Solution"
+          ID="execute_mtc_solution"
           solution="{mtc_solution}"
           goal_duration_tolerance="-1.0"
         />
@@ -54,7 +54,7 @@
           timepoint="{t_exec}"
           message="EXECUTION: move to jig approach pose"
         />
-        <SubTree ID="Activate Vacuum" _collapsed="true" />
+        <SubTree ID="activate_vacuum" _collapsed="true" />
         <Action
           ID="CreatePoseStamped"
           reference_frame="world"
@@ -114,7 +114,7 @@
         />
         <Action ID="StopwatchBegin" timepoint="{t_exec}" />
         <SubTree
-          ID="Execute MTC Solution"
+          ID="execute_mtc_solution"
           solution="{mtc_solution}"
           goal_duration_tolerance="-1.0"
         />
@@ -196,7 +196,7 @@
         />
         <Action ID="StopwatchBegin" timepoint="{t_exec}" />
         <SubTree
-          ID="Execute MTC Solution"
+          ID="execute_mtc_solution"
           solution="{mtc_solution}"
           goal_duration_tolerance="-1.0"
         />
@@ -209,10 +209,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick Bracket Part from Jig Subtree">
+    <SubTree ID="pick_bracket_part_from_jig_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Pick Bracket Part from Jig Subtree" />
       </MetadataFields>
       <inout_port name="part_name" default="{part_name}" type="std::string">
         Name to use for the part URDF attached to the suction gripper.

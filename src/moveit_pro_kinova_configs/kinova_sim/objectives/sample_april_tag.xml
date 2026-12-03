@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Sample April Tag">
+<root BTCPP_format="4" main_tree_to_execute="sample_april_tag">
   <!--//////////-->
   <BehaviorTree
-    ID="Sample April Tag"
+    ID="sample_april_tag"
     _description="Samples the pose of an AprilTag and returns the average measurement."
     _favorite="false"
   >
@@ -55,11 +55,12 @@
     </Decorator>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Sample April Tag">
+    <SubTree ID="sample_april_tag">
       <inout_port name="tag_id" default="-1" />
       <MetadataFields>
         <Metadata subcategory="Perception - Image Processing" />
         <Metadata runnable="false" />
+        <Metadata display_name="Sample April Tag" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

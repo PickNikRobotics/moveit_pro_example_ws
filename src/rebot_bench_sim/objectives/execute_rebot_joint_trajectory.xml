@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Execute reBot Joint Trajectory">
+<root BTCPP_format="4" main_tree_to_execute="execute_rebot_joint_trajectory">
   <BehaviorTree
-    ID="Execute reBot Joint Trajectory"
+    ID="execute_rebot_joint_trajectory"
     _description="Load a saved joint trajectory, check it against the current planning scene, and execute it unchanged."
   >
     <Control ID="Sequence">
@@ -33,10 +33,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Execute reBot Joint Trajectory">
+    <SubTree ID="execute_rebot_joint_trajectory">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="Execute reBot Joint Trajectory" />
       </MetadataFields>
       <input_port
         name="file_path"

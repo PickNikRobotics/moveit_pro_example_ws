@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Segment Point Cloud from Clicked Point Subtree"
+  main_tree_to_execute="segment_point_cloud_from_clicked_point_subtree"
 >
   <!--//////////-->
   <BehaviorTree
-    ID="Segment Point Cloud from Clicked Point Subtree"
+    ID="segment_point_cloud_from_clicked_point_subtree"
     _description="Captures a point cloud and requests the user to click an object in the image to be segmented. The point cloud is then filtered to only include the selected object."
     _favorite="false"
     camera_topic_name="{camera_topic_name}"
@@ -19,7 +19,7 @@
     <Control ID="Sequence">
       <Action ID="ClearSnapshot" />
       <SubTree
-        ID="Segment Image from Point Subtree"
+        ID="segment_image_from_point_subtree"
         _collapsed="true"
         model_bundle_manifest="{model_bundle_manifest}"
         runtime_id="{runtime_id}"
@@ -50,7 +50,7 @@
         masks3d="{masks3d}"
       />
       <SubTree
-        ID="Visualize Segmented Point Cloud"
+        ID="visualize_segmented_point_cloud"
         _collapsed="true"
         masks3d="{masks3d}"
         point_cloud="{point_cloud}"
@@ -58,7 +58,7 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Segment Point Cloud from Clicked Point Subtree">
+    <SubTree ID="segment_point_cloud_from_clicked_point_subtree">
       <inout_port name="camera_topic_name" default="{camera_topic_name}" />
       <inout_port
         name="model_bundle_manifest"
@@ -75,6 +75,9 @@
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Perception - ML" />
+        <Metadata
+          display_name="Segment Point Cloud from Clicked Point Subtree"
+        />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

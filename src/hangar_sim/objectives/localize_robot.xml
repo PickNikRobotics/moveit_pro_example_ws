@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Localize Robot">
+<root BTCPP_format="4" main_tree_to_execute="localize_robot">
   <!--//////////-->
   <BehaviorTree
-    ID="Localize Robot"
+    ID="localize_robot"
     _description="Re-localize the robot when its estimated position is wrong. Drag the marker to roughly where the robot actually is, with the red X axis pointing forward; height is ignored. The robot then fine-tunes the position against its lidar scans. If the scans don't match the map, the Objective fails and the previous position is restored."
     _favorite="true"
   >
@@ -86,7 +86,7 @@
         />
       </Control>
       <SubTree
-        ID="Refine Localization In Place Subtree"
+        ID="refine_localization_in_place_subtree"
         name="Refine the estimate"
         seed_pose="{initial_pose}"
         restore_pose="{restore_pose}"
@@ -94,10 +94,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Localize Robot">
+    <SubTree ID="localize_robot">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Localize Robot" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

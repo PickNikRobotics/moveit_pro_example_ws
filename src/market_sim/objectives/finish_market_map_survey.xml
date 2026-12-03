@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Finish Market Map Survey">
+<root BTCPP_format="4" main_tree_to_execute="finish_market_map_survey">
   <BehaviorTree
-    ID="Finish Market Map Survey"
+    ID="finish_market_map_survey"
     _description="Complete one ground-truth navigation survey while SLAM estimates from planar-encoder/IMU odometry. Mapping mode required."
     _favorite="false"
   >
     <Control ID="Sequence" name="Survey the store">
-      <SubTree ID="Stow Arms for Navigation" />
+      <SubTree ID="stow_arms_for_navigation" />
       <Action ID="SwitchController" activate_controllers="base_jgvc" />
       <Action
         ID="CreatePoseStamped"
@@ -356,10 +356,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Finish Market Map Survey">
+    <SubTree ID="finish_market_map_survey">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Finish Market Map Survey" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

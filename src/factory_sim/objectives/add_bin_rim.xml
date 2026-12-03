@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Add Bin Rim">
+<root BTCPP_format="4" main_tree_to_execute="add_bin_rim">
   <BehaviorTree
-    ID="Add Bin Rim"
+    ID="add_bin_rim"
     _description="Replaces the four collision boxes of a bin rim while preserving unrelated scene objects."
   >
     <Control ID="Sequence" name="Add Bin Rim">
@@ -76,10 +76,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Add Bin Rim">
+    <SubTree ID="add_bin_rim">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Motion - Planning" />
+        <Metadata display_name="Add Bin Rim" />
       </MetadataFields>
       <input_port name="bin_pose" type="geometry_msgs::msg::PoseStamped" />
       <input_port name="bin_id" type="std::string" />

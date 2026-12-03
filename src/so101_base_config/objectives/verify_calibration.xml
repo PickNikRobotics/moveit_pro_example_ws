@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Verify Calibration">
+<root BTCPP_format="4" main_tree_to_execute="verify_calibration">
   <BehaviorTree
-    ID="Verify Calibration"
+    ID="verify_calibration"
     _description="Hold the arm at URDF zero (every joint mid-travel; gripper NEAR-CLOSED) and run this to read each joint's Feetech `offset` error in servo ticks. The six numbers and the offset correction recipe are printed to the verify_calibration node's log (docker logs moveit_pro_&lt;instance&gt;-runtime-1 2&gt;&amp;1 | grep -A 7 'Verify Calibration:'), not to this Objective's log. Works on mock too: mock starts at config/initial_positions.yaml, so the errors there are that pose's radians converted to ticks."
   >
     <Control ID="Sequence" name="root">
@@ -19,10 +19,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Verify Calibration">
+    <SubTree ID="verify_calibration">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="SO-101" />
+        <Metadata display_name="Verify Calibration" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Select Region for Coverage Path">
+<root BTCPP_format="4" main_tree_to_execute="select_region_for_coverage_path">
   <BehaviorTree
-    ID="Select Region for Coverage Path"
+    ID="select_region_for_coverage_path"
     _description="Draw a box on the wrist camera, adjust it until the coverage path fits, then sweep the path over it (GetRegionFromUser demo)."
     _favorite="true"
   >
@@ -17,7 +17,7 @@
       />
 
       <!-- Close the gripper so a pointed tool, not open fingers, sweeps the surface. -->
-      <SubTree ID="Close Gripper" _collapsed="true" />
+      <SubTree ID="close_gripper" _collapsed="true" />
 
       <!-- 2. User draws a bounding box on the wrist camera image. -->
       <Action
@@ -229,7 +229,7 @@
         joint_trajectory_msg="{coverage_trajectory}"
       />
       <SubTree
-        ID="Wait for Joint Trajectory Approval"
+        ID="wait_for_joint_trajectory_approval"
         _collapsed="true"
         joint_trajectory_msg="{coverage_trajectory}"
       />
@@ -249,7 +249,7 @@
            Home needs no separate approval; the timeout bounds planning and motion. -->
       <Decorator ID="Timeout" msec="60000">
         <SubTree
-          ID="Move to Waypoint"
+          ID="move_to_waypoint"
           waypoint_name="Home"
           controller_names="joint_trajectory_controller"
           controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
@@ -260,10 +260,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Select Region for Coverage Path">
+    <SubTree ID="select_region_for_coverage_path">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="Select Region for Coverage Path" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

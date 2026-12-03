@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Register Machined Part">
+<root BTCPP_format="4" main_tree_to_execute="register_machined_part">
   <!--//////////-->
   <BehaviorTree
-    ID="Register Machined Part"
+    ID="register_machined_part"
     _description=""
     _favorite="true"
     registered_pose="{registered_pose}"
@@ -18,7 +18,7 @@
         reference_frame="world"
       />
       <SubTree
-        ID="Load Engine Block Pointcloud"
+        ID="load_engine_block_pointcloud"
         _collapsed="true"
         color="0;0;255"
         initial_pose="{guess_pose}"
@@ -74,7 +74,7 @@
         output_pose="{registered_pose}"
       />
       <SubTree
-        ID="Load Engine Block Pointcloud"
+        ID="load_engine_block_pointcloud"
         _collapsed="true"
         color="0;255;0"
         initial_pose="{registered_pose}"
@@ -96,11 +96,12 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Register Machined Part">
+    <SubTree ID="register_machined_part">
       <inout_port name="registered_pose" default="{registered_pose}" />
       <MetadataFields>
         <Metadata subcategory="Perception - 3D Point Cloud" />
         <Metadata runnable="true" />
+        <Metadata display_name="Register Machined Part" />
       </MetadataFields>
       <MetadataFields>
         <Metadata subcategory="Perception - 3D Point Cloud" />

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Push Button">
+<root BTCPP_format="4" main_tree_to_execute="push_button">
   <BehaviorTree
-    ID="Push Button"
+    ID="push_button"
     _description="An example for how to use the VFC to move with a velocity / force reference until it collides"
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Close Gripper" _collapsed="true" />
+      <SubTree ID="close_gripper" _collapsed="true" />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="VFC Start"
         joint_group_name="manipulator"
@@ -104,7 +104,7 @@
         </Control>
       </Decorator>
       <SubTree
-        ID="Force Relaxation"
+        ID="force_relaxation"
         name="Force Relaxation"
         _collapsed="true"
         relaxation_time_ms="500"
@@ -113,7 +113,7 @@
       />
       <!--Relax the arm for 500ms to just stay in contact without applying force.-->
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         joint_group_name="manipulator"
         waypoint_name="Look at Table"
@@ -127,10 +127,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Push Button">
+    <SubTree ID="push_button">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Push Button" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

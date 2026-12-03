@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Move to Pose">
+<root BTCPP_format="4" main_tree_to_execute="rebot_move_to_pose">
   <BehaviorTree
-    ID="reBot Move to Pose"
+    ID="rebot_move_to_pose"
     _description="Plan from the current measured state, hold the preceding gripper command, collision-check all seven joints, and execute. If the planner refuses the measured start, move point-to-point from the command instead."
   >
     <Sequence>
@@ -112,10 +112,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Move to Pose">
+    <SubTree ID="rebot_move_to_pose">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Move to Pose" />
       </MetadataFields>
       <input_port name="target" type="geometry_msgs::msg::PoseStamped" />
       <input_port name="gripper_position" type="double">

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Writing Demo">
+<root BTCPP_format="4" main_tree_to_execute="writing_demo">
   <!--//////////-->
   <BehaviorTree
-    ID="Writing Demo"
+    ID="writing_demo"
     _description="Pick up a pen, draw a text on a flat surface, and place the pen back."
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         acceleration_scale_factor="0.1"
         velocity_scale_factor="0.1"
@@ -16,7 +16,7 @@
         name="Move To Pen Location"
       />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         acceleration_scale_factor="0.1"
         velocity_scale_factor="0.1"
@@ -39,26 +39,26 @@
           pose="{pose_stamped}"
         />
         <SubTree
-          ID="Write Text"
+          ID="write_text"
           _collapsed="true"
           file_path="moveitpro_loves_franka.yaml"
           bottom_right_corner="{pose_stamped}"
         />
         <SubTree
-          ID="Wipe Text"
+          ID="wipe_text"
           _collapsed="true"
           bottom_right_corner="{pose_stamped}"
         />
       </Control>
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         acceleration_scale_factor="0.1"
         velocity_scale_factor="0.1"
         waypoint_name="Home"
       />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         acceleration_scale_factor="0.1"
         velocity_scale_factor="0.1"
@@ -68,10 +68,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Writing Demo">
+    <SubTree ID="writing_demo">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Writing Demo" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

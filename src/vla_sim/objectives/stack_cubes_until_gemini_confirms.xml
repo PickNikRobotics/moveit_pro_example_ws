@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Stack Cubes Until Gemini Confirms">
+<root BTCPP_format="4" main_tree_to_execute="stack_cubes_until_gemini_confirms">
   <!--
     Needs GOOGLE_GEMINI_API_KEY in the Runtime environment. Only Gemini ends
     the run as SUCCESS. If the policy run ends first, the policy Subtree logs
@@ -10,7 +10,7 @@
     attempts.
   -->
   <BehaviorTree
-    ID="Stack Cubes Until Gemini Confirms"
+    ID="stack_cubes_until_gemini_confirms"
     _description="Stack the blue cube on the green cube with the VLA policy, and end the run once Gemini answers that the blue cube is on the green one and the gripper has let go. Needs a Gemini API key. Fails if Gemini does not answer yes within 30 s of policy motion."
     _favorite="false"
   >
@@ -35,10 +35,10 @@
         gripper_command_action_name="/robotiq_gripper_controller/gripper_cmd"
         position="0.0"
       />
-      <SubTree ID="Move to Waypoint" _collapsed="true" waypoint_name="Home" />
+      <SubTree ID="move_to_waypoint" _collapsed="true" waypoint_name="Home" />
       <Control ID="Parallel" success_count="1" failure_count="1">
         <SubTree
-          ID="Stack Cubes with the VLA Policy or Fail When Time Runs Out"
+          ID="stack_cubes_with_the_vla_policy_or_fail_when_time_runs_out"
           policy="{policy}"
           _collapsed="true"
         />
@@ -51,10 +51,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Stack Cubes Until Gemini Confirms">
+    <SubTree ID="stack_cubes_until_gemini_confirms">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - VLA Examples" />
+        <Metadata display_name="Stack Cubes Until Gemini Confirms" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

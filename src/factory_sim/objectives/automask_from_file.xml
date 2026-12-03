@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Automask from File">
+<root BTCPP_format="4" main_tree_to_execute="automask_from_file">
   <BehaviorTree
-    ID="Automask from File"
+    ID="automask_from_file"
     _description="Runs automask on image of coffee cup from file."
     _favorite="false"
   >
@@ -36,13 +36,14 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Automask from File">
+    <SubTree ID="automask_from_file">
       <MetadataFields>
         <Metadata
           description="Takes pictures from two different perspectives and runs automask on each using a loop"
         />
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - ML" />
+        <Metadata display_name="Automask from File" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

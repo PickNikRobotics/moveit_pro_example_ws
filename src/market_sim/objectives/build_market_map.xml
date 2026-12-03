@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Build Market Map">
+<root BTCPP_format="4" main_tree_to_execute="build_market_map">
   <BehaviorTree
-    ID="Build Market Map"
+    ID="build_market_map"
     _description="Map D4, B2 and both adjacent aisles with two closed survey loops at normal speed. Start with MARKET_SIM_SLAM=true and MARKET_SIM_GROUND_TRUTH_NAV=true."
     _favorite="false"
   >
     <Control ID="Sequence" name="Survey the store">
-      <SubTree ID="Stow Arms for Navigation" />
+      <SubTree ID="stow_arms_for_navigation" />
       <Action ID="SwitchController" activate_controllers="base_jgvc" />
       <Action
         ID="CreatePoseStamped"
@@ -671,10 +671,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Build Market Map">
+    <SubTree ID="build_market_map">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Navigation" />
+        <Metadata display_name="Build Market Map" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

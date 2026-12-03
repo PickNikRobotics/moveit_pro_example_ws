@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Release and Retreat">
+<root BTCPP_format="4" main_tree_to_execute="rebot_release_and_retreat">
   <BehaviorTree
-    ID="reBot Release and Retreat"
+    ID="rebot_release_and_retreat"
     _description="Attempt a verified opening, then detach, retreat and return home even when the jaw stays short of open, holding the measured jaw position if it stalled. Preserve the release failure after the return home."
   >
     <Sequence>
@@ -9,7 +9,7 @@
       <Fallback>
         <Sequence>
           <SubTree
-            ID="reBot Open Jaw"
+            ID="rebot_open_jaw"
             gripper_velocity_scale_factor="{gripper_velocity_scale_factor}"
             gripper_acceleration_scale_factor="{gripper_acceleration_scale_factor}"
             commanded_state="{commanded_state}"
@@ -28,7 +28,7 @@
       <IfThenElse>
         <ScriptCondition code="release_ok" />
         <SubTree
-          ID="reBot Move Straight"
+          ID="rebot_move_straight"
           target="{place_hover}"
           gripper_position="5.25"
           velocity_scale_factor="{cartesian_velocity_scale_factor}"
@@ -103,7 +103,7 @@
         </Sequence>
       </IfThenElse>
       <SubTree
-        ID="reBot Move to Arm Waypoint"
+        ID="rebot_move_to_arm_waypoint"
         waypoint_name="Zeroed Rest"
         velocity_scale_factor="{joint_velocity_scale_factor}"
         acceleration_scale_factor="{joint_acceleration_scale_factor}"
@@ -113,10 +113,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Release and Retreat">
+    <SubTree ID="rebot_release_and_retreat">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Release and Retreat" />
       </MetadataFields>
       <input_port name="place_hover" type="geometry_msgs::msg::PoseStamped" />
       <output_port name="holding" default="{holding}" type="bool">

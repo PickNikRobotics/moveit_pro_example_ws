@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
-<root BTCPP_format="4" main_tree_to_execute="Reactivate Gripper">
+<root BTCPP_format="4" main_tree_to_execute="reactivate_gripper">
   <!-- ////////// -->
-  <BehaviorTree ID="Reactivate Gripper" _description="Reactivate the gripper">
+  <BehaviorTree ID="reactivate_gripper" _description="Reactivate the gripper">
     <Control ID="Sequence" name="root">
       <Action
         ID="CallTriggerService"
@@ -10,9 +10,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Reactivate Gripper">
+    <SubTree ID="reactivate_gripper">
       <MetadataFields>
         <Metadata subcategory="Grasping" />
+        <Metadata display_name="Reactivate Gripper" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

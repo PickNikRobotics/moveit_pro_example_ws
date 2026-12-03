@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Reset MuJoCo Sim For Navigation">
+<root BTCPP_format="4" main_tree_to_execute="reset_mujoco_sim_for_navigation">
   <BehaviorTree
-    ID="Reset MuJoCo Sim For Navigation"
+    ID="reset_mujoco_sim_for_navigation"
     _description="Reset the MuJoCo simulation to the navigation keyframe"
     _favorite="false"
   >
@@ -39,10 +39,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Reset MuJoCo Sim For Navigation">
+    <SubTree ID="reset_mujoco_sim_for_navigation">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="MuJoCo Simulation" />
+        <Metadata display_name="Reset MuJoCo Sim For Navigation" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

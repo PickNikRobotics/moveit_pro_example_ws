@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Get Collision Free Grasp Subtree">
+<root BTCPP_format="4" main_tree_to_execute="get_collision_free_grasp_subtree">
   <!--//////////-->
   <BehaviorTree
-    ID="Get Collision Free Grasp Subtree"
+    ID="get_collision_free_grasp_subtree"
     _description="Takes a set of grasp poses and returns the first collision free pose."
     _favorite="false"
   >
@@ -122,10 +122,11 @@
     </Decorator>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Get Collision Free Grasp Subtree">
+    <SubTree ID="get_collision_free_grasp_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Grasping" />
+        <Metadata display_name="Get Collision Free Grasp Subtree" />
       </MetadataFields>
       <inout_port name="input_grasps" default="{input_grasps}" />
       <inout_port name="output_grasp" default="{output_grasp}" />

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Open Jaw">
+<root BTCPP_format="4" main_tree_to_execute="rebot_open_jaw">
   <BehaviorTree
-    ID="reBot Open Jaw"
+    ID="rebot_open_jaw"
     _description="Open the jaw and confirm the measured joint7 reached at least 5.1 rad, 0.15 rad short of the open command and within the controller's 0.16 rad start tolerance. The controller can report a canceled opening as success, so a short opening is retried once and then fails."
   >
     <RetryUntilSuccessful num_attempts="2">
       <Sequence>
         <SubTree
-          ID="Move reBot Gripper"
+          ID="move_rebot_gripper"
           waypoint_name="Stack Gripper Open"
           velocity_scale_factor="{gripper_velocity_scale_factor}"
           acceleration_scale_factor="{gripper_acceleration_scale_factor}"
@@ -30,10 +30,11 @@
     </RetryUntilSuccessful>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Open Jaw">
+    <SubTree ID="rebot_open_jaw">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Open Jaw" />
       </MetadataFields>
       <input_port name="gripper_velocity_scale_factor" type="double">
         Gripper legs' planning velocity scale factor, from reBot Stack Motion.

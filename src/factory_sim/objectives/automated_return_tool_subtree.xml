@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Automated Return Tool Subtree">
+<root BTCPP_format="4" main_tree_to_execute="automated_return_tool_subtree">
   <!-- ////////// -->
   <BehaviorTree
-    ID="Automated Return Tool Subtree"
+    ID="automated_return_tool_subtree"
     _description="Subtree for returning the currently held tool to the correct holder"
   >
     <Control ID="Sequence">
@@ -13,7 +13,7 @@
           if="return_tool==tool_1_name"
         >
           <SubTree
-            ID="Place Tool in Tool Holder"
+            ID="place_tool_in_tool_holder"
             _collapsed="true"
             tool_name="{tool_1_name}"
             tool_return_site="{tool_1_return_site}"
@@ -26,7 +26,7 @@
           if="return_tool==tool_2_name"
         >
           <SubTree
-            ID="Place Tool in Tool Holder"
+            ID="place_tool_in_tool_holder"
             _collapsed="true"
             tool_name="{tool_2_name}"
             tool_return_site="{tool_2_return_site}"
@@ -44,10 +44,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Automated Return Tool Subtree">
+    <SubTree ID="automated_return_tool_subtree">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Automated Return Tool Subtree" />
       </MetadataFields>
       <inout_port name="return_tool" default="" />
       <inout_port name="tool_1_name" default="" />

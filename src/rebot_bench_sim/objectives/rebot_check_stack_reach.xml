@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Check Stack Reach">
+<root BTCPP_format="4" main_tree_to_execute="rebot_check_stack_reach">
   <BehaviorTree
-    ID="reBot Check Stack Reach"
+    ID="rebot_check_stack_reach"
     _description="Compute the pick and place poses and check each for reach. Fails, naming the cube and where it sits, when one is out of reach. No motion is executed."
   >
     <Sequence>
       <Fallback>
         <SubTree
-          ID="reBot Check Pick Reach"
+          ID="rebot_check_pick_reach"
           cube_top="{blue_top}"
           pick_hover="{pick_hover}"
           pick="{pick}"
@@ -18,7 +18,7 @@
       <Fallback>
         <Sequence>
           <SubTree
-            ID="reBot Plan Place"
+            ID="rebot_plan_place"
             support_top="{red_top}"
             place_hover="{place_hover}"
             place="{place}"
@@ -56,10 +56,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Check Stack Reach">
+    <SubTree ID="rebot_check_stack_reach">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Check Stack Reach" />
       </MetadataFields>
       <input_port name="blue_top" type="geometry_msgs::msg::PoseStamped" />
       <input_port name="red_top" type="geometry_msgs::msg::PoseStamped" />

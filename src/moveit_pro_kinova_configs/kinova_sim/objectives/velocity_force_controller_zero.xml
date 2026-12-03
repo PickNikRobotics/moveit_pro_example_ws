@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Velocity Force Controller Zero">
+<root BTCPP_format="4" main_tree_to_execute="velocity_force_controller_zero">
   <!--//////////-->
   <BehaviorTree
-    ID="Velocity Force Controller Zero"
+    ID="velocity_force_controller_zero"
     _description="Publish a zero force command to the Velocity Force Controller"
     _favorite="true"
   >
@@ -50,9 +50,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Velocity Force Controller Zero">
+    <SubTree ID="velocity_force_controller_zero">
       <MetadataFields>
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="Velocity Force Controller Zero" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

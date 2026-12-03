@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Register CAD Part">
+<root BTCPP_format="4" main_tree_to_execute="register_cad_part">
   <BehaviorTree
-    ID="Register CAD Part"
+    ID="register_cad_part"
     _description="Load an STL from disk and use registration to align the pointcloud with a matching shape in the environment"
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <Action ID="ClearSnapshot" />
-      <SubTree ID="Look at Table" _collapsed="true" />
+      <SubTree ID="look_at_table" _collapsed="true" />
       <!--Where we think the microscope is wrt the world frame, before any registration (Initial Guess Pose)-->
       <Action
         ID="CreatePoseStamped"
@@ -42,7 +42,7 @@
       <Action ID="SendPointCloudToUI" point_cloud="{red_cloud}" />
       <!--Capture a live cloud of the real microscope, reframed to the world so ICP can compare it against the red cloud.-->
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="Look at Microscope"
       />
@@ -102,10 +102,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Register CAD Part">
+    <SubTree ID="register_cad_part">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - 3D Point Cloud" />
+        <Metadata display_name="Register CAD Part" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

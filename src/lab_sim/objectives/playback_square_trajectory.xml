@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Playback Square Trajectory">
+<root BTCPP_format="4" main_tree_to_execute="playback_square_trajectory">
   <!--//////////-->
   <BehaviorTree
-    ID="Playback Square Trajectory"
+    ID="playback_square_trajectory"
     _description="Loads and plays a JointTrajectory of the end-effector moving in a square trajectory."
     _favorite="false"
   >
@@ -20,7 +20,7 @@
         time_from_reference="0.000000"
       />
       <SubTree
-        ID="Move to Joint State"
+        ID="move_to_joint_state"
         _collapsed="true"
         joint_group_name="manipulator"
         target_joint_state="{joint_state}"
@@ -29,10 +29,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Playback Square Trajectory">
+    <SubTree ID="playback_square_trajectory">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="Playback Square Trajectory" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

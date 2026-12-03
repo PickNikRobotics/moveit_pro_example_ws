@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Grasp Planning">
+<root BTCPP_format="4" main_tree_to_execute="grasp_planning">
   <!--//////////-->
   <BehaviorTree
-    ID="Grasp Planning"
+    ID="grasp_planning"
     _description="Find a feasible grasp pose out of a set of manually-defined grasp candidates, and move there"
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Clear Snapshot" _collapsed="true" />
-      <SubTree ID="Look at Table" _collapsed="true" />
+      <SubTree ID="clear_snapshot" _collapsed="true" />
+      <SubTree ID="look_at_table" _collapsed="true" />
       <!--Take a snapshot so we have a visualization of the objects to use in grasp pose correction-->
-      <SubTree ID="Take Wrist Camera Snapshot" _collapsed="true" />
-      <SubTree ID="Open Gripper" _collapsed="true" />
+      <SubTree ID="take_wrist_camera_snapshot" _collapsed="true" />
+      <SubTree ID="open_gripper" _collapsed="true" />
       <Action ID="SwitchUIPrimaryView" primary_view_name="Visualization" />
       <Control ID="Sequence">
         <!--Define and visualize two grasp candidates-->
@@ -93,19 +93,20 @@
           task="{pick_object_task}"
         />
         <SubTree
-          ID="Wait for Trajectory Approval if User Available"
+          ID="wait_for_trajectory_approval_if_user_available"
           solution="{pick_object_solution}"
           cartesian_path_links="grasp_link"
         />
-        <SubTree ID="Execute MTC Solution" solution="{pick_object_solution}" />
+        <SubTree ID="execute_mtc_solution" solution="{pick_object_solution}" />
       </Control>
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Grasp Planning">
+    <SubTree ID="grasp_planning">
       <MetadataFields>
         <Metadata subcategory="Motion - Planning" />
         <Metadata runnable="true" />
+        <Metadata display_name="Grasp Planning" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

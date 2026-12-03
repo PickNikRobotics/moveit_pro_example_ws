@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Multi-tip Path IK Example">
+<root BTCPP_format="4" main_tree_to_execute="multi-tip_path_ik_example">
   <!--//////////-->
   <BehaviorTree
-    ID="Multi-tip Path IK Example"
+    ID="multi-tip_path_ik_example"
     _description="An example of computing Path IK for two tips moving synchronously"
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Multi-tip Pose IK Example" _collapsed="true" />
+      <SubTree ID="multi-tip_pose_ik_example" _collapsed="true" />
       <Control ID="Sequence">
         <Action
           ID="CreatePoseStamped"
@@ -89,10 +89,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Multi-tip Path IK Example">
+    <SubTree ID="multi-tip_path_ik_example">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Multi-tip Path IK Example" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Check Pick Reach">
+<root BTCPP_format="4" main_tree_to_execute="rebot_check_pick_reach">
   <BehaviorTree
-    ID="reBot Check Pick Reach"
+    ID="rebot_check_pick_reach"
     _description="Compute the pick hover and pick poses for a cube and check both for collision-free inverse kinematics. Reports nothing of its own when one is out of reach. No motion is executed."
   >
     <Sequence>
@@ -78,10 +78,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Check Pick Reach">
+    <SubTree ID="rebot_check_pick_reach">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Check Pick Reach" />
       </MetadataFields>
       <input_port name="cube_top" type="geometry_msgs::msg::PoseStamped">
         Top-face centre of the cube to pick, in world.

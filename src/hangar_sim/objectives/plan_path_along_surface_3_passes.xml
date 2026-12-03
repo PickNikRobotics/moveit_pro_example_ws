@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Plan Path Along Surface 3 Passes">
+<root BTCPP_format="4" main_tree_to_execute="plan_path_along_surface_3_passes">
   <BehaviorTree
-    ID="Plan Path Along Surface 3 Passes"
+    ID="plan_path_along_surface_3_passes"
     _description="Sweep three stacked contour passes along the side of the fuselage. Generates and previews all three surface-contour markers up front, then plans, validates, and executes a Cartesian path for each pass in turn -- each pass starting where the previous one ended (a pseudo-raster). Built on the same GetContourFromPointCloudSlice perception as Plan Path Along Surface."
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint (JTC)"
+        ID="move_to_waypoint_jtc"
         _collapsed="true"
         acceleration_scale_factor="1.0"
         controller_names="joint_trajectory_controller"
@@ -258,10 +258,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Plan Path Along Surface 3 Passes">
+    <SubTree ID="plan_path_along_surface_3_passes">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Training Examples" />
+        <Metadata display_name="Plan Path Along Surface 3 Passes" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Generate Grid Pattern on Airplane">
+<root BTCPP_format="4" main_tree_to_execute="generate_grid_pattern_on_airplane">
   <!--//////////-->
   <BehaviorTree
-    ID="Generate Grid Pattern on Airplane"
+    ID="generate_grid_pattern_on_airplane"
     _description="A training example that plans and executes a coverage path with base and arm motion"
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint (JTC)"
+        ID="move_to_waypoint_jtc"
         _collapsed="true"
         acceleration_scale_factor="1.0"
         controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
@@ -67,10 +67,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Generate Grid Pattern on Airplane">
+    <SubTree ID="generate_grid_pattern_on_airplane">
       <MetadataFields>
         <Metadata subcategory="Training Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Generate Grid Pattern on Airplane" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

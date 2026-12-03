@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Plan Move To Pose">
+<root BTCPP_format="4" main_tree_to_execute="plan_move_to_pose">
   <!--//////////-->
   <BehaviorTree
-    ID="Plan Move To Pose"
+    ID="plan_move_to_pose"
     _description="Plan an MTC task, but do not execute it"
     _favorite="false"
   >
@@ -28,7 +28,7 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Plan Move To Pose">
+    <SubTree ID="plan_move_to_pose">
       <inout_port name="target_pose" default="{target_pose}" />
       <inout_port
         name="move_to_pose_solution"
@@ -37,6 +37,7 @@
       <MetadataFields>
         <Metadata subcategory="Motion - Planning" />
         <Metadata runnable="false" />
+        <Metadata display_name="Plan Move To Pose" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

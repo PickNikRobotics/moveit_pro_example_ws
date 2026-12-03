@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="Wait for Trajectory Approval if User Available"
+  main_tree_to_execute="wait_for_trajectory_approval_if_user_available"
 >
   <BehaviorTree
-    ID="Wait for Trajectory Approval if User Available"
+    ID="wait_for_trajectory_approval_if_user_available"
     _description="Preview a shared pointer to an MTC Solution object via an input data port if a user is available."
   >
     <Control ID="Fallback" name="wait_for_approval_if_user_available">
@@ -19,10 +19,13 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Wait for Trajectory Approval if User Available">
+    <SubTree ID="wait_for_trajectory_approval_if_user_available">
       <MetadataFields>
         <Metadata subcategory="User Input" />
         <Metadata runnable="false" />
+        <Metadata
+          display_name="Wait for Trajectory Approval if User Available"
+        />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

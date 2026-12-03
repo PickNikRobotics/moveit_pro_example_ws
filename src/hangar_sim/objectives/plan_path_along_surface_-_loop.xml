@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Plan Path Along Surface - Loop">
+<root BTCPP_format="4" main_tree_to_execute="plan_path_along_surface_-_loop">
   <BehaviorTree
-    ID="Plan Path Along Surface - Loop"
+    ID="plan_path_along_surface_-_loop"
     _description="Plan and execute a path following a surface"
     _favorite="true"
   >
     <Decorator ID="KeepRunningUntilFailure">
       <Control ID="Sequence" name="TopLevelSequence" _collapsed="true">
         <SubTree
-          ID="Move to Waypoint (JTC)"
+          ID="move_to_waypoint_jtc"
           _collapsed="true"
           acceleration_scale_factor="1.0"
           controller_names="joint_trajectory_controller"
@@ -109,7 +109,7 @@
           />
         </Control>
         <SubTree
-          ID="Move to Waypoint (JTC)"
+          ID="move_to_waypoint_jtc"
           _collapsed="true"
           waypoint_name="Look at Plane"
           collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
@@ -120,10 +120,11 @@
     </Decorator>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Plan Path Along Surface - Loop">
+    <SubTree ID="plan_path_along_surface_-_loop">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Training Examples" />
+        <Metadata display_name="Plan Path Along Surface - Loop" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

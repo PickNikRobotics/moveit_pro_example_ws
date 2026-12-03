@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Draw Place Spot">
+<root BTCPP_format="4" main_tree_to_execute="rebot_draw_place_spot">
   <BehaviorTree
-    ID="reBot Draw Place Spot"
+    ID="rebot_draw_place_spot"
     _description="Draw a random spot on the mat for the blue cube, clear of red, and keep it only if placing blue there and picking it up from there again both have collision-free inverse kinematics. Fails with one message when no draw qualifies. No motion is executed."
   >
     <!-- The region is the cube centre's range in world: inside the scene
@@ -29,7 +29,7 @@
             output_pose="{spot_top}"
           />
           <SubTree
-            ID="reBot Check Pick Reach"
+            ID="rebot_check_pick_reach"
             cube_top="{spot_top}"
             pick_hover="{next_pick_hover}"
             pick="{next_pick}"
@@ -44,7 +44,7 @@
             output_pose="{release_spot}"
           />
           <SubTree
-            ID="reBot Plan Place"
+            ID="rebot_plan_place"
             support_top="{release_spot}"
             place_hover="{place_hover}"
             place="{place}"
@@ -58,7 +58,7 @@
             output_pose="{raised_spot}"
           />
           <SubTree
-            ID="reBot Select Place Hover"
+            ID="rebot_select_place_hover"
             red_top="{raised_spot}"
             place_hover="{travel}"
           />
@@ -112,10 +112,11 @@
     </Fallback>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Draw Place Spot">
+    <SubTree ID="rebot_draw_place_spot">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Draw Place Spot" />
       </MetadataFields>
       <input_port name="red_top" type="geometry_msgs::msg::PoseStamped">
         Red's top face; the spot keeps clear of it and takes its yaw.

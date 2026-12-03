@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Stationary Admittance">
+<root BTCPP_format="4" main_tree_to_execute="stationary_admittance">
   <!--//////////-->
   <BehaviorTree
-    ID="Stationary Admittance"
+    ID="stationary_admittance"
     _description="Puts the arm into Cartesian admittance mode"
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         planner_interface="moveit_default"
         waypoint_name="Home"
@@ -69,10 +69,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Stationary Admittance">
+    <SubTree ID="stationary_admittance">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata display_name="Stationary Admittance" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

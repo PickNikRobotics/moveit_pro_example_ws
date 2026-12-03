@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Calibrate Scene Camera">
+<root BTCPP_format="4" main_tree_to_execute="calibrate_scene_camera">
   <!--//////////-->
   <BehaviorTree
-    ID="Calibrate Scene Camera"
+    ID="calibrate_scene_camera"
     _description="Calibrate the pose of the narrow scene camera from views of the arm board, and draw the solved camera and board poses in the 3D view. Run Generate Extrinsic Calibration Waypoints first. See the Camera Calibration guide at https://docs.picknik.ai/how_to/robotics_applications/camera_calibration/."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Calibrate Eye To Hand Camera"
+        ID="calibrate_eye_to_hand_camera"
         _collapsed="true"
         image_topic="/scene_camera_narrow/color"
         camera_info_topic="/scene_camera_narrow/camera_info"
@@ -22,10 +22,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Calibrate Scene Camera">
+    <SubTree ID="calibrate_scene_camera">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Perception - Camera Calibration" />
+        <Metadata display_name="Calibrate Scene Camera" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

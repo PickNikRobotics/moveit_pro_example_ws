@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Open Gripper">
+<root BTCPP_format="4" main_tree_to_execute="open_gripper">
   <BehaviorTree
-    ID="Open Gripper"
+    ID="open_gripper"
     _description="Open the SO-101 jaw. Teleoperation looks this Objective up by name, and without it the gripper controls silently do nothing."
   >
     <!--
@@ -13,7 +13,7 @@
     -->
     <Control ID="Sequence" name="root">
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="Gripper Open"
         joint_group_name="gripper"
@@ -29,10 +29,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Open Gripper">
+    <SubTree ID="open_gripper">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="SO-101" />
+        <Metadata display_name="Open Gripper" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

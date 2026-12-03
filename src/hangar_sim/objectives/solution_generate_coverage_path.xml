@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Solution - Generate coverage path">
+<root BTCPP_format="4" main_tree_to_execute="solution_-_generate_coverage_path">
   <!--//////////-->
   <BehaviorTree
-    ID="Solution - Generate coverage path"
+    ID="solution_-_generate_coverage_path"
     _description=""
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint (JTC)"
+        ID="move_to_waypoint_jtc"
         _collapsed="true"
         acceleration_scale_factor="1.0"
         controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
@@ -67,10 +67,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Solution - Generate coverage path">
+    <SubTree ID="solution_-_generate_coverage_path">
       <MetadataFields>
         <Metadata subcategory="Training Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Solution - Generate coverage path" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

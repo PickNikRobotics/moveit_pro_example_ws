@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Tool Attachment Example">
+<root BTCPP_format="4" main_tree_to_execute="tool_attachment_example">
   <!--//////////-->
   <BehaviorTree
-    ID="Tool Attachment Example"
+    ID="tool_attachment_example"
     _description="Attach the black tool. If a tool is already attached, it will return it to the correct holder first."
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Automated Return Held Tool" _collapsed="true" />
+      <SubTree ID="automated_return_held_tool" _collapsed="true" />
       <Control ID="Sequence">
-        <SubTree ID="Reset Planning Scene" _collapsed="true" />
-        <SubTree ID="Setup Initial Planning Scene" _collapsed="true" />
+        <SubTree ID="reset_planning_scene" _collapsed="true" />
+        <SubTree ID="setup_initial_planning_scene" _collapsed="true" />
       </Control>
       <SubTree
-        ID="Pick Up Tool from Holder"
+        ID="pick_up_tool_from_holder"
         _collapsed="true"
         tool_name="suction_gripper"
         tool_attach_site="suction_gripper_attach_site"
       />
       <Action ID="WaitForDuration" delay_duration="2" />
       <SubTree
-        ID="Place Tool in Tool Holder"
+        ID="place_tool_in_tool_holder"
         _collapsed="false"
         tool_object_name="suction_gripper"
         tool_name="suction_gripper"
@@ -29,10 +29,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Tool Attachment Example">
+    <SubTree ID="tool_attachment_example">
       <MetadataFields>
         <Metadata subcategory="Application - Advanced Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Tool Attachment Example" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

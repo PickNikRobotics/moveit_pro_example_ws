@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="reBot Check Unstacked Blue">
+<root BTCPP_format="4" main_tree_to_execute="rebot_check_unstacked_blue">
   <BehaviorTree
-    ID="reBot Check Unstacked Blue"
+    ID="rebot_check_unstacked_blue"
     _description="Confirm blue's aligned-depth upper quartile is between 25 and 75 mm above the mat. Missing, invalid or still-stacked depth fails without motion."
   >
     <Sequence>
@@ -70,10 +70,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="reBot Check Unstacked Blue">
+    <SubTree ID="rebot_check_unstacked_blue">
       <MetadataFields>
         <Metadata runnable="false" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="reBot Check Unstacked Blue" />
       </MetadataFields>
       <input_port name="cube_top" type="geometry_msgs::msg::PoseStamped" />
       <input_port

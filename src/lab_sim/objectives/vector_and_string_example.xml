@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Vector and String Example">
+<root BTCPP_format="4" main_tree_to_execute="vector_and_string_example">
   <BehaviorTree
-    ID="Vector and String Example"
+    ID="vector_and_string_example"
     _description="Showcases creating, inserting, replacing, and removing strings from a vector, as well as reading strings from file and publishing them to ROS."
     _favorite="false"
   >
@@ -139,10 +139,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Vector and String Example">
+    <SubTree ID="vector_and_string_example">
       <MetadataFields>
         <Metadata subcategory="Vector Handling" />
         <Metadata runnable="true" />
+        <Metadata display_name="Vector and String Example" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

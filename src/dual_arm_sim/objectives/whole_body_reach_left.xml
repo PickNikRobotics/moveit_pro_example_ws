@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Whole Body Reach Left">
+<root BTCPP_format="4" main_tree_to_execute="whole_body_reach_left">
   <!-- The tables box in the Home pose, so the base first backs into open floor; the target is then the left gripper's Ready pose moved sideways in base_link, beyond the arm's reach. -->
   <BehaviorTree
-    ID="Whole Body Reach Left"
+    ID="whole_body_reach_left"
     _description="Reach the left gripper sideways, past the arm's reach, so the base and the spine move with the arm"
     _favorite="true"
   >
     <Control ID="Sequence">
       <SubTree
-        ID="Whole Body Move to Waypoint"
+        ID="whole_body_move_to_waypoint"
         _collapsed="true"
         waypoint_name="Whole Body Demo"
       />
@@ -20,7 +20,7 @@
         pose_stamped="{target_pose}"
       />
       <SubTree
-        ID="Whole Body Move to Pose"
+        ID="whole_body_move_to_pose"
         _collapsed="true"
         target_pose="{target_pose}"
         planning_group_name="left_manipulator_with_base"
@@ -29,10 +29,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Whole Body Reach Left">
+    <SubTree ID="whole_body_reach_left">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Whole Body Reach Left" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

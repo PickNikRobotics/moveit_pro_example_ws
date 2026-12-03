@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Sort Blocks">
+<root BTCPP_format="4" main_tree_to_execute="sort_blocks">
   <BehaviorTree
-    ID="Sort Blocks"
+    ID="sort_blocks"
     _description="Clears colored blocks off the table by color, right arm for red and left for green. Stops successfully only when both colors have no detections; perception and motion failures fail the Objective."
     _favorite="true"
   >
@@ -16,7 +16,7 @@
         code="cycle_failed := false; carry_speed := 0.25; carry_acceleration := carry_speed * carry_speed"
       />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
         controller_names="joint_trajectory_admittance_controller"
@@ -30,7 +30,7 @@
             <Control ID="Sequence">
               <Action ID="StopwatchBegin" timepoint="{timepoint_right}" />
               <SubTree
-                ID="Find Red Block"
+                ID="find_red_block"
                 _collapsed="false"
                 _onFailure="cycle_failed = !detections_empty"
                 object_centroid="{object_centroid}"
@@ -48,9 +48,9 @@
                 name="Move right block"
                 _onFailure="cycle_failed = true"
               >
-                <SubTree ID="Open Right Gripper" _collapsed="true" />
+                <SubTree ID="open_right_gripper" _collapsed="true" />
                 <SubTree
-                  ID="Plan Block Transfer"
+                  ID="plan_block_transfer"
                   approach_pose="{object_centroid}"
                   planning_group="right_manipulator_without_spine"
                   hand_frame="right_fr3v2_hand_tcp"
@@ -63,22 +63,22 @@
                   _collapsed="true"
                 />
                 <SubTree
-                  ID="Execute MTC Solution"
+                  ID="execute_mtc_solution"
                   controller_names="right_jtac"
                   controller_action_name="/right_jtac/follow_joint_trajectory"
                   solution="{pickup_solution}"
                 />
                 <Action ID="WaitForDuration" delay_duration="1.0" />
-                <SubTree ID="Close Right Gripper" _collapsed="true" />
+                <SubTree ID="close_right_gripper" _collapsed="true" />
                 <SubTree
-                  ID="Execute MTC Solution"
+                  ID="execute_mtc_solution"
                   controller_names="right_jtac"
                   controller_action_name="/right_jtac/follow_joint_trajectory"
                   solution="{carry_solution}"
                 />
-                <SubTree ID="Open Right Gripper" _collapsed="true" />
+                <SubTree ID="open_right_gripper" _collapsed="true" />
                 <SubTree
-                  ID="Move to Waypoint"
+                  ID="move_to_waypoint"
                   _collapsed="true"
                   controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
                   controller_names="joint_trajectory_admittance_controller"
@@ -91,7 +91,7 @@
             <Control ID="Sequence" _failureIf="cycle_failed">
               <Action ID="StopwatchBegin" timepoint="{timepoint_left}" />
               <SubTree
-                ID="Find Green Block"
+                ID="find_green_block"
                 _collapsed="true"
                 _onFailure="cycle_failed = !detections_empty"
                 object_centroid="{object_centroid}"
@@ -109,9 +109,9 @@
                 name="Move left block"
                 _onFailure="cycle_failed = true"
               >
-                <SubTree ID="Open Left Gripper" _collapsed="true" />
+                <SubTree ID="open_left_gripper" _collapsed="true" />
                 <SubTree
-                  ID="Plan Block Transfer"
+                  ID="plan_block_transfer"
                   approach_pose="{object_centroid}"
                   planning_group="left_manipulator_without_spine"
                   hand_frame="left_fr3v2_hand_tcp"
@@ -124,22 +124,22 @@
                   _collapsed="true"
                 />
                 <SubTree
-                  ID="Execute MTC Solution"
+                  ID="execute_mtc_solution"
                   solution="{pickup_solution}"
                   controller_names="left_jtac"
                   controller_action_name="/left_jtac/follow_joint_trajectory"
                 />
                 <Action ID="WaitForDuration" delay_duration="1.0" />
-                <SubTree ID="Close Left Gripper" _collapsed="true" />
+                <SubTree ID="close_left_gripper" _collapsed="true" />
                 <SubTree
-                  ID="Execute MTC Solution"
+                  ID="execute_mtc_solution"
                   solution="{carry_solution}"
                   controller_names="left_jtac"
                   controller_action_name="/left_jtac/follow_joint_trajectory"
                 />
-                <SubTree ID="Open Left Gripper" _collapsed="true" />
+                <SubTree ID="open_left_gripper" _collapsed="true" />
                 <SubTree
-                  ID="Move to Waypoint"
+                  ID="move_to_waypoint"
                   _collapsed="true"
                   controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
                   controller_names="joint_trajectory_admittance_controller"
@@ -156,10 +156,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Sort Blocks">
+    <SubTree ID="sort_blocks">
       <MetadataFields>
         <Metadata subcategory="Motion - Execute" />
         <Metadata runnable="true" />
+        <Metadata display_name="Sort Blocks" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

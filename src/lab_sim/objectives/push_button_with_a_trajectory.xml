@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Push Button With a Trajectory">
+<root BTCPP_format="4" main_tree_to_execute="push_button_with_a_trajectory">
   <!--//////////-->
   <BehaviorTree
-    ID="Push Button With a Trajectory"
+    ID="push_button_with_a_trajectory"
     _description="An example for how to use the JTAC to execute a trajectory with compliance."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Close Gripper" _collapsed="true" />
+      <SubTree ID="close_gripper" _collapsed="true" />
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="VFC Start"
         joint_group_name="manipulator"
@@ -18,7 +18,7 @@
         controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
         velocity_scale_factor="1.0"
       />
-      <SubTree ID="Take Wrist Camera Snapshot" _collapsed="true" />
+      <SubTree ID="take_wrist_camera_snapshot" _collapsed="true" />
       <!--Plan a path to move in straight line towards the button-->
       <Action
         ID="CreatePoseStamped"
@@ -78,10 +78,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Push Button With a Trajectory">
+    <SubTree ID="push_button_with_a_trajectory">
       <MetadataFields>
         <Metadata subcategory="Motion - Execute" />
         <Metadata runnable="true" />
+        <Metadata display_name="Push Button With a Trajectory" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

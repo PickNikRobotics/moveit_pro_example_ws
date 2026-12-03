@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Compute IK, Plan and Move">
+<root BTCPP_format="4" main_tree_to_execute="compute_ik_plan_and_move">
   <!--//////////-->
   <BehaviorTree
-    ID="Compute IK, Plan and Move"
+    ID="compute_ik_plan_and_move"
     _description="An example showing how to compute Inverse Kinematics (IK) on a pose, then plan a path to get to the solution found."
     _favorite="false"
   >
@@ -62,10 +62,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Compute IK, Plan and Move">
+    <SubTree ID="compute_ik_plan_and_move">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Training Examples" />
+        <Metadata display_name="Compute IK, Plan and Move" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

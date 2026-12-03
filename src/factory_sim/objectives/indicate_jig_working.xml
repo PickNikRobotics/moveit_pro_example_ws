@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Indicate Jig Working">
+<root BTCPP_format="4" main_tree_to_execute="indicate_jig_working">
   <!--//////////-->
   <BehaviorTree
-    ID="Indicate Jig Working"
+    ID="indicate_jig_working"
     _description="Visualizes mock stack light to show that there is a bracket part in the jig and it is being worked on."
   >
     <Control ID="Sequence">
@@ -37,10 +37,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Indicate Jig Working">
+    <SubTree ID="indicate_jig_working">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Jig State" />
+        <Metadata display_name="Indicate Jig Working" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick from Pose">
+<root BTCPP_format="4" main_tree_to_execute="pick_from_pose">
   <!--
     `approach_distance` runs along `grasp_link`'s own axis, so a top-down grasp
     pose makes both the approach and the retract vertical.
@@ -9,7 +9,7 @@
     controller rejects.
   -->
   <BehaviorTree
-    ID="Pick from Pose"
+    ID="pick_from_pose"
     _description="Takes a grasp pose as input and picks up the object at that pose"
     _favorite="false"
   >
@@ -66,14 +66,14 @@
         task="{mtc_task}"
       />
       <Action ID="PlanMTCTask" solution="{mtc_solution}" task="{mtc_task}" />
-      <SubTree ID="Execute MTC Solution" solution="{mtc_solution}" />
+      <SubTree ID="execute_mtc_solution" solution="{mtc_solution}" />
       <!--
         ExecuteMTCSolution returns on trajectory time, with the admittance
         controller still catching up the last few centimetres. Closing on that
         lag grasps air, and retracting on it pulls away mid-close.
       -->
       <Action ID="WaitForDuration" delay_duration="{settle_duration}" />
-      <SubTree ID="Close Gripper" _collapsed="true" />
+      <SubTree ID="close_gripper" _collapsed="true" />
       <Action ID="WaitForDuration" delay_duration="{settle_duration}" />
       <Action
         ID="CreatePoseStamped"
@@ -105,10 +105,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick from Pose">
+    <SubTree ID="pick_from_pose">
       <MetadataFields>
         <Metadata subcategory="Manipulation" />
         <Metadata runnable="false" />
+        <Metadata display_name="Pick from Pose" />
       </MetadataFields>
       <inout_port name="approach_distance" default="0.1" />
       <inout_port name="grasp_pose" default="{grasp_pose}" />

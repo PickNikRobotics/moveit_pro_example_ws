@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root
   BTCPP_format="4"
-  main_tree_to_execute="MPC Pose Tracking Static Point Cloud Avoidance with Sphere Down Sample"
+  main_tree_to_execute="mpc_pose_tracking_static_point_cloud_avoidance_with_sphere_down_sample"
 >
   <BehaviorTree
-    ID="MPC Pose Tracking Static Point Cloud Avoidance with Sphere Down Sample"
+    ID="mpc_pose_tracking_static_point_cloud_avoidance_with_sphere_down_sample"
     _description="Example of end effector avoiding a point cloud that is down-sampled with spheres and statically placed in the environment."
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Clear Snapshot" _collapsed="true" />
-      <SubTree ID="Move to Waypoint" _collapsed="true" waypoint_name="Home" />
+      <SubTree ID="clear_snapshot" _collapsed="true" />
+      <SubTree ID="move_to_waypoint" _collapsed="true" waypoint_name="Home" />
       <Action
         ID="CreatePoseStamped"
         position_xyz="0.0;0.5;0.8"
@@ -122,11 +122,14 @@
   </BehaviorTree>
   <TreeNodesModel>
     <SubTree
-      ID="MPC Pose Tracking Static Point Cloud Avoidance with Sphere Down Sample"
+      ID="mpc_pose_tracking_static_point_cloud_avoidance_with_sphere_down_sample"
     >
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - MPC Examples" />
+        <Metadata
+          display_name="MPC Pose Tracking Static Point Cloud Avoidance with Sphere Down Sample"
+        />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

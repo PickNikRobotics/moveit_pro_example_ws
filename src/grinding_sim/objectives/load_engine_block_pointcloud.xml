@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Load Engine Block Pointcloud">
+<root BTCPP_format="4" main_tree_to_execute="load_engine_block_pointcloud">
   <!--//////////-->
   <BehaviorTree
-    ID="Load Engine Block Pointcloud"
+    ID="load_engine_block_pointcloud"
     _description=""
     _favorite="false"
     color="255;0;0"
@@ -29,13 +29,14 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Load Engine Block Pointcloud">
+    <SubTree ID="load_engine_block_pointcloud">
       <inout_port name="color" default="255;0;0" />
       <inout_port name="initial_pose" default="{initial_pose}" />
       <inout_port name="engine_block_cloud" default="{engine_block_cloud}" />
       <MetadataFields>
         <Metadata subcategory="Perception - 3D Point Cloud" />
         <Metadata runnable="false" />
+        <Metadata display_name="Load Engine Block Pointcloud" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

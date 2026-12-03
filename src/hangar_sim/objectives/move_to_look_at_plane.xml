@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move to Look at Plane">
+<root BTCPP_format="4" main_tree_to_execute="move_to_look_at_plane">
   <!--//////////-->
   <BehaviorTree
-    ID="Move to Look at Plane"
+    ID="move_to_look_at_plane"
     _description="Move the base an arm close to the plane"
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint (JTC)"
+        ID="move_to_waypoint_jtc"
         _collapsed="true"
         acceleration_scale_factor="1.0"
         controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
@@ -21,10 +21,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move to Look at Plane">
+    <SubTree ID="move_to_look_at_plane">
       <MetadataFields>
         <Metadata subcategory="Training Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Move to Look at Plane" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

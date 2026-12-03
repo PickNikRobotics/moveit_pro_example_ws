@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="VO Estimation Run">
+<root BTCPP_format="4" main_tree_to_execute="vo_estimation_run">
   <BehaviorTree
-    ID="VO Estimation Run"
+    ID="vo_estimation_run"
     _description="Drives the rover in a 1.8 m square using wheel/IMU odometry while VO independently estimates and publishes camera motion. VO is not used for driving or navigation. Monitors tracking and requests STOP on every exit. Does not visualize or save the VO trajectory or calculate drift. Run the separate VO measurement script to calculate drift. Requires enable_vo=true and an ALIKED/LightGlue bundle configured in the Runtime; CPU or CUDA inference."
     _favorite="false"
   >
@@ -158,7 +158,7 @@
               failure_count="1"
               name="Drive while continuous tracking remains healthy"
             >
-              <SubTree ID="Dead Reckon Square" _collapsed="true" />
+              <SubTree ID="dead_reckon_square" _collapsed="true" />
               <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
                 <Control
                   ID="Sequence"
@@ -246,10 +246,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="VO Estimation Run">
+    <SubTree ID="vo_estimation_run">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Visual Odometry" />
+        <Metadata display_name="VO Estimation Run" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

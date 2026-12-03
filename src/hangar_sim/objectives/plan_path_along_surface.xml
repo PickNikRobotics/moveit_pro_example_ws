@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Plan Path Along Surface">
+<root BTCPP_format="4" main_tree_to_execute="plan_path_along_surface">
   <BehaviorTree
-    ID="Plan Path Along Surface"
+    ID="plan_path_along_surface"
     _description="Plan and execute a path following a surface"
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint (JTC)"
+        ID="move_to_waypoint_jtc"
         _collapsed="true"
         acceleration_scale_factor="1.0"
         controller_names="joint_trajectory_controller"
@@ -105,10 +105,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Plan Path Along Surface">
+    <SubTree ID="plan_path_along_surface">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Training Examples" />
+        <Metadata display_name="Plan Path Along Surface" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

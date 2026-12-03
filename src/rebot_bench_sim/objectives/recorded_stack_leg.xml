@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Recorded Stack Leg">
+<root BTCPP_format="4" main_tree_to_execute="recorded_stack_leg">
   <BehaviorTree
-    ID="Recorded Stack Leg"
+    ID="recorded_stack_leg"
     _description="Record one MoveIt Pro episode labelled 'stack the blue on the red': Stack Blue on Red, then confirm from the scene camera that blue rests on red, and save it only then. A failed motion attempts home recovery, preserving a possibly held cube; its episode is discarded and the Objective fails."
   >
     <Sequence>
@@ -27,13 +27,13 @@
              refused while the previous episode is still being written, so
              retry it for up to 10 s. -->
           <Action ID="WaitForDuration" delay_duration="{recorder_start_s}" />
-          <SubTree ID="Stack Blue on Red" red_top="{stack_red}" />
+          <SubTree ID="stack_blue_on_red" red_top="{stack_red}" />
           <!-- Blue must fit a cube resting on another cube, sit over red as
              located before the stack, and stand that high in the scene
              camera's aligned depth: in RGB alone a lone blue on the mat just
              behind red, as the camera sees it, passes for stacked. -->
           <SubTree
-            ID="Locate reBot Cube"
+            ID="locate_rebot_cube"
             prompt="blue cube"
             mask_topic="/rebot/blue_cube_mask"
             support_height="0.05"
@@ -42,7 +42,7 @@
             cube_masks="{stacked_blue_masks}"
           />
           <SubTree
-            ID="reBot Check Stacked Blue"
+            ID="rebot_check_stacked_blue"
             cube_top="{stacked_blue}"
             support_top="{stack_red}"
             cube_masks="{stacked_blue_masks}"
@@ -63,10 +63,11 @@
     </Sequence>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Recorded Stack Leg">
+    <SubTree ID="recorded_stack_leg">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="reBot Bench" />
+        <Metadata display_name="Recorded Stack Leg" />
       </MetadataFields>
       <input_port
         name="dataset_name"

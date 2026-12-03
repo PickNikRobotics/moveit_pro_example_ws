@@ -1,24 +1,25 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick up Object">
+<root BTCPP_format="4" main_tree_to_execute="pick_up_object">
   <!--//////////-->
   <BehaviorTree
-    ID="Pick up Object"
+    ID="pick_up_object"
     _description="Pick up an object from a manually defined location"
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
-      <SubTree ID="Clear Snapshot" _collapsed="true" />
-      <SubTree ID="Look at Table" _collapsed="true" />
+      <SubTree ID="clear_snapshot" _collapsed="true" />
+      <SubTree ID="look_at_table" _collapsed="true" />
       <!--Take a snapshot so we have a visualization of the objects to use in grasp pose correction-->
-      <SubTree ID="Take Wrist Camera Snapshot" _collapsed="true" />
-      <SubTree ID="Pick object" _collapsed="true" />
+      <SubTree ID="take_wrist_camera_snapshot" _collapsed="true" />
+      <SubTree ID="pick_object" _collapsed="true" />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick up Object">
+    <SubTree ID="pick_up_object">
       <MetadataFields>
         <Metadata subcategory="Application - Basic Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Pick up Object" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

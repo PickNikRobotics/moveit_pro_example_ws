@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Multi-tip Pose IK Example">
+<root BTCPP_format="4" main_tree_to_execute="multi-tip_pose_ik_example">
   <!--//////////-->
-  <BehaviorTree ID="Multi-tip Pose IK Example" _description="" _favorite="true">
+  <BehaviorTree ID="multi-tip_pose_ik_example" _description="" _favorite="true">
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         joint_group_name="manipulator"
         waypoint_name="Start"
@@ -83,7 +83,7 @@
       <!--Move
       to the computed solution-->
       <SubTree
-        ID="Move to Joint State"
+        ID="move_to_joint_state"
         _collapsed="false"
         joint_group_name="manipulator"
         collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
@@ -92,10 +92,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Multi-tip Pose IK Example">
+    <SubTree ID="multi-tip_pose_ik_example">
       <MetadataFields>
         <Metadata subcategory="Application - Advanced Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Multi-tip Pose IK Example" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

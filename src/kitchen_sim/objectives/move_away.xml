@@ -1,24 +1,25 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move Away">
+<root BTCPP_format="4" main_tree_to_execute="move_away">
   <!--//////////-->
   <BehaviorTree
-    ID="Move Away"
+    ID="move_away"
     _description="Move the robot away from the main scene camera."
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="Out of the way"
       />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move Away">
+    <SubTree ID="move_away">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Move Away" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

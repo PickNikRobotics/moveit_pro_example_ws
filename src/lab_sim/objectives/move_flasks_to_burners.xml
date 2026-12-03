@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move Flasks to Burners">
+<root BTCPP_format="4" main_tree_to_execute="move_flasks_to_burners">
   <!--//////////-->
   <BehaviorTree
-    ID="Move Flasks to Burners"
+    ID="move_flasks_to_burners"
     _description="Example of picking and placing objects with orientation constraints and force-controlled placement"
     _favorite="true"
   >
     <Control ID="Sequence">
-      <SubTree ID="Open Gripper" />
+      <SubTree ID="open_gripper" />
       <SubTree
-        ID="Constrained Pick and Place Subtree"
+        ID="constrained_pick_and_place_subtree"
         pick="Flask 1 - Pick"
         place="Flask 1 - Place"
         name="Flask 1"
       />
       <SubTree
-        ID="Constrained Pick and Place Subtree"
+        ID="constrained_pick_and_place_subtree"
         pick="Flask 2 - Pick"
         place="Flask 2 - Place"
         name="Flask 2"
@@ -23,10 +23,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move Flasks to Burners">
+    <SubTree ID="move_flasks_to_burners">
       <MetadataFields>
         <Metadata subcategory="Application - Advanced Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Move Flasks to Burners" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

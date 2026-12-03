@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Segment Point Cloud from Point">
+<root BTCPP_format="4" main_tree_to_execute="segment_point_cloud_from_point">
   <!--//////////-->
   <BehaviorTree
-    ID="Segment Point Cloud from Point"
+    ID="segment_point_cloud_from_point"
     _description="Captures a point cloud and requests the user to click on three objects in the image to be segmented. The point cloud is then filtered to only include the selected objects."
     _favorite="true"
   >
@@ -85,10 +85,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Segment Point Cloud from Point">
+    <SubTree ID="segment_point_cloud_from_point">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="Segment Point Cloud from Point" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

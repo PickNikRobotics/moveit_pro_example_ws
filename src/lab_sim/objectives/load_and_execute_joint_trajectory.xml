@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Load and Execute Joint Trajectory">
+<root BTCPP_format="4" main_tree_to_execute="load_and_execute_joint_trajectory">
   <!--//////////-->
   <BehaviorTree
-    ID="Load and Execute Joint Trajectory"
+    ID="load_and_execute_joint_trajectory"
     _description="Load a trajectory that was saved as a YAML file"
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
       <!--Make sure to move the robot to the same starting position as the saved trajectory starts, otherwise the joint_trajectory_admittance_controller will use joint interpolation to align the robot with the path-->
       <SubTree
-        ID="Move to Waypoint"
+        ID="move_to_waypoint"
         _collapsed="true"
         waypoint_name="Workspace Right"
         joint_group_name="manipulator"
@@ -37,10 +37,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Load and Execute Joint Trajectory">
+    <SubTree ID="load_and_execute_joint_trajectory">
       <MetadataFields>
         <Metadata subcategory="Application - Basic Examples" />
         <Metadata runnable="true" />
+        <Metadata display_name="Load and Execute Joint Trajectory" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

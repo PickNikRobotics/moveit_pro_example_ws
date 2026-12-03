@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Indicate Jig Empty">
+<root BTCPP_format="4" main_tree_to_execute="indicate_jig_empty">
   <!--//////////-->
   <BehaviorTree
-    ID="Indicate Jig Empty"
+    ID="indicate_jig_empty"
     _description="Visualizes a mock stack light to show that the jig does not have a bracket part."
   >
     <Control ID="Sequence">
@@ -37,10 +37,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Indicate Jig Empty">
+    <SubTree ID="indicate_jig_empty">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Jig State" />
+        <Metadata display_name="Indicate Jig Empty" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

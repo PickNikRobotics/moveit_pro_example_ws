@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Pick All Pill Bottles">
+<root BTCPP_format="4" main_tree_to_execute="pick_all_pill_bottles">
   <BehaviorTree
-    ID="Pick All Pill Bottles"
+    ID="pick_all_pill_bottles"
     _description="Uses ML models to repeatedly identify and grasp plan to pick up objects."
     _favorite="true"
   >
@@ -79,7 +79,7 @@
             _collapsed="true"
           >
             <Action ID="ClearSnapshot" />
-            <SubTree ID="Open Gripper" _collapsed="true" />
+            <SubTree ID="open_gripper" _collapsed="true" />
             <Action
               ID="VisualizePose"
               name="Show drop pose"
@@ -90,7 +90,7 @@
               marker_text=""
             />
             <SubTree
-              ID="Move to Waypoint"
+              ID="move_to_waypoint"
               name="Look at pill bottles"
               _collapsed="true"
               joint_group_name="manipulator"
@@ -110,10 +110,10 @@
               name="Let arm settle at look pose"
               delay_duration="1.0"
             />
-            <SubTree ID="Add Table to Planning Scene" _collapsed="true" />
+            <SubTree ID="add_table_to_planning_scene" _collapsed="true" />
           </Control>
           <SubTree
-            ID="Get Bottle Grasp via ICP Subtree"
+            ID="get_bottle_grasp_via_icp_subtree"
             name="Get grasp pose for a pill bottle"
             _collapsed="true"
             camera_image_topic="/wrist_camera/color"
@@ -126,14 +126,14 @@
             exemplar_bboxes="{exemplar_bboxes}"
           />
           <SubTree
-            ID="Fan Pose About Tool-Z Subtree"
+            ID="fan_pose_about_tool-z_subtree"
             name="Build yaw-variant grasp poses"
             _collapsed="true"
             input_pose="{output_grasp}"
             output_pose_vector="{grasp_pose_vector}"
           />
           <SubTree
-            ID="Pick from Pose Vector"
+            ID="pick_from_pose_vector"
             name="Pick up pill bottle"
             _collapsed="true"
             approach_distance="0.1"
@@ -296,7 +296,7 @@
               controller_action_name="/joint_trajectory_admittance_controller/follow_joint_trajectory"
               execution_pipeline="jtac"
             />
-            <SubTree ID="Open Gripper" _collapsed="true" />
+            <SubTree ID="open_gripper" _collapsed="true" />
             <Action
               ID="CreatePoseStamped"
               name="Post-place retract pose (10 cm up in tool frame)"
@@ -345,16 +345,17 @@
           </Control>
           <!--Reset the planning scene to clear attached collision
                objects before the next iteration perceives fresh bottles.-->
-          <SubTree ID="Reset Planning Scene" _collapsed="true" />
+          <SubTree ID="reset_planning_scene" _collapsed="true" />
         </Control>
       </Decorator>
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Pick All Pill Bottles">
+    <SubTree ID="pick_all_pill_bottles">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - ML (GPU Recommended)" />
+        <Metadata display_name="Pick All Pill Bottles" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

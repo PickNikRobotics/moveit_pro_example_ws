@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Move SO101 to Waypoint">
+<root BTCPP_format="4" main_tree_to_execute="move_so101_to_waypoint">
   <BehaviorTree
-    ID="Move SO101 to Waypoint"
+    ID="move_so101_to_waypoint"
     _description="Plan and execute a joint-space move to a named SO-101 waypoint through the joint trajectory controller. Stop Mirror SO101 Follower first: both drive the same controller."
     _favorite="true"
   >
     <SubTree
-      ID="Move to Waypoint"
+      ID="move_to_waypoint"
       _collapsed="true"
       waypoint_name="{waypoint_name}"
       joint_group_name="manipulator"
@@ -20,10 +20,11 @@
     />
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Move SO101 to Waypoint">
+    <SubTree ID="move_so101_to_waypoint">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="SO-101" />
+        <Metadata display_name="Move SO101 to Waypoint" />
       </MetadataFields>
       <input_port name="waypoint_name" default="Ready" type="std::string">
         Named SO-101 waypoint to plan and execute.

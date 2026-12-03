@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Whole Body Move to Waypoint">
+<root BTCPP_format="4" main_tree_to_execute="whole_body_move_to_waypoint">
   <BehaviorTree
-    ID="Whole Body Move to Waypoint"
+    ID="whole_body_move_to_waypoint"
     _description="Move the base, the spine and both arms together to a saved whole-body waypoint"
     _favorite="true"
   >
@@ -13,7 +13,7 @@
         waypoint_joint_state="{target_joint_state}"
       />
       <SubTree
-        ID="Whole Body Move to Joint State"
+        ID="whole_body_move_to_joint_state"
         _collapsed="true"
         target_joint_state="{target_joint_state}"
         joint_group_name="whole_body"
@@ -21,10 +21,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Whole Body Move to Waypoint">
+    <SubTree ID="whole_body_move_to_waypoint">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Motion - Execute" />
+        <Metadata display_name="Whole Body Move to Waypoint" />
       </MetadataFields>
       <input_port
         name="waypoint_name"

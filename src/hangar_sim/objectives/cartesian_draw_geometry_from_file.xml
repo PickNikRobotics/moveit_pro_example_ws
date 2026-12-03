@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Cartesian Draw Geometry From File">
+<root BTCPP_format="4" main_tree_to_execute="cartesian_draw_geometry_from_file">
   <!--//////////-->
   <BehaviorTree
-    ID="Cartesian Draw Geometry From File"
+    ID="cartesian_draw_geometry_from_file"
     _description="Training example that shows how to load a Cartesian path from a file and execute the path"
     _favorite="false"
   >
@@ -85,10 +85,11 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Cartesian Draw Geometry From File">
+    <SubTree ID="cartesian_draw_geometry_from_file">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Training Examples" />
+        <Metadata display_name="Cartesian Draw Geometry From File" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

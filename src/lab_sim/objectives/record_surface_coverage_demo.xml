@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Record Surface Coverage Demo">
+<root BTCPP_format="4" main_tree_to_execute="record_surface_coverage_demo">
   <BehaviorTree
-    ID="Record Surface Coverage Demo"
+    ID="record_surface_coverage_demo"
     _description="Sweep two patches of the bench in one run and watch the treated surface accumulate in the 3D view."
   >
     <Control ID="Sequence" name="root">
@@ -12,7 +12,7 @@
            simulator, past the integration test's budget, so the tolerance is lived with instead.
            The sweeps set a 0.25 rad goal tolerance for the same reason: on a lagging simulator the
            arm is up to 0.1 rad behind the command when a sweep ends. -->
-      <SubTree ID="Close Gripper" _collapsed="true" />
+      <SubTree ID="close_gripper" _collapsed="true" />
 
       <!-- 180 deg about the optical X axis points the reference +Z back toward the camera, which is
            the outward surface normal GenerateSurfaceCoveragePath assumes. -->
@@ -25,8 +25,8 @@
 
       <!-- Sweep 1: a patch of bench 0.597 m ahead of the wrist camera. The viewing pose is what puts
            these fixed optical-frame offsets on the bench. -->
-      <SubTree ID="Move to Waypoint" waypoint_name="Look at Table" />
-      <SubTree ID="Get Fresh Point Cloud" point_cloud="{point_cloud}" />
+      <SubTree ID="move_to_waypoint" waypoint_name="Look at Table" />
+      <SubTree ID="get_fresh_point_cloud" point_cloud="{point_cloud}" />
       <Action
         ID="CreatePoseStamped"
         reference_frame="wrist_camera_optical_frame"
@@ -92,8 +92,8 @@
 
       <!-- Sweep 2: a patch of bench 0.600 m ahead of the wrist camera. Returning to the viewing pose
            first keeps these fixed optical-frame offsets meaningful after the previous sweep moved the arm. -->
-      <SubTree ID="Move to Waypoint" waypoint_name="Look at Table" />
-      <SubTree ID="Get Fresh Point Cloud" point_cloud="{point_cloud}" />
+      <SubTree ID="move_to_waypoint" waypoint_name="Look at Table" />
+      <SubTree ID="get_fresh_point_cloud" point_cloud="{point_cloud}" />
       <Action
         ID="CreatePoseStamped"
         reference_frame="wrist_camera_optical_frame"
@@ -157,14 +157,15 @@
 
       <!-- Back to Home. The coverage is recorded in the world frame, so both patches stay on the
            bench while the arm and its camera move away. -->
-      <SubTree ID="Move to Waypoint" waypoint_name="Home" />
+      <SubTree ID="move_to_waypoint" waypoint_name="Home" />
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Record Surface Coverage Demo">
+    <SubTree ID="record_surface_coverage_demo">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="Application - Basic Examples" />
+        <Metadata display_name="Record Surface Coverage Demo" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>

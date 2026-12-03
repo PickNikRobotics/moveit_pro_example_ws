@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<root BTCPP_format="4" main_tree_to_execute="Get Transform Frame Pose">
+<root BTCPP_format="4" main_tree_to_execute="get_transform_frame_pose">
   <!--//////////-->
   <BehaviorTree
-    ID="Get Transform Frame Pose"
+    ID="get_transform_frame_pose"
     _description="Returns the pose of the requested frame in the world frame."
     _favorite="false"
     name="Returns the pose of the requested frame in the world frame"
@@ -26,12 +26,13 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="Get Transform Frame Pose">
+    <SubTree ID="get_transform_frame_pose">
       <inout_port name="requested_frame" default="" />
       <inout_port name="requested_pose" default="" />
       <MetadataFields>
         <Metadata subcategory="Pose Handling" />
         <Metadata runnable="false" />
+        <Metadata display_name="Get Transform Frame Pose" />
       </MetadataFields>
     </SubTree>
   </TreeNodesModel>
