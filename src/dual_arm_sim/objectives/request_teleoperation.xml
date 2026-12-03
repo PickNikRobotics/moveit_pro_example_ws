@@ -225,7 +225,6 @@
                       planning_group_names="{planning_groups}"
                       stop_safety_factor="1.500000"
                       skip_collision_checks="{skip_collision_checks}"
-                      include_octomap="false"
                     />
                   </Decorator>
                 </Control>

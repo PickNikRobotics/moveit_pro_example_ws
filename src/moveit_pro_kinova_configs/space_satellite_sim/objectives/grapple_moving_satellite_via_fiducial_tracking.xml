@@ -146,7 +146,6 @@
             controller_names="velocity_force_controller"
             planning_group_names="manipulator"
             stop_safety_factor="1.200000"
-            include_octomap="false"
             skip_collision_checks="false"
           />
         </Decorator>
