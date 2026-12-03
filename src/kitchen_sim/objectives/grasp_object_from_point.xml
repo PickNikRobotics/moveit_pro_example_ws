@@ -3,10 +3,37 @@
   <!--//////////-->
   <BehaviorTree
     ID="Grasp Object from Point"
-    _description="Captures a point cloud and requests the user to click on one object in the image to be segmented. The point cloud is then filtered only to include the selected objects, and a grasp pose is generated."
+    _description="Requests the user to click on one object in the scene camera image, segments it, and adds it to the planning scene. Grasps the top of the object, such as the kettle handle, from the side the camera sees and lifts it. It ends holding the object; run Reset MuJoCo Sim before running it again."
     _favorite="true"
   >
     <Control ID="Sequence" name="TopLevelSequence">
+      <!--
+        Releasing an object a previous run lifted drops it between the open fingers, and the next arm motion drags it,
+        so stop before moving instead.
+      -->
+      <Action
+        ID="GetCurrentPlanningScene"
+        planning_scene_msg="{planning_scene}"
+      />
+      <Control ID="Fallback">
+        <Action
+          ID="IsGripperHolding"
+          planning_scene_msg="{planning_scene}"
+          expected="false"
+        />
+        <Control ID="Sequence">
+          <Action
+            ID="LogMessage"
+            message="If the gripper holds an object from an earlier run, run Reset MuJoCo Sim, then run this Objective again."
+            log_level="error"
+          />
+          <Action ID="AlwaysFailure" />
+        </Control>
+      </Control>
+      <!-- Clears only the object a previous run of this Objective added, leaving other planning-scene objects. -->
+      <Action ID="DetachObject" object_id="object_0" />
+      <Action ID="RemoveCollisionObject" object_id="object_0" />
+      <SubTree ID="Open Gripper" _collapsed="true" />
       <SubTree ID="Take Scene Camera Snapshot" _collapsed="true" />
       <Action
         ID="GetImage"
@@ -76,25 +103,361 @@
           point_cloud_fragment="{point_cloud_fragment}"
         />
       </Decorator>
+      <!--
+        Adds the clicked object to the planning scene as object_0 so the planner keeps the arm clear of it. One clicked
+        point gives one SAM2 mask, so object_0 and point_cloud_fragment describe the same object.
+      -->
+      <Action
+        ID="GetGraspableObjectsFromMasks3D"
+        base_frame="world"
+        face_separation_threshold="0.010000"
+        graspable_objects="{graspable_objects}"
+        masks3d="{masks3d}"
+        minimum_face_area="0.000625"
+        plane_inlier_threshold="0.010000"
+        point_cloud="{point_cloud}"
+      />
+      <Decorator
+        ID="ForEach"
+        index="{index}"
+        out="{graspable_object}"
+        vector_in="{graspable_objects}"
+      >
+        <Control ID="Sequence">
+          <Action
+            ID="UnpackGraspableObjectMessage"
+            graspable_object="{graspable_object}"
+            object="{collision_object}"
+            object_color="{object_color}"
+            grasp_info="{grasp_info}"
+          />
+          <Action
+            ID="AddCollisionObject"
+            collision_object="{collision_object}"
+            overwrite="true"
+          />
+        </Control>
+      </Decorator>
+      <Action
+        ID="TransformPointCloudFrame"
+        input_cloud="{point_cloud_fragment}"
+        target_frame="world"
+        output_cloud="{object_cloud}"
+      />
       <Action
         ID="GetCentroidFromPointCloud"
-        output_pose="{output_pose}"
-        point_cloud="{point_cloud_fragment}"
+        output_pose="{object_centroid_unleveled}"
+        point_cloud="{object_cloud}"
+      />
+      <!-- The crop below needs a level frame; the centroid's orientation carries no meaning. -->
+      <Action
+        ID="OverridePoseOrientation"
+        input_pose="{object_centroid_unleveled}"
+        orientation_xyzw="0;0;0;1"
+        output_pose="{object_centroid}"
+      />
+      <!--
+        A sphere 10 m above the centroid with a 9.95 m radius keeps a level slice to within 0.5 mm across 0.1 m: the
+        points more than 5 cm above the centroid. That slice is the top of the object, which the fingers close around.
+      -->
+      <Action
+        ID="TransformPose"
+        input_pose="{object_centroid}"
+        output_pose="{top_crop_center}"
+        translation_xyz="0;0;10.0"
+      />
+      <Action
+        ID="CropPointsInSphere"
+        point_cloud="{object_cloud}"
+        crop_sphere_centroid_pose="{top_crop_center}"
+        crop_sphere_radius="9.950000"
+        point_cloud_cropped="{top_cloud}"
+      />
+      <!--
+        The box X axis is the long axis of the top slice, for example the kettle handle. The box Z axis is the
+        thinnest direction of the slice, the normal of the surface the camera sees, with the signs whose box frame is
+        nearest the world frame, which puts Z up for a near-level slice. Approaching along -Z with the fingers closing along box
+        Y straddles the handle, and the 0.015 m offset moves the grasp from the seen surface toward the handle axis.
+        The two candidates differ only in wrist orientation. If box Z points down, both approach from underneath and
+        planning fails before any motion.
+      -->
+      <Action
+        ID="CreatePoseStamped"
+        reference_frame="world"
+        pose_stamped="{world_frame}"
+        position_xyz="0;0;0"
+        orientation_xyzw="0;0;0;1"
+      />
+      <Control ID="Fallback">
+        <Action
+          ID="GetOrientedBoundingBoxFromPointCloud"
+          point_cloud="{top_cloud}"
+          reference_pose="{world_frame}"
+          align_xy_to_reference="false"
+          box_center_pose="{top_box_pose}"
+          box_dimensions="{top_box_dimensions}"
+        />
+        <Control ID="Sequence">
+          <Action
+            ID="LogMessage"
+            message="If no point of the selected object is 0.05 m above its centroid, it has no top to grasp. Click the kettle lid or side."
+            log_level="error"
+          />
+          <Action ID="AlwaysFailure" />
+        </Control>
+      </Control>
+      <!-- The Franka Hand opens 0.08 m; keep 0.01 m of clearance, and reject a slice of a few stray points. -->
+      <Action
+        ID="GetElementOfVector"
+        vector_in="{top_box_dimensions}"
+        index="1"
+        element="{top_width}"
+      />
+      <Control ID="Fallback">
+        <Action
+          ID="ScriptCondition"
+          code="top_width &gt; 0.01 &amp;&amp; top_width &lt; 0.07"
+        />
+        <Control ID="Sequence">
+          <Action
+            ID="Script"
+            code="width_message := 'Top of the selected object is ' .. top_width .. ' m wide; the gripper grasps 0.01-0.07 m. Click the kettle lid or side.'"
+          />
+          <Action ID="LogMessage" message="{width_message}" log_level="error" />
+          <Action ID="AlwaysFailure" />
+        </Control>
+      </Control>
+      <Action ID="ResetPoseStampedVector" vector="{pregrasp_poses}" />
+      <Action
+        ID="TransformPose"
+        input_pose="{top_box_pose}"
+        output_pose="{grasp_pose}"
+        translation_xyz="0;0;-0.015"
+        quaternion_xyzw="0.707107;0.707107;0;0"
+      />
+      <Action
+        ID="TransformPose"
+        input_pose="{grasp_pose}"
+        output_pose="{pregrasp_pose}"
+        translation_xyz="0;0;-0.2"
+      />
+      <Action
+        ID="PushBackVector"
+        input_vector="{pregrasp_poses}"
+        element="{pregrasp_pose}"
+        output_vector="{pregrasp_poses}"
       />
       <Action
         ID="VisualizePose"
         marker_lifetime="0.000000"
-        marker_name="pose"
+        marker_name="grasp_pose"
         marker_size="0.100000"
-        pose="{output_pose}"
+        pose="{grasp_pose}"
+      />
+      <Action
+        ID="TransformPose"
+        input_pose="{top_box_pose}"
+        output_pose="{grasp_pose}"
+        translation_xyz="0;0;-0.015"
+        quaternion_xyzw="0.707107;-0.707107;0;0"
+      />
+      <Action
+        ID="TransformPose"
+        input_pose="{grasp_pose}"
+        output_pose="{pregrasp_pose}"
+        translation_xyz="0;0;-0.2"
+      />
+      <Action
+        ID="PushBackVector"
+        input_vector="{pregrasp_poses}"
+        element="{pregrasp_pose}"
+        output_vector="{pregrasp_poses}"
+      />
+      <!-- Every link is checked against the object on the way to the pre-grasp, 0.2 m back along the approach. -->
+      <Action
+        ID="InitializeMTCTask"
+        task="{pregrasp_task}"
+        task_id="move_to_pregrasp"
+        timeout="-1.000000"
+      />
+      <Action ID="SetupMTCCurrentState" task="{pregrasp_task}" />
+      <Action
+        ID="SetupMTCConnectWithProRRT"
+        acceleration_scale_factor="1.000000"
+        max_iterations="5000"
+        planning_group_name="manipulator"
+        seed="0"
+        task="{pregrasp_task}"
+        trajectory_sampling_rate="100"
+        velocity_scale_factor="1.000000"
+      />
+      <Action
+        ID="SetupMTCBatchPoseIK"
+        end_effector_group="hand_tcp"
+        end_effector_link="grasp_link"
+        ik_group="manipulator"
+        ik_timeout_s="0.010000"
+        max_ik_solutions="4"
+        monitored_stage="current state"
+        target_poses="{pregrasp_poses}"
+        task="{pregrasp_task}"
+      />
+      <Action
+        ID="PlanMTCTask"
+        solution="{pregrasp_solution}"
+        task="{pregrasp_task}"
       />
       <SubTree
-        ID="Move to Pose"
-        _collapsed="true"
-        controller_names="joint_trajectory_admittance_controller;franka_gripper_controller"
-        require_user_approval="true"
-        target_pose="{output_pose}"
+        ID="Wait for Trajectory Approval if User Available"
+        solution="{pregrasp_solution}"
+        cartesian_path_links="grasp_link"
       />
+      <SubTree
+        ID="Execute MTC Solution"
+        solution="{pregrasp_solution}"
+        controller_names="joint_trajectory_admittance_controller;franka_gripper_controller"
+      />
+      <!--
+        The cuboid fit to the seen points is larger than the object, so the gripper, hand and last arm link may touch
+        it during the straight approach only. The approach distance matches the 0.2 m pre-grasp offset above.
+      -->
+      <Action
+        ID="InitializeMTCTask"
+        task="{approach_task}"
+        task_id="approach_object"
+        timeout="-1.000000"
+      />
+      <Action ID="SetupMTCCurrentState" task="{approach_task}" />
+      <Action
+        ID="SetupMTCSetCollisionRule"
+        allow_collision="true"
+        name_a="gripper"
+        name_b="object_0"
+        task="{approach_task}"
+      />
+      <Action
+        ID="SetupMTCSetCollisionRule"
+        allow_collision="true"
+        name_a="fr3_hand"
+        name_b="object_0"
+        task="{approach_task}"
+      />
+      <Action
+        ID="SetupMTCSetCollisionRule"
+        allow_collision="true"
+        name_a="fr3_link7"
+        name_b="object_0"
+        task="{approach_task}"
+      />
+      <Action
+        ID="SetupMTCMoveAlongFrameAxis"
+        acceleration_scale="1.000000"
+        axis_frame="grasp_link"
+        axis_x="0.000000"
+        axis_y="0.000000"
+        axis_z="1.000000"
+        hand_frame="grasp_link"
+        ignore_environment_collisions="false"
+        max_distance="0.200000"
+        min_distance="0.190000"
+        planning_group_name="manipulator"
+        task="{approach_task}"
+        velocity_scale="0.500000"
+      />
+      <Action
+        ID="PlanMTCTask"
+        solution="{approach_solution}"
+        task="{approach_task}"
+      />
+      <SubTree
+        ID="Wait for Trajectory Approval if User Available"
+        solution="{approach_solution}"
+        cartesian_path_links="grasp_link"
+      />
+      <SubTree
+        ID="Execute MTC Solution"
+        solution="{approach_solution}"
+        controller_names="joint_trajectory_admittance_controller;franka_gripper_controller"
+      />
+      <SubTree ID="Close Gripper" _collapsed="true" />
+      <Action
+        ID="GetCurrentPlanningScene"
+        planning_scene_msg="{planning_scene}"
+      />
+      <Control ID="Fallback">
+        <Action
+          ID="IsGripperHolding"
+          planning_scene_msg="{planning_scene}"
+          expected="true"
+        />
+        <Control ID="Sequence">
+          <Action
+            ID="LogMessage"
+            message="If the fingers closed fully or barely moved, they did not grasp the object. Run this Objective again."
+            log_level="error"
+          />
+          <Action ID="AlwaysFailure" />
+        </Control>
+      </Control>
+      <!-- Keeps the held object on the robot in the planning scene even if the lift below fails to plan. -->
+      <Action
+        ID="AttachObject"
+        object_id="object_0"
+        link_name="grasp_link"
+        allowed_collision_links="fr3_hand;fr3_leftfinger;fr3_rightfinger;fr3_link7"
+      />
+      <Action
+        ID="InitializeMTCTask"
+        task="{lift_task}"
+        task_id="lift_object"
+        timeout="-1.000000"
+      />
+      <Action ID="SetupMTCCurrentState" task="{lift_task}" />
+      <Action
+        ID="SetupMTCMoveAlongFrameAxis"
+        acceleration_scale="1.000000"
+        axis_frame="world"
+        axis_x="0.000000"
+        axis_y="0.000000"
+        axis_z="1.000000"
+        hand_frame="grasp_link"
+        ignore_environment_collisions="false"
+        max_distance="0.100000"
+        min_distance="0.080000"
+        planning_group_name="manipulator"
+        task="{lift_task}"
+        velocity_scale="0.300000"
+      />
+      <Action ID="PlanMTCTask" solution="{lift_solution}" task="{lift_task}" />
+      <SubTree
+        ID="Wait for Trajectory Approval if User Available"
+        solution="{lift_solution}"
+        cartesian_path_links="grasp_link"
+      />
+      <SubTree
+        ID="Execute MTC Solution"
+        solution="{lift_solution}"
+        controller_names="joint_trajectory_admittance_controller;franka_gripper_controller"
+      />
+      <Action
+        ID="GetCurrentPlanningScene"
+        planning_scene_msg="{planning_scene}"
+      />
+      <Control ID="Fallback">
+        <Action
+          ID="IsGripperHolding"
+          planning_scene_msg="{planning_scene}"
+          expected="true"
+        />
+        <Control ID="Sequence">
+          <Action
+            ID="LogMessage"
+            message="If the fingers closed after the lift, the object slipped. Run Reset MuJoCo Sim, then run this Objective again."
+            log_level="error"
+          />
+          <Action ID="AlwaysFailure" />
+        </Control>
+      </Control>
     </Control>
   </BehaviorTree>
   <TreeNodesModel>

@@ -297,10 +297,6 @@ skip_objectives = {
     "Pick All Pill Bottles",
     "Pick up Object",
     "Place Object",
-    # Flaky on CI after the MuJoCo 3.2.7 -> 3.6.0 upgrade: the JTAC compliance loop
-    # is sensitive to the simulator falling under realtime, and we see ~50% flake
-    # rate even with the 0.003 s scene timestep and CPU pinning. See PR #615.
-    "Push Button With a Trajectory",
     "Scan Scene - Multiple Point Clouds",
     "Stack Objects with ICP",  # Skipped because there is no primary ui to switch to in ci
     "Stitch Multiple Point Clouds Together",

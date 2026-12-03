@@ -1196,7 +1196,10 @@ jobs:
       # already marked ready goes back to draft first when this refresh brings
       # upstream code they have not read. A push that only drops the review
       # commit or picks up a newer main keeps the reviewed source and stays
-      # ready. The temporary index counts new files without staging them.
+      # ready. The temporary index counts new files without staging them. It is
+      # copied with -p because a newer index mtime turns off git's racy-clean
+      # check and hides same-size edits made in the checkout's timestamp tick,
+      # such as an UPSTREAM.yaml commit swap.
       - name: Return a ready refresh PR to draft before new upstream code
         env:
           GH_TOKEN: ${{ steps.pr-token.outputs.token }}
@@ -1207,7 +1210,7 @@ jobs:
           [ -n "$ready" ] || exit 0
           git fetch --quiet --depth=1 origin "refs/heads/vendored-refresh/$SOURCE"
           index="$RUNNER_TEMP/refresh-index"
-          cp "$(git rev-parse --git-path index)" "$index"
+          cp -p "$(git rev-parse --git-path index)" "$index"
           GIT_INDEX_FILE="$index" git add --all -- "$SOURCE_PATH"
           if GIT_INDEX_FILE="$index" git diff --cached --quiet FETCH_HEAD -- "$SOURCE_PATH"; then
             echo "vendored-refresh/$SOURCE already holds this $SOURCE_PATH; PR #$ready stays ready."

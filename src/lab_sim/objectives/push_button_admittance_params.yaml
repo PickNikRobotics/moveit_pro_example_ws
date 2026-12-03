@@ -10,16 +10,18 @@ SetAdmittanceParameters:
       rx: False
       ry: False
       rz: False
+    # Unselected axes see no force but still step the admittance law. With this stiffness and damping, a mass of 4 on each axis keeps that step stable for controller cycles up to 70 ms.
     mass_position:  # kg
-      x: 0.1
-      y: 0.1
-      z: 0.1
+      x: 4.0
+      y: 4.0
+      # Above the 1.37 kg payload past the F/T sensor. The controller removes that payload's weight but not its inertial force.
+      z: 4.0
       min: 0.001
       max: 100.0
     mass_rotation:  # kg*m^2
-      x: 0.1
-      y: 0.1
-      z: 0.1
+      x: 4.0
+      y: 4.0
+      z: 4.0
       min: 0.001
       max: 100.0
     stiffness_position:  # N/m
@@ -34,13 +36,13 @@ SetAdmittanceParameters:
       z: 180.0
       min: 0.0
       max: 1000.0
-    damping_ratio_position:  # unitless
+    damping_ratio_position:  # N*s/m
       x: 100.0
       y: 100.0
       z: 100.0
       min: 0.0
       max: 100.0
-    damping_ratio_rotation:  # unitless
+    damping_ratio_rotation:  # N*m*s/rad
       x: 100.0
       y: 100.0
       z: 100.0
