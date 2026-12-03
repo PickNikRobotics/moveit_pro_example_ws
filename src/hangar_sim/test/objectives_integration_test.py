@@ -533,11 +533,16 @@ def _place_two_boxes_xml(hover: str, release: str) -> str:
     def placement(hover: str, release: str) -> ET.Element:
         sequence = ET.Element("Control", ID="Sequence")
         sequence.extend(copy.deepcopy(after_lift))
-        stand_ins = {"Move to Pose No Preview": hover, "MoveGripperAction": release}
+        stand_ins = {"move_to_pose_no_preview": hover, "MoveGripperAction": release}
+        replaced = set()
         for node in list(sequence.iter()):
             for index, step in enumerate(node):
                 if step.get("ID") in stand_ins:
+                    replaced.add(step.get("ID"))
                     node[index] = ET.fromstring(stand_ins[step.get("ID")])
+        assert (
+            replaced == stand_ins.keys()
+        ), f"no step to stand in for: {stand_ins.keys() - replaced}"
         return sequence
 
     return _objective_xml(

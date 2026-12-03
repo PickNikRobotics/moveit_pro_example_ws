@@ -204,7 +204,7 @@ Blue on Red** from Objectives. The supported `run_objective` client can run the
 same Objective without the UI:
 
 ```json
-{"name":"run_objective","arguments":{"objective_name":"Stack Blue on Red"}}
+{"name":"run_objective","arguments":{"objective_name":"stack_blue_on_red"}}
 ```
 
 A pick leaves blue held above its starting point. A stack releases blue onto

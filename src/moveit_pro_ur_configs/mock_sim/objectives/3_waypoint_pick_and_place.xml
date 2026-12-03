@@ -94,13 +94,9 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="3_waypoint_pick_and_place">
-      <MetadataFields>
-        <Metadata subcategory="Application - Basic Examples" />
-      </MetadataFields>
-    </SubTree>
     <SubTree ID="3_waypoints_pick_and_place">
       <MetadataFields>
+        <Metadata subcategory="Application - Basic Examples" />
         <Metadata display_name="3 Waypoints Pick and Place" />
       </MetadataFields>
     </SubTree>

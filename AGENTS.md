@@ -220,10 +220,11 @@ Every objective XML file must include a `MetadataFields` block inside the `TreeN
 
 ```xml
 <TreeNodesModel>
-  <SubTree ID="My Objective Name">
+  <SubTree ID="my_objective_name">
     <MetadataFields>
       <Metadata runnable="true" />
       <Metadata subcategory="Category Name" />
+      <Metadata display_name="My Objective Name" />
     </MetadataFields>
   </SubTree>
 </TreeNodesModel>
@@ -231,10 +232,11 @@ Every objective XML file must include a `MetadataFields` block inside the `TreeN
 
 - `runnable` — set to `"true"` for top-level objectives the user can run, `"false"` for subtrees only called by other objectives
 - `subcategory` — groups the objective in the UI (e.g., `"AprilTag"`, `"Grasping"`, `"MuJoCo Simulation"`)
+- `display_name`: the name the UI shows. The Objective ID follows BehaviorTree.CPP 4.11's model-name rule, so it has no spaces, `'` or `.`. Use snake_case, such as `my_objective_name`, and put the human-readable name here. `moveit_pro_migrate_objectives` from moveit_pro converts old IDs.
 
 ### A gripper config needs `close_gripper.xml` / `open_gripper.xml`, or teleop gripper silently fails
 
-Teleoperation drives the gripper by looking up Objectives named exactly `"Close Gripper"` / `"Open Gripper"` (the `Request Teleoperation` SubTree in moveit_pro core). If a config package doesn't provide those overrides in its `objectives/` directory, the lookup falls back to moveit_pro's core placeholder, which logs `[ERROR] LogMessage Error: This robot configuration does not have a \`Close Gripper\` Objective configured to override this default.` on every BT tick for as long as the control is held, and the gripper never moves — even if some other Objective in the same config already drives the gripper directly via `MoveGripperAction` (that path bypasses the named-Objective lookup entirely). Any new config with a gripper needs both files; see `moveit_pro_kinova_configs/kinova_gen3_base_config/objectives/{close,open}_gripper.xml` for the reference pattern.
+Teleoperation drives the gripper by looking up Objectives with the IDs `close_gripper` / `open_gripper` (the `request_teleoperation` SubTree in moveit_pro core). If a config package doesn't provide those overrides in its `objectives/` directory, the lookup falls back to moveit_pro's core placeholder, which logs `[ERROR] LogMessage Error: This robot configuration does not have a \`Close Gripper\` Objective configured to override this default.` on every BT tick for as long as the control is held, and the gripper never moves — even if some other Objective in the same config already drives the gripper directly via `MoveGripperAction` (that path bypasses the named-Objective lookup entirely). Any new config with a gripper needs both files; see `moveit_pro_kinova_configs/kinova_gen3_base_config/objectives/{close,open}_gripper.xml` for the reference pattern.
 
 ## "The map is jumping": measure at the robot, not at the odom origin
 

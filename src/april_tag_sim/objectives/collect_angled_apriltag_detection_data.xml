@@ -62,14 +62,10 @@
     </Control>
   </BehaviorTree>
   <TreeNodesModel>
-    <SubTree ID="apriltag_detection_testing_45">
+    <SubTree ID="collect_angled_apriltag_detection_data">
       <MetadataFields>
         <Metadata runnable="true" />
         <Metadata subcategory="AprilTag Detection Analysis" />
-      </MetadataFields>
-    </SubTree>
-    <SubTree ID="collect_angled_apriltag_detection_data">
-      <MetadataFields>
         <Metadata display_name="Collect Angled AprilTag Detection Data" />
       </MetadataFields>
     </SubTree>

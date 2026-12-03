@@ -58,7 +58,7 @@ skip_objectives: set[str] = {
     "Navigate Planar Waypoints",  # Confirmed selection and per-leg path approval.
     "Teleoperate",  # DoTeleoperateAction rejects the goal with no UI subscribed.
     "marker_visualization_example",  # GetTextFromUser server unavailable headless.
-    "Register Machined Part",  # Registration flow exceeds the fixture timeout headless.
+    "register_machined_part",  # Registration flow exceeds the fixture timeout headless.
     # Runs the same registration subtree before it grinds, so it inherits that timeout.
     "grind_and_record_coverage",
 }
