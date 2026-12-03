@@ -66,6 +66,10 @@ def _scan_gate(context, parameter_file):
             [Path(parameter_file.evaluate(context))],
         )
     }
+    if params.get("point_cloud_topic"):
+        raise RuntimeError(
+            "AMCL scan drain supports LaserScan only. Clear point_cloud_topic and use scan_topic."
+        )
     return [
         NodeWithAnsiLogging(
             package="moveit_pro_nav_ros",
@@ -73,9 +77,11 @@ def _scan_gate(context, parameter_file):
             name="amcl_scan_gate",
             parameters=[
                 {
-                    "input_topic": params["scan_topic"],
+                    "input_topic": params.get("scan_topic") or "scan",
                     "output_topic": AMCL_SCAN_TOPIC,
-                    "transform_timeout_sec": float(params["transform_tolerance"]),
+                    "transform_timeout_sec": float(
+                        params.get("transform_tolerance", 1.0)
+                    ),
                     "use_sim_time": LaunchConfiguration("use_sim_time"),
                 }
             ],
