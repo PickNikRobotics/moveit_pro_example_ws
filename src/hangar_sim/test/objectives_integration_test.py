@@ -111,6 +111,7 @@ skip_objectives = {
     "Navigate to Clicked Point with Replanning",  # GetPlanarPoseFromUser.
     "Navigate Queued Waypoints",  # Confirmed planar collection + per-leg path approval require an operator.
     "Localize Robot",  # GetPlanarPoseFromUser requires the operator to confirm the pose.
+    "Build Map",  # Requires operator Start, teleoperation, and Save Map/Discard input.
     # AMCL can lose track during the earlier "Plan Path Along Surface - Loop", and the scan check then rejects.
     "Refine Localization In Place",
     "Find and Spray Plane",  # Ungated WaitForMTCSolutionApproval.

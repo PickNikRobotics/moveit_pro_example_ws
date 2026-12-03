@@ -26,7 +26,9 @@
   <exec_depend>clearpath_mecanum_drive_controller</exec_depend>
   <exec_depend>moveit_occupancy_map</exec_depend>
   <exec_depend>moveit_studio_agent</exec_depend>
+  <exec_depend>moveit_studio_utils_py</exec_depend>
   <exec_depend>moveit_pro_behavior</exec_depend>
+  <exec_depend>moveit_pro_nav_ros</exec_depend>
   <exec_depend>beluga_amcl</exec_depend>
   <exec_depend>laser_filters</exec_depend>
   <exec_depend>nav2_bringup</exec_depend>
