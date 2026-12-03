@@ -82,8 +82,13 @@
         wait_for_server_available_timeout="3.000000"
         keyframe_name="moving_target_satellite"
       />
+      <Action
+        ID="Script"
+        name="Count {error_pose} writes"
+        code="error_seq := 0"
+      />
       <Control ID="Parallel" failure_count="1" success_count="1">
-        <Decorator ID="KeepRunningUntilFailure">
+        <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
           <Action
             ID="GetOdom"
             odometry_topic_name="odom_filtered"
@@ -92,11 +97,11 @@
           />
         </Decorator>
         <Control ID="Sequence" name="TopLevelSequence">
-          <Decorator ID="Repeat" num_cycles="-1">
+          <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
             <Control ID="Sequence" name="TopLevelSequence">
               <Action
                 ID="WaitForDuration"
-                name="needed so agent doesn't crash"
+                name="Poll at 10 Hz"
                 delay_duration="0.1"
               />
               <Action
@@ -118,6 +123,7 @@
                 target_pose_offset="{target_pose_offset}"
                 output_pose_error="{error_pose}"
               />
+              <Action ID="Script" code="error_seq := error_seq + 1" />
               <Action
                 ID="UnpackTwistStampedMessage"
                 name="UnpackTwistStampedMessage"
@@ -128,7 +134,7 @@
             </Control>
           </Decorator>
         </Control>
-        <Decorator ID="KeepRunningUntilFailure">
+        <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
           <Action
             ID="PublishVelocityForceCommand"
             wrench_gain="0.1"
@@ -140,7 +146,7 @@
             wrench="{wrench}"
           />
         </Decorator>
-        <Decorator ID="KeepRunningUntilFailure">
+        <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
           <Action
             ID="PoseJog"
             controller_names="velocity_force_controller"
@@ -156,20 +162,24 @@
             name="Wait for {error_pose} to be created."
             delay_duration="0.2"
           />
-          <Decorator ID="RetryUntilSuccessful" num_attempts="-1">
-            <Control ID="Sequence">
-              <Action
-                ID="WaitForDuration"
-                name="needed so agent doesn't crash"
-                delay_duration="0.1"
-              />
-              <Action
-                ID="IsPoseNearIdentity"
-                pose="{error_pose}"
-                position_tolerance="0.03"
-                rotation_tolerance="0.2"
-              />
-            </Control>
+          <Decorator ID="Inverter">
+            <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
+              <Decorator ID="Inverter">
+                <Control ID="Sequence">
+                  <Action
+                    ID="WaitForDuration"
+                    name="Poll at 10 Hz"
+                    delay_duration="0.1"
+                  />
+                  <Action
+                    ID="IsPoseNearIdentity"
+                    pose="{error_pose}"
+                    position_tolerance="0.03"
+                    rotation_tolerance="0.2"
+                  />
+                </Control>
+              </Decorator>
+            </Decorator>
           </Decorator>
           <Action
             ID="BreakpointSubscriber"
@@ -183,20 +193,34 @@
             orientation_xyzw="-0.7071068;0.7071068;0;0"
             position_xyz="0;0;0.085"
           />
-          <Decorator ID="RetryUntilSuccessful" num_attempts="-1">
-            <Control ID="Sequence">
-              <Action
-                ID="WaitForDuration"
-                name="needed so agent doesn't crash"
-                delay_duration="0.1"
-              />
-              <Action
-                ID="IsPoseNearIdentity"
-                pose="{error_pose}"
-                position_tolerance="0.02"
-                rotation_tolerance="0.1"
-              />
-            </Control>
+          <Action
+            ID="Script"
+            name="Mark the last {error_pose} for the approach offset"
+            code="grasp_seq := error_seq"
+          />
+          <Decorator ID="Inverter">
+            <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
+              <Decorator ID="Inverter">
+                <Control ID="Sequence">
+                  <Action
+                    ID="WaitForDuration"
+                    name="Poll at 10 Hz"
+                    delay_duration="0.1"
+                  />
+                  <Action
+                    ID="ScriptCondition"
+                    name="{error_pose} is for the grasp offset"
+                    code="error_seq &gt; grasp_seq"
+                  />
+                  <Action
+                    ID="IsPoseNearIdentity"
+                    pose="{error_pose}"
+                    position_tolerance="0.02"
+                    rotation_tolerance="0.1"
+                  />
+                </Control>
+              </Decorator>
+            </Decorator>
           </Decorator>
           <SubTree ID="Close Gripper" _collapsed="true" />
         </Control>

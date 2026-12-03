@@ -112,7 +112,11 @@
         _collapsed="false"
       >
         <Condition ID="ScriptCondition" code="bottles_remaining" />
-        <Decorator ID="KeepRunningUntilFailure" _collapsed="false">
+        <Decorator
+          ID="RepeatUnlessFailureEachTick"
+          num_cycles="-1"
+          _collapsed="false"
+        >
           <Control
             ID="Sequence"
             name="Detect and Pick Bottle"

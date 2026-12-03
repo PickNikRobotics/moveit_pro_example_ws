@@ -6,41 +6,49 @@
     _description="Samples the pose of an AprilTag and returns the average measurement."
     _favorite="false"
   >
-    <Decorator ID="Repeat" num_cycles="{num_samples}" name="SamplePose">
+    <Decorator
+      ID="RepeatUnlessFailureEachTick"
+      num_cycles="{num_samples}"
+      name="SamplePose"
+    >
       <Control ID="Sequence">
         <Action
           ID="GetCameraInfo"
           topic_name="/wrist_camera/camera_info"
           message_out="{camera_info}"
         />
-        <Decorator ID="RetryUntilSuccessful" num_attempts="5">
-          <Control ID="Sequence">
-            <Action
-              ID="GetImage"
-              topic_name="/wrist_camera/color"
-              message_out="{image}"
-            />
-            <Action
-              ID="DetectAprilTags"
-              image="{image}"
-              camera_info="{camera_info}"
-              detections="{detections}"
-              apriltag_family_name="36h11"
-              max_hamming="0"
-              n_threads="1"
-              quad_decimate="2.0"
-              quad_sigma="0.0"
-              refine_edges="true"
-              tag_size="0.2"
-            />
-            <Action
-              ID="GetDetectionPose"
-              detections="{detections}"
-              target_label=""
-              detection_pose="{detection_pose}"
-              target_id="{tag_id}"
-            />
-          </Control>
+        <Decorator ID="Inverter">
+          <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="5">
+            <Decorator ID="Inverter">
+              <Control ID="Sequence">
+                <Action
+                  ID="GetImage"
+                  topic_name="/wrist_camera/color"
+                  message_out="{image}"
+                />
+                <Action
+                  ID="DetectAprilTags"
+                  image="{image}"
+                  camera_info="{camera_info}"
+                  detections="{detections}"
+                  apriltag_family_name="36h11"
+                  max_hamming="0"
+                  n_threads="1"
+                  quad_decimate="2.0"
+                  quad_sigma="0.0"
+                  refine_edges="true"
+                  tag_size="0.2"
+                />
+                <Action
+                  ID="GetDetectionPose"
+                  detections="{detections}"
+                  target_label=""
+                  detection_pose="{detection_pose}"
+                  target_id="{tag_id}"
+                />
+              </Control>
+            </Decorator>
+          </Decorator>
         </Decorator>
         <Action
           ID="AveragePoseStamped"

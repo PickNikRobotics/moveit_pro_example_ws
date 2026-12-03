@@ -12,8 +12,8 @@
       ID="Sequence"
     >
       <Decorator
-        ID="KeepRunningUntilFailure"
-        name="KeepRunningUntilFailure"
+        ID="RepeatUnlessFailureEachTick"
+        num_cycles="-1"
         _collapsed="false"
         _skipIf="false"
       >

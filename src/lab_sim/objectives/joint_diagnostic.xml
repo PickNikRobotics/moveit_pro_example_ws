@@ -14,7 +14,7 @@
         joint_group_name="manipulator"
         collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
       />
-      <Decorator ID="KeepRunningUntilFailure">
+      <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
         <Control ID="Sequence">
           <!--If you use two waypoints that have identical joint values, except for one joint, you can use this Objective as a way to test a single joint repeatedly. This is useful for things like hardware diagnostics and hardware bringup.-->
           <SubTree

@@ -7,7 +7,7 @@
     _favorite="true"
     _hardcoded="false"
   >
-    <Decorator ID="KeepRunningUntilFailure">
+    <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
       <Control ID="Sequence">
         <SubTree
           ID="Move to Waypoint"

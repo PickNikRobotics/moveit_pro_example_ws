@@ -39,7 +39,7 @@
           element="{approach_pose}"
           output_vector="{approach_candidate_pose_vector}"
         />
-        <Decorator ID="Repeat" num_cycles="7">
+        <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="7">
           <Control ID="Sequence" name="">
             <Action
               ID="TransformPose"

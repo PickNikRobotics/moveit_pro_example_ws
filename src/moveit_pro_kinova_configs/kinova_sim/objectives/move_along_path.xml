@@ -72,7 +72,7 @@
           output_vector="{pose_stamped_vector}"
         />
       </Control>
-      <Decorator ID="KeepRunningUntilFailure">
+      <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
         <Control ID="Sequence">
           <Action
             ID="PlanCartesianPath"

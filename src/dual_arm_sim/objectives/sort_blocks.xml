@@ -25,7 +25,7 @@
       />
       <!-- Only valid empty detections end the loop successfully; perception and motion errors stop both arms. -->
       <Decorator ID="ForceSuccess">
-        <Decorator ID="KeepRunningUntilFailure">
+        <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
           <Control ID="Fallback">
             <Control ID="Sequence">
               <Action ID="StopwatchBegin" timepoint="{timepoint_right}" />

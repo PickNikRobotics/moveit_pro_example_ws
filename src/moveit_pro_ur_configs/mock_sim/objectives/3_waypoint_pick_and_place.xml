@@ -21,7 +21,7 @@
         position="0"
       />
       <!--Run pick and place on loop-->
-      <Decorator ID="KeepRunningUntilFailure">
+      <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
         <Control ID="Sequence">
           <!--Pick object from left, put it down at the CNC machine, and go back to center pose-->
           <Control ID="Sequence">
