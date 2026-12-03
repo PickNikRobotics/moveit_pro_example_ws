@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root
+  BTCPP_format="4"
+  main_tree_to_execute="Record Cube-Stack Layouts With Done Tail"
+>
+  <!-- Record Cube-Stack Layouts with the done segment; the done_* keys of description/mujoco/keyframes_done_tail.xml are the layouts it was written for. -->
+  <BehaviorTree
+    ID="Record Cube-Stack Layouts With Done Tail"
+    _description="Record one oracle demonstration, ending at Home and holding still, from each keyframe in keyframe_names into one Trainer dataset and convert it to a LeRobot dataset."
+    _favorite="false"
+  >
+    <Control ID="Sequence" name="root">
+      <Decorator
+        ID="LoopString"
+        queue="{keyframe_names}"
+        value="{keyframe_name}"
+      >
+        <SubTree
+          ID="Record Cube-Stack Episode With Done Tail"
+          _collapsed="true"
+          dataset_name="{dataset_name}"
+          task="{task}"
+          held_color="{held_color}"
+          target_color="{target_color}"
+          keyframe_name="{keyframe_name}"
+        />
+      </Decorator>
+      <Action
+        ID="ConvertDataset"
+        name="Convert to LeRobot dataset"
+        dataset_name="{dataset_name}"
+        robot_type="kinova_gen3"
+      />
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Record Cube-Stack Layouts With Done Tail">
+      <MetadataFields>
+        <Metadata runnable="true" />
+        <Metadata subcategory="Application - Data Recording" />
+      </MetadataFields>
+      <input_port
+        name="keyframe_names"
+        default="done_red_on_green_0"
+        type="std::string"
+      >
+        Semicolon-separated names of the keyframes to record, one episode each.
+      </input_port>
+      <input_port
+        name="task"
+        default="stack the red cube on the green cube"
+        type="std::string"
+      >
+        The prompt every episode is labeled with. It must match the layouts.
+      </input_port>
+      <input_port name="held_color" default="red" type="std::string">
+        The cube the oracle picks up: red, green, or blue.
+      </input_port>
+      <input_port name="target_color" default="green" type="std::string">
+        The cube the oracle stacks it on: red, green, or blue.
+      </input_port>
+      <input_port
+        name="dataset_name"
+        default="cubestack_done_tail"
+        type="std::string"
+      >
+        The Trainer dataset the episodes accumulate into.
+      </input_port>
+    </SubTree>
+  </TreeNodesModel>
+</root>

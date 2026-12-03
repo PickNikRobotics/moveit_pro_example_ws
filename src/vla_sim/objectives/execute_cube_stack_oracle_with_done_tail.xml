@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root
+  BTCPP_format="4"
+  main_tree_to_execute="Execute Cube-Stack Oracle With Done Tail"
+>
+  <BehaviorTree
+    ID="Execute Cube-Stack Oracle With Done Tail"
+    _description="Stack one cube on another with the oracle, then return to Home and hold still for 3 s."
+    _favorite="false"
+  >
+    <Control ID="Sequence" name="root">
+      <SubTree
+        ID="Execute Cube-Stack Oracle"
+        _collapsed="true"
+        held_cube_frame="{held_cube_frame}"
+        target_cube_frame="{target_cube_frame}"
+      />
+      <SubTree
+        ID="Finish Cube-Stack Episode at Home"
+        _collapsed="true"
+        hold_duration="3.0"
+      />
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Execute Cube-Stack Oracle With Done Tail">
+      <MetadataFields>
+        <Metadata runnable="false" />
+        <Metadata subcategory="Application - VLA Examples" />
+      </MetadataFields>
+    </SubTree>
+  </TreeNodesModel>
+</root>

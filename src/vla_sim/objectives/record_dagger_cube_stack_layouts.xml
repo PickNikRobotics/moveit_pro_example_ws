@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root BTCPP_format="4" main_tree_to_execute="Record DAgger Cube-Stack Layouts">
+  <!-- Needs the inference server serving the policy on /get_action_chunk. The dagger_* keys of description/mujoco/keyframes_dagger.xml are the layouts it was written for. -->
+  <BehaviorTree
+    ID="Record DAgger Cube-Stack Layouts"
+    _description="From each keyframe in keyframe_names, run the VLA policy until the held cube is about to be placed and record the oracle finishing the stack into one Trainer dataset, then convert it to a LeRobot dataset."
+    _favorite="false"
+  >
+    <Control ID="Sequence" name="root">
+      <Action
+        ID="ConnectPolicyService"
+        policy_service_name="/get_action_chunk"
+        policy="{policy}"
+      />
+      <Decorator
+        ID="LoopString"
+        queue="{keyframe_names}"
+        value="{keyframe_name}"
+      >
+        <SubTree
+          ID="Record DAgger Cube-Stack Episode"
+          _collapsed="true"
+          policy="{policy}"
+          dataset_name="{dataset_name}"
+          task="{task}"
+          held_color="{held_color}"
+          target_color="{target_color}"
+          keyframe_name="{keyframe_name}"
+        />
+      </Decorator>
+      <Action
+        ID="ConvertDataset"
+        name="Convert to LeRobot dataset"
+        dataset_name="{dataset_name}"
+        robot_type="kinova_gen3"
+      />
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Record DAgger Cube-Stack Layouts">
+      <MetadataFields>
+        <Metadata runnable="true" />
+        <Metadata subcategory="Application - Data Recording" />
+      </MetadataFields>
+      <input_port
+        name="keyframe_names"
+        default="dagger_red_on_green_0"
+        type="std::string"
+      >
+        Semicolon-separated names of the keyframes to start the policy from, one
+        attempt each.
+      </input_port>
+      <input_port
+        name="task"
+        default="stack the red cube on the green cube"
+        type="std::string"
+      >
+        The prompt the policy runs with and every episode is labeled with. It
+        must match the layouts.
+      </input_port>
+      <input_port name="held_color" default="red" type="std::string">
+        The cube the prompt picks up: red, green, or blue.
+      </input_port>
+      <input_port name="target_color" default="green" type="std::string">
+        The cube the prompt stacks it on: red, green, or blue.
+      </input_port>
+      <input_port
+        name="dataset_name"
+        default="cubestack_dagger"
+        type="std::string"
+      >
+        The Trainer dataset the episodes accumulate into.
+      </input_port>
+    </SubTree>
+  </TreeNodesModel>
+</root>
