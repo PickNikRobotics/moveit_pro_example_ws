@@ -49,19 +49,19 @@
 #include <factory_sim/is_lookahead_enabled.hpp>
 #include <factory_sim/pad_planning_scene_for_motion.hpp>
 #include <moveit_collision/planning_scene/planning_scene.hpp>
-#include <moveit_msgs/msg/planning_scene.hpp>
+#include <moveit_core_msgs/msg/planning_scene.hpp>
+#include <moveit_mtc_msgs/msg/solution.hpp>
 #include <moveit_pro_behavior/behaviors/core/repeat_unless_failure_each_tick.hpp>
 #include <moveit_pro_behavior/behaviors/mtc_task_setup/setup_mtc_from_solution.hpp>
 #include <moveit_pro_behavior_interface/shared_resources_node_loader.hpp>
 #include <moveit_pro_test_utils/ros_test.hpp>
 #include <moveit_pro_test_utils/test_robot.hpp>
-#include <moveit_task_constructor_msgs/msg/solution.hpp>
 #include <pluginlib/class_loader.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
 
 namespace
 {
-using Solution = moveit_task_constructor_msgs::msg::Solution;
+using Solution = moveit_mtc_msgs::msg::Solution;
 constexpr auto kJointNames = std::array{ "joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6" };
 constexpr double kTolerance = 0.02;
 
@@ -97,7 +97,7 @@ public:
   BT::BehaviorTreeFactory factory;
   BT::Blackboard::Ptr board;
   Solution solution;
-  moveit_msgs::msg::PlanningScene scene;
+  moveit_core_msgs::msg::PlanningScene scene;
   double tolerance = kTolerance;
   double now = 100.0;
   sensor_msgs::msg::JointState feedback = [] {
@@ -271,7 +271,7 @@ TEST_F(PickStart, NonfiniteToleranceRejectsCandidate)
 TEST_F(PickStart, SceneOnlyPrefixUsesFirstMotionStart)
 {
   // GIVEN a normal MTC fixed-state or collision-rule prefix without motion.
-  solution.sub_trajectory.insert(solution.sub_trajectory.begin(), moveit_task_constructor_msgs::msg::SubTrajectory{});
+  solution.sub_trajectory.insert(solution.sub_trajectory.begin(), moveit_mtc_msgs::msg::SubTrajectory{});
   // WHEN checking the handoff.
   EXPECT_EQ(run(), BT::NodeStatus::SUCCESS);
   // THEN the first motion segment, rather than the empty prefix, defines the start.
@@ -589,7 +589,7 @@ TEST(FuturePickStart, PriorSolutionFinalSceneSeedsNextPlan)
   move->setGoal(std::map<std::string, double>{ { "joint1", 0.4 } });
   task->add(std::move(move));
   ASSERT_TRUE(task->plan(1));
-  moveit_task_constructor_msgs::msg::Solution result;
+  moveit_mtc_msgs::msg::Solution result;
   task->solutions().front()->toMsg(result);
   // THEN the next plan starts at the predecessor's final position, not its old live position.
   ASSERT_FALSE(result.sub_trajectory.empty());
@@ -610,7 +610,7 @@ public:
         "GetJointStateFromTopic", [](BT::TreeNode&) { return BT::NodeStatus::SUCCESS; },
         factory_sim::GetJointStateFromTopic::providedPorts());
     factory.registerSimpleAction("GetCurrentPlanningScene", [](BT::TreeNode&) { return BT::NodeStatus::SUCCESS; },
-                                 { BT::OutputPort<moveit_msgs::msg::PlanningScene>("planning_scene_msg") });
+                                 { BT::OutputPort<moveit_core_msgs::msg::PlanningScene>("planning_scene_msg") });
     factory.registerSimpleCondition(
         "IsBracketPickStartCurrent",
         [this](BT::TreeNode&) { return ++checks >= ready_after ? BT::NodeStatus::SUCCESS : BT::NodeStatus::FAILURE; },
@@ -660,7 +660,7 @@ TEST(PickHandoffFreshness, SceneLatencyPrecedesFeedbackReceipt)
   trajectory.joint_names.assign(kJointNames.begin(), kJointNames.end());
   trajectory.points.resize(1);
   trajectory.points.front().positions.assign(6, 0.0);
-  moveit_msgs::msg::PlanningScene scene;
+  moveit_core_msgs::msg::PlanningScene scene;
   scene.robot_state.joint_state.name = trajectory.joint_names;
   scene.robot_state.joint_state.position.assign(6, 0.0);
   auto board = BT::Blackboard::create();
@@ -674,7 +674,7 @@ TEST(PickHandoffFreshness, SceneLatencyPrecedesFeedbackReceipt)
                                  EXPECT_TRUE(node.setOutput("planning_scene_msg", scene));
                                  return BT::NodeStatus::SUCCESS;
                                },
-                               { BT::OutputPort<moveit_msgs::msg::PlanningScene>("planning_scene_msg") });
+                               { BT::OutputPort<moveit_core_msgs::msg::PlanningScene>("planning_scene_msg") });
   factory.registerSimpleAction(
       "GetJointStateFromTopic",
       [&](BT::TreeNode& node) {
@@ -773,17 +773,17 @@ public:
                                    BT::OutputPort<trajectory_msgs::msg::JointTrajectory>("joint_trajectory") });
     factory.registerSimpleAction("PadPlanningSceneForMotion",
                                  [](BT::TreeNode& node) {
-                                   std::ignore = node.setOutput("padded_scene", moveit_msgs::msg::PlanningScene{});
+                                   std::ignore = node.setOutput("padded_scene", moveit_core_msgs::msg::PlanningScene{});
                                    return BT::NodeStatus::SUCCESS;
                                  },
-                                 { BT::InputPort<moveit_msgs::msg::PlanningScene>("planning_scene"),
+                                 { BT::InputPort<moveit_core_msgs::msg::PlanningScene>("planning_scene"),
                                    BT::InputPort<double>("minimum_padding_m"),
-                                   BT::OutputPort<moveit_msgs::msg::PlanningScene>("padded_scene") });
+                                   BT::OutputPort<moveit_core_msgs::msg::PlanningScene>("padded_scene") });
     factory.registerSimpleAction("ValidateTrajectory",
                                  [this](BT::TreeNode&) {
                                    return collision_free ? BT::NodeStatus::SUCCESS : BT::NodeStatus::FAILURE;
                                  },
-                                 { BT::InputPort<moveit_msgs::msg::PlanningScene>("planning_scene_msg"),
+                                 { BT::InputPort<moveit_core_msgs::msg::PlanningScene>("planning_scene_msg"),
                                    BT::InputPort<std::string>("planning_group_name"),
                                    BT::InputPort<trajectory_msgs::msg::JointTrajectory>("joint_trajectory_msg") });
     factory.registerSimpleCondition("CacheStartAccepted", [this](BT::TreeNode&) {
@@ -943,10 +943,10 @@ TEST_F(PickObjectiveLibrary, PaddingCopyPreservesMarginsAndRejectsInvalidData)
   moveit_pro::behaviors::registerBehavior<factory_sim::PadPlanningSceneForMotion>(factory, "PadPlanningSceneForMotion",
                                                                                   context);
   auto board = BT::Blackboard::create();
-  moveit_msgs::msg::PlanningScene scene;
+  moveit_core_msgs::msg::PlanningScene scene;
   const auto& names = context->robot_model->getLinkModelNamesWithCollisionGeometry();
   ASSERT_FALSE(names.empty());
-  moveit_msgs::msg::LinkPadding existing;
+  moveit_core_msgs::msg::LinkPadding existing;
   existing.link_name = names.front();
   existing.padding = 0.03;
   scene.link_padding.push_back(existing);
@@ -956,11 +956,11 @@ TEST_F(PickObjectiveLibrary, PaddingCopyPreservesMarginsAndRejectsInvalidData)
       R"(<root BTCPP_format="4"><BehaviorTree ID="pad"><PadPlanningSceneForMotion planning_scene="{scene}" minimum_padding_m="{padding}" padded_scene="{out}" /></BehaviorTree></root>)",
       board);
   ASSERT_EQ(tree.tickOnce(), BT::NodeStatus::SUCCESS);
-  const auto result = board->get<moveit_msgs::msg::PlanningScene>("out");
+  const auto result = board->get<moveit_core_msgs::msg::PlanningScene>("out");
   ASSERT_EQ(result.link_padding.size(), names.size());
   for (const auto& padding : result.link_padding)
     EXPECT_DOUBLE_EQ(padding.padding, padding.link_name == names.front() ? 0.03 : 0.01);
-  EXPECT_EQ(board->get<moveit_msgs::msg::PlanningScene>("scene"), scene);
+  EXPECT_EQ(board->get<moveit_core_msgs::msg::PlanningScene>("scene"), scene);
   for (double invalid : { -0.01, std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity() })
   {
     board->set("padding", invalid);
@@ -1007,7 +1007,7 @@ public:
                                    std::ignore = behavior.setOutput("planning_scene", scene);
                                    return BT::NodeStatus::SUCCESS;
                                  },
-                                 { BT::OutputPort<moveit_msgs::msg::PlanningScene>("planning_scene") });
+                                 { BT::OutputPort<moveit_core_msgs::msg::PlanningScene>("planning_scene") });
     factory.registerBehaviorTreeFromText(
         R"(<root BTCPP_format="4"><BehaviorTree ID="Wait for Bracket Pick Handoff"><HandoffScene planning_scene="{planning_scene}" /></BehaviorTree></root>)");
     factory.registerSimpleAction("ConvertMtcSolutionToJointTrajectory",
@@ -1018,21 +1018,21 @@ public:
                                  },
                                  { BT::InputPort<Solution>("solution"), BT::InputPort<std::string>("joint_group"),
                                    BT::OutputPort<trajectory_msgs::msg::JointTrajectory>("joint_trajectory") });
-    factory.registerSimpleAction("ValidateTrajectory",
-                                 [this](BT::TreeNode& behavior) {
-                                   const auto validation_scene =
-                                       behavior.getInput<moveit_msgs::msg::PlanningScene>("planning_scene_msg").value();
-                                   double margin = 0.0;
-                                   const auto& link =
-                                       context->robot_model->getLinkModelNamesWithCollisionGeometry().front();
-                                   for (const auto& padding : validation_scene.link_padding)
-                                     if (padding.link_name == link)
-                                       margin = padding.padding;
-                                   return clearance_m > margin ? BT::NodeStatus::SUCCESS : BT::NodeStatus::FAILURE;
-                                 },
-                                 { BT::InputPort<moveit_msgs::msg::PlanningScene>("planning_scene_msg"),
-                                   BT::InputPort<std::string>("planning_group_name"),
-                                   BT::InputPort<trajectory_msgs::msg::JointTrajectory>("joint_trajectory_msg") });
+    factory.registerSimpleAction(
+        "ValidateTrajectory",
+        [this](BT::TreeNode& behavior) {
+          const auto validation_scene =
+              behavior.getInput<moveit_core_msgs::msg::PlanningScene>("planning_scene_msg").value();
+          double margin = 0.0;
+          const auto& link = context->robot_model->getLinkModelNamesWithCollisionGeometry().front();
+          for (const auto& padding : validation_scene.link_padding)
+            if (padding.link_name == link)
+              margin = padding.padding;
+          return clearance_m > margin ? BT::NodeStatus::SUCCESS : BT::NodeStatus::FAILURE;
+        },
+        { BT::InputPort<moveit_core_msgs::msg::PlanningScene>("planning_scene_msg"),
+          BT::InputPort<std::string>("planning_group_name"),
+          BT::InputPort<trajectory_msgs::msg::JointTrajectory>("joint_trajectory_msg") });
     factory.registerSimpleAction("LogMessage",
                                  [this](BT::TreeNode&) {
                                    ++accepted;
@@ -1068,7 +1068,7 @@ public:
   std::shared_ptr<moveit_pro::behaviors::BehaviorContext> context;
   BT::BehaviorTreeFactory factory;
   BT::Blackboard::Ptr board = BT::Blackboard::create();
-  moveit_msgs::msg::PlanningScene scene;
+  moveit_core_msgs::msg::PlanningScene scene;
   double clearance_m = 0.005;
   int accepted = 0;
   int replanned = 0;
@@ -1083,7 +1083,7 @@ TEST_F(PreparedPickPadding, NewObstacleInsidePlannerMarginRejectsCandidate)
   // THEN the 10 mm planner margin rejects reuse and selects current-state planning.
   EXPECT_EQ(accepted, 0);
   EXPECT_EQ(replanned, 1);
-  EXPECT_EQ(board->get<moveit_msgs::msg::PlanningScene>("handoff_scene"), scene);
+  EXPECT_EQ(board->get<moveit_core_msgs::msg::PlanningScene>("handoff_scene"), scene);
 }
 
 TEST_F(PreparedPickPadding, ClearanceOutsidePlannerMarginAcceptsCandidate)
@@ -1098,7 +1098,7 @@ TEST_F(PreparedPickPadding, ClearanceOutsidePlannerMarginAcceptsCandidate)
 TEST_F(PreparedPickPadding, LargerCurrentPaddingIsPreserved)
 {
   clearance_m = 0.02;
-  moveit_msgs::msg::LinkPadding padding;
+  moveit_core_msgs::msg::LinkPadding padding;
   padding.link_name = context->robot_model->getLinkModelNamesWithCollisionGeometry().front();
   padding.padding = 0.03;
   scene.link_padding.push_back(padding);
@@ -1106,7 +1106,7 @@ TEST_F(PreparedPickPadding, LargerCurrentPaddingIsPreserved)
   ASSERT_EQ(tree.tickOnce(), BT::NodeStatus::SUCCESS);
   EXPECT_EQ(accepted, 0);
   EXPECT_EQ(replanned, 1);
-  EXPECT_EQ(board->get<moveit_msgs::msg::PlanningScene>("handoff_scene"), scene);
+  EXPECT_EQ(board->get<moveit_core_msgs::msg::PlanningScene>("handoff_scene"), scene);
 }
 
 TEST_F(PickObjectiveLibrary, InstantiatesCompletePrototypeWithInstalledPlugins)

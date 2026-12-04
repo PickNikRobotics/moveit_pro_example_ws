@@ -35,7 +35,7 @@ from pathlib import Path
 import pytest
 import yaml
 from geometry_msgs.msg import Pose
-from moveit_msgs.msg import CollisionObject
+from moveit_core_msgs.msg import CollisionObject
 from shape_msgs.msg import SolidPrimitive
 from moveit_pro_base import (
     collision_detection,

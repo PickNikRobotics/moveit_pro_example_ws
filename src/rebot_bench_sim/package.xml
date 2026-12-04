@@ -67,7 +67,7 @@
   <test_depend>controller_manager_msgs</test_depend>
   <test_depend>rclcpp</test_depend>
   <test_depend>std_srvs</test_depend>
-  <test_depend>moveit_msgs</test_depend>
+  <test_depend>moveit_core_msgs</test_depend>
 
   <test_depend>moveit_collision</test_depend>
   <test_depend>moveit_robot_model</test_depend>

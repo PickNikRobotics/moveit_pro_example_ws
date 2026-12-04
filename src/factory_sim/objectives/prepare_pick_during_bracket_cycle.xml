@@ -177,10 +177,7 @@
         <Metadata subcategory="Application - Advanced Examples" />
       </MetadataFields>
       <input_port name="parallel" type="bool" default="true" />
-      <input_port
-        name="home_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
-      />
+      <input_port name="home_solution" type="moveit_mtc_msgs::msg::Solution" />
       <input_port
         name="part_name"
         type="std::string"
@@ -200,10 +197,7 @@
       <output_port name="next_ready" type="bool" />
       <output_port name="next_cycle" type="int" />
       <output_port name="next_pose" type="geometry_msgs::msg::PoseStamped" />
-      <output_port
-        name="next_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
-      />
+      <output_port name="next_solution" type="moveit_mtc_msgs::msg::Solution" />
       <output_port name="next_empty" type="bool" default="{next_empty}" />
       <input_port name="near_jig_wait" type="bool" default="false" />
       <input_port name="cache_transfers" type="bool" default="false" />
@@ -214,7 +208,7 @@
       />
       <input_port
         name="future_scene"
-        type="moveit_msgs::msg::PlanningScene"
+        type="moveit_core_msgs::msg::PlanningScene"
         default="{future_scene}"
       />
       <inout_port
@@ -224,7 +218,7 @@
       />
       <inout_port
         name="jig_approach_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{jig_approach_solution}"
       />
       <inout_port
@@ -234,7 +228,7 @@
       />
       <inout_port
         name="jig_contact_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{jig_contact_solution}"
       />
       <inout_port
@@ -244,7 +238,7 @@
       />
       <inout_port
         name="jig_retreat_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{jig_retreat_solution}"
       />
       <inout_port
@@ -254,7 +248,7 @@
       />
       <inout_port
         name="right_bin_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{right_bin_solution}"
       />
       <inout_port
@@ -264,7 +258,7 @@
       />
       <inout_port
         name="home_return_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{home_return_solution}"
       />
     </SubTree>

@@ -47,10 +47,10 @@
 #include <geometry_msgs/msg/transform_stamped.hpp>
 #include <moveit_collision/planning_scene/planning_scene.hpp>
 #include <moveit_model_loading/robot_model_loader/robot_model_loader.hpp>
+#include <moveit_mtc_msgs/msg/solution.hpp>
 #include <moveit_pro_behavior_interface/behavior_context.hpp>
 #include <moveit_pro_behavior_interface/shared_resources_node_loader.hpp>
 #include <moveit_studio_agent_msgs/srv/get_waypoints.hpp>
-#include <moveit_task_constructor_msgs/msg/solution.hpp>
 #include <nlohmann/json.hpp>
 #include <pluginlib/class_loader.hpp>
 #include <rclcpp/rclcpp.hpp>
@@ -58,7 +58,7 @@
 namespace
 {
 using Json = nlohmann::json;
-using Solution = moveit_task_constructor_msgs::msg::Solution;
+using Solution = moveit_mtc_msgs::msg::Solution;
 
 [[nodiscard]] Json trajectories(const Solution& solution)
 {
@@ -138,12 +138,12 @@ int main(int argc, char** argv)
   std::ignore = factory.unregisterBuilder("GetCurrentPlanningScene");
   factory.registerSimpleAction("GetCurrentPlanningScene",
                                [&](BT::TreeNode& behavior) {
-                                 moveit_msgs::msg::PlanningScene message;
+                                 moveit_core_msgs::msg::PlanningScene message;
                                  scene->getPlanningSceneMsg(message);
                                  behavior.setOutput("planning_scene_msg", message);
                                  return BT::NodeStatus::SUCCESS;
                                },
-                               { BT::OutputPort<moveit_msgs::msg::PlanningScene>("planning_scene_msg") });
+                               { BT::OutputPort<moveit_core_msgs::msg::PlanningScene>("planning_scene_msg") });
   std::ignore = factory.unregisterBuilder("SetupMTCCurrentState");
   factory.registerSimpleAction(
       "SetupMTCCurrentState",
@@ -199,7 +199,7 @@ int main(int argc, char** argv)
     factory.registerSimpleAction("ApplyJointState",
                                  [&](BT::TreeNode& behavior) {
                                    const auto target =
-                                       behavior.getInput<moveit_msgs::msg::RobotState>("target_joint_state");
+                                       behavior.getInput<moveit_core_msgs::msg::RobotState>("target_joint_state");
                                    if (!target)
                                    {
                                      std::cerr << "ApplyJointState fixture: " << target.error() << '\n';
@@ -209,7 +209,7 @@ int main(int argc, char** argv)
                                    scene->getCurrentStateNonConst().update();
                                    return BT::NodeStatus::SUCCESS;
                                  },
-                                 { BT::InputPort<moveit_msgs::msg::RobotState>("target_joint_state") });
+                                 { BT::InputPort<moveit_core_msgs::msg::RobotState>("target_joint_state") });
     const auto core = ament_index_cpp::get_package_share_directory("moveit_pro_objectives") + "/objectives/motion/";
     tinyxml2::XMLDocument motion;
     if (motion.LoadFile((core + "move_to_joint_state.xml").c_str()) != tinyxml2::XML_SUCCESS)
@@ -419,7 +419,7 @@ int main(int argc, char** argv)
       {
         result["release_xyz"] = { release.pose.position.x, release.pose.position.y, release.pose.position.z };
       }
-      moveit_msgs::msg::RobotState retrieved;
+      moveit_core_msgs::msg::RobotState retrieved;
       if (board->get("place_state", retrieved))
       {
         result["retrieved_joints"] = retrieved.joint_state.name;

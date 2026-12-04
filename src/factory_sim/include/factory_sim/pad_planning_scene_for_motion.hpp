@@ -36,9 +36,9 @@ namespace factory_sim
  *
  * | Data Port Name | Port Type | Object Type |
  * | --- | --- | --- |
- * | planning_scene | input | moveit_msgs::msg::PlanningScene |
+ * | planning_scene | input | moveit_core_msgs::msg::PlanningScene |
  * | minimum_padding_m | input | double |
- * | padded_scene | output | moveit_msgs::msg::PlanningScene |
+ * | padded_scene | output | moveit_core_msgs::msg::PlanningScene |
  */
 class PadPlanningSceneForMotion final : public moveit_pro::behaviors::SharedResourcesNode<BT::SyncActionNode>
 {

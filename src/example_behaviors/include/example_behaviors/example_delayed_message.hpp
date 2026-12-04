@@ -5,7 +5,7 @@
 // This header includes the SharedResourcesNode type
 #include <moveit_pro_behavior_interface/shared_resources_node.hpp>
 
-#include <moveit_msgs/msg/move_it_error_codes.hpp>
+#include <moveit_core_msgs/msg/move_it_error_codes.hpp>
 
 #include <moveit_pro_behavior_interface/check_for_error.hpp>
 

@@ -56,7 +56,7 @@
       />
       <inout_port
         name="home_return_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{home_return_solution}"
       />
     </SubTree>
