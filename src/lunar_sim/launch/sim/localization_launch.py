@@ -30,6 +30,7 @@
 # when config.yaml sets localization: true (and not slam: true).
 
 import os
+from pathlib import Path
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
@@ -37,6 +38,11 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import LoadComposableNodes
 from launch_ros.descriptions import ComposableNode, ParameterFile
 from nav2_common.launch import RewrittenYaml
+from moveit_studio_utils_py.launch_common import NodeWithAnsiLogging
+
+from launch_ros.utilities import to_parameters_list
+
+AMCL_SCAN_TOPIC = "/amcl_scan"
 
 
 def _check_map_exists(context):
@@ -48,6 +54,39 @@ def _check_map_exists(context):
             "and image under maps/, then set localization: true; or pass map:=<path>."
         )
     return []
+
+
+def _scan_gate(context, parameter_file):
+    params = {
+        parameter.name: parameter.value
+        for parameter in to_parameters_list(
+            context,
+            "amcl",
+            context.launch_configurations.get("ros_namespace", ""),
+            [Path(parameter_file.evaluate(context))],
+        )
+    }
+    if params.get("point_cloud_topic"):
+        raise RuntimeError(
+            "AMCL scan drain supports LaserScan only. Clear point_cloud_topic and use scan_topic."
+        )
+    return [
+        NodeWithAnsiLogging(
+            package="moveit_pro_nav_ros",
+            executable="amcl_scan_gate",
+            name="amcl_scan_gate",
+            parameters=[
+                {
+                    "input_topic": params.get("scan_topic") or "scan",
+                    "output_topic": AMCL_SCAN_TOPIC,
+                    "transform_timeout_sec": float(
+                        params.get("transform_tolerance", 1.0)
+                    ),
+                    "use_sim_time": LaunchConfiguration("use_sim_time"),
+                }
+            ],
+        )
+    ]
 
 
 def generate_launch_description():
@@ -99,10 +138,10 @@ def generate_launch_description():
                 package="beluga_amcl",
                 plugin="beluga_amcl::AmclNode",
                 name="amcl",
-                parameters=[configured_params],
+                parameters=[configured_params, {"scan_topic": AMCL_SCAN_TOPIC}],
                 remappings=remappings,
             ),
-            lifecycle_manager(["map_server", "amcl"]),
+            lifecycle_manager(["map_server", "amcl", "amcl_scan_gate"]),
         ],
     )
 
@@ -116,6 +155,7 @@ def generate_launch_description():
                 "container_name", default_value="localization_container"
             ),
             OpaqueFunction(function=_check_map_exists),
+            OpaqueFunction(function=_scan_gate, args=[configured_params]),
             load_localization_nodes,
         ]
     )
