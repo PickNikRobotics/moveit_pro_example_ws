@@ -52,7 +52,7 @@
       <output_port name="drop_pose" type="geometry_msgs::msg::PoseStamped" />
       <inout_port
         name="planning_scene"
-        type="moveit_msgs::msg::PlanningScene"
+        type="moveit_core_msgs::msg::PlanningScene"
         default="{bin_planning_scene}"
       >
         Optional. Wire a PlanningScene message to edit it in place instead of

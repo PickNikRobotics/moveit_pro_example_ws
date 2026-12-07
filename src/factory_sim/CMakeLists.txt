@@ -7,8 +7,8 @@ find_package(moveit_collision REQUIRED)
 find_package(picknik_accessories REQUIRED)
 find_package(moveit_pro_behavior_interface REQUIRED)
 find_package(pluginlib REQUIRED)
-find_package(moveit_task_constructor_msgs REQUIRED)
-find_package(moveit_msgs REQUIRED)
+find_package(moveit_mtc_msgs REQUIRED)
+find_package(moveit_core_msgs REQUIRED)
 find_package(behaviortree_cpp_picknik REQUIRED)
 find_package(sensor_msgs REQUIRED)
 
@@ -25,7 +25,7 @@ target_include_directories(
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 ament_target_dependencies(factory_pick_behaviors moveit_pro_behavior_interface
-                          pluginlib moveit_task_constructor_msgs moveit_msgs
+                          pluginlib moveit_mtc_msgs moveit_core_msgs
                           behaviortree_cpp_picknik sensor_msgs)
 pluginlib_export_plugin_description_file(moveit_pro_behavior_interface
                                         factory_pick_behaviors.xml)

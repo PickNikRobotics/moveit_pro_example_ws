@@ -83,7 +83,7 @@ minimum. The stack Objectives use it after opening the jaw, because a canceled
 gripper move can still report success.
 
 `IsPlannedJointAtMost` refuses a planned joint position above `maximum` in a
-`moveit_msgs/RobotState`, with the configured reason. The pre-motion reach
+`moveit_core_msgs/RobotState`, with the configured reason. The pre-motion reach
 checks use a 2.4 rad joint2 bound throughout pick, stack and unstack, including
 both lift routes and the drawn spot's release and next pick. A fresh blue-cube
 hover needed about 2.36 rad; the former 2.2 rad bound had also refused a

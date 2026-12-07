@@ -46,8 +46,12 @@ from rclpy.time import Time
 from rclpy.qos import qos_profile_sensor_data
 from control_msgs.action import GripperCommand
 from controller_manager_msgs.srv import ListControllers
-from moveit_msgs.msg import CollisionObject, MoveItErrorCodes, PlanningSceneComponents
-from moveit_msgs.srv import GetPlanningScene
+from moveit_core_msgs.msg import (
+    CollisionObject,
+    MoveItErrorCodes,
+    PlanningSceneComponents,
+)
+from moveit_core_msgs.srv import GetPlanningScene
 from moveit_studio_sdk_msgs.action import DoObjectiveSequence
 from moveit_pro_test_utils.objective_test_fixture import (
     DEFAULT_OBJECTIVE_WAIT_S,

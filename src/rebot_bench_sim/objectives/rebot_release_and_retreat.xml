@@ -125,7 +125,7 @@
       <inout_port
         name="commanded_state"
         default="{commanded_state}"
-        type="moveit_msgs::msg::RobotState"
+        type="moveit_core_msgs::msg::RobotState"
       />
       <input_port name="joint_velocity_scale_factor" type="double">
         Joint legs' planning velocity scale factor, from reBot Stack Motion.

@@ -17,7 +17,7 @@
   <depend>pluginlib</depend>
   <depend>cv_bridge</depend>
   <depend>sensor_msgs</depend>
-  <depend>moveit_msgs</depend>
+  <depend>moveit_core_msgs</depend>
   <depend>geometry_msgs</depend>
   <depend>moveit_studio_vision_msgs</depend>
   <depend>libopencv-dev</depend>

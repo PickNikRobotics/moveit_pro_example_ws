@@ -6,11 +6,11 @@
 #include <yaml-cpp/yaml.h>
 #include <Eigen/Core>
 #include <moveit/robot_model_loader/robot_model_loader.hpp>
-#include <moveit_msgs/msg/robot_trajectory.hpp>
+#include <moveit_core_msgs/msg/robot_trajectory.hpp>
+#include <moveit_mtc_msgs/msg/solution.hpp>
 #include <moveit_pro_behavior_interface/behavior_context.hpp>
 #include <moveit_pro_behavior_interface/check_for_error.hpp>
 #include <moveit_pro_behavior_interface/shared_resources_node.hpp>
-#include <moveit_task_constructor_msgs/msg/solution.hpp>
 #include <path_ik/trajectory_utils.hpp>
 #include <trajectory_msgs/msg/joint_trajectory.hpp>
 
@@ -22,7 +22,7 @@ namespace example_behaviors
  * @details
  * | Data Port Name    | Port Type     | Object Type                                             |
  * | ----------------- |---------------|---------------------------------------------------------|
- * | solution          | Input         | moveit_task_constructor_msgs::msg::Solution             |
+ * | solution          | Input         | moveit_mtc_msgs::msg::Solution             |
  * | joint_group       | Input         | std::string                                             |
  * | velocity_scaling_factor | Input   | double                                                  |
  * | acceleration_scaling_factor | Input | double                                               |
@@ -46,6 +46,6 @@ public:
 private:
   std::unique_ptr<robot_model_loader::RobotModelLoader> robot_model_loader_;
 
-  const std::vector<Eigen::VectorXd>& extractJointPositions(const moveit_task_constructor_msgs::msg::Solution& solution);
+  const std::vector<Eigen::VectorXd>& extractJointPositions(const moveit_mtc_msgs::msg::Solution& solution);
 };
 }  // namespace example_behaviors

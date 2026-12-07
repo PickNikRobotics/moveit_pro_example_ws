@@ -31,7 +31,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
-#include <moveit_msgs/msg/robot_state.hpp>
+#include <moveit_core_msgs/msg/robot_state.hpp>
 #include <moveit_pro_test_utils/ros_test.hpp>
 #include <rebot_bench_behaviors/is_joint_at_least.hpp>
 #include <rebot_bench_behaviors/load_motion_scales.hpp>
@@ -177,7 +177,7 @@ TEST_F(JointCheckTest, RejectsAStateWithoutTheJoint)
 TEST_F(StackChecksTest, PlannedJointPastItsMaximumIsRefused)
 {
   const auto check = [this](double planned) {
-    moveit_msgs::msg::RobotState state;
+    moveit_core_msgs::msg::RobotState state;
     state.joint_state.name = { "joint1", "joint2" };
     state.joint_state.position = { 0.3, planned };
     config.blackboard->set("goal", state);

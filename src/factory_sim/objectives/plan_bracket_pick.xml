@@ -183,13 +183,10 @@
       <input_port name="use_future_start" type="bool" default="false" />
       <input_port
         name="start_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{start_solution}"
       />
-      <output_port
-        name="solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
-      />
+      <output_port name="solution" type="moveit_mtc_msgs::msg::Solution" />
       <input_port name="use_fixed_start" type="bool" default="false" />
       <input_port
         name="fixed_joint_state"
@@ -198,7 +195,7 @@
       />
       <input_port
         name="fixed_scene"
-        type="moveit_msgs::msg::PlanningScene"
+        type="moveit_core_msgs::msg::PlanningScene"
         default="{fixed_scene}"
       />
     </SubTree>

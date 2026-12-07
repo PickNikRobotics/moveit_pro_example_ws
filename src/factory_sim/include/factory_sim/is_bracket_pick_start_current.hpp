@@ -39,8 +39,8 @@ namespace factory_sim
  *
  * | Data Port Name | Port Type | Object Type |
  * | --- | --- | --- |
- * | solution | input | moveit_task_constructor_msgs::msg::Solution |
- * | planning_scene | input | moveit_msgs::msg::PlanningScene |
+ * | solution | input | moveit_mtc_msgs::msg::Solution |
+ * | planning_scene | input | moveit_core_msgs::msg::PlanningScene |
  * | joint_state | input | sensor_msgs::msg::JointState |
  * | current_time | input | double |
  * | maximum_state_age_s | input | double |

@@ -29,7 +29,7 @@
 
 #include <algorithm>
 #include <cmath>
-#include <moveit_msgs/msg/robot_state.hpp>
+#include <moveit_core_msgs/msg/robot_state.hpp>
 #include <moveit_pro_behavior_interface/get_required_ports.hpp>
 #include <moveit_pro_behavior_interface/metadata_fields.hpp>
 #include <moveit_robot_model/robot_model.hpp>
@@ -55,8 +55,9 @@ tl::expected<void, std::string> clampToBounds(const moveit_pro::base::RobotModel
 
 BT::PortsList ClampRobotStateToBounds::providedPorts()
 {
-  return { BT::InputPort<moveit_msgs::msg::RobotState>("robot_state", "State to bound, such as the measured arm."),
-           BT::OutputPort<moveit_msgs::msg::RobotState>("bounded_state", "The state within the position bounds.") };
+  return { BT::InputPort<moveit_core_msgs::msg::RobotState>("robot_state", "State to bound, such as the measured arm."),
+           BT::OutputPort<moveit_core_msgs::msg::RobotState>("bounded_state",
+                                                             "The state within the position bounds.") };
 }
 
 BT::KeyValueVector ClampRobotStateToBounds::metadata()
@@ -73,7 +74,8 @@ BT::NodeStatus ClampRobotStateToBounds::tick()
     getBehaviorContext()->logger->publishFailureMessage(name(), message);
     return BT::NodeStatus::FAILURE;
   };
-  const auto input = moveit_pro::behaviors::getRequiredInputs(getInput<moveit_msgs::msg::RobotState>("robot_state"));
+  const auto input =
+      moveit_pro::behaviors::getRequiredInputs(getInput<moveit_core_msgs::msg::RobotState>("robot_state"));
   if (!input)
     return fail("Provide the robot state to bound: " + input.error());
   const auto& model = getBehaviorContext()->robot_model;

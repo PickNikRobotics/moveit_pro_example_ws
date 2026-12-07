@@ -48,10 +48,7 @@
         name="bracket_part_pose"
         type="geometry_msgs::msg::PoseStamped"
       />
-      <input_port
-        name="solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
-      />
+      <input_port name="solution" type="moveit_mtc_msgs::msg::Solution" />
       <input_port
         name="part_name"
         type="std::string"

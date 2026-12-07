@@ -36,7 +36,7 @@
 #include <vector>
 
 #include <fmt/format.h>
-#include <moveit_msgs/msg/robot_state.hpp>
+#include <moveit_core_msgs/msg/robot_state.hpp>
 #include <moveit_pro_behavior_interface/get_required_ports.hpp>
 #include <moveit_pro_behavior_interface/metadata_fields.hpp>
 #include <rclcpp/duration.hpp>
@@ -118,12 +118,14 @@ BT::PortsList AnchorTrajectoryToCommand::providedPorts()
   return {
     BT::InputPort<trajectory_msgs::msg::JointTrajectory>(kPortIDJointTrajectory, "{joint_trajectory_msg}",
                                                          "Trajectory planned from the measured joint state."),
-    BT::InputPort<moveit_msgs::msg::RobotState>("measured_state", "Current measured positions for every controlled "
-                                                                  "joint, including held joints."),
-    BT::InputPort<moveit_msgs::msg::RobotState>(kPortIDCommandedState, "{commanded_state}",
-                                                "The controller's position command when the trajectory starts, such "
-                                                "as the last point of the trajectory executed before it. Joints it "
-                                                "names that the trajectory leaves out are held at these positions."),
+    BT::InputPort<moveit_core_msgs::msg::RobotState>("measured_state",
+                                                     "Current measured positions for every controlled "
+                                                     "joint, including held joints."),
+    BT::InputPort<moveit_core_msgs::msg::RobotState>(
+        kPortIDCommandedState, "{commanded_state}",
+        "The controller's position command when the trajectory starts, such "
+        "as the last point of the trajectory executed before it. Joints it "
+        "names that the trajectory leaves out are held at these positions."),
     BT::InputPort<bool>(kPortIDFadeOut, false,
                         "If true, ramp the offsets to zero so the trajectory ends exactly at its planned last point."),
     BT::InputPort<std::vector<std::string>>(kPortIDMeasuredJoints,
@@ -131,8 +133,8 @@ BT::PortsList AnchorTrajectoryToCommand::providedPorts()
                                             "commanded_state names them; plan them from that measurement."),
     BT::OutputPort<trajectory_msgs::msg::JointTrajectory>(kPortIDAnchoredTrajectory, "{anchored_trajectory}",
                                                           "The trajectory to execute."),
-    BT::OutputPort<moveit_msgs::msg::RobotState>("end_state", "{end_state}",
-                                                 "Exact last commanded point, including held joints."),
+    BT::OutputPort<moveit_core_msgs::msg::RobotState>("end_state", "{end_state}",
+                                                      "Exact last commanded point, including held joints."),
   };
 }
 
@@ -151,15 +153,15 @@ BT::NodeStatus AnchorTrajectoryToCommand::tick()
 
   const auto ports =
       moveit_pro::behaviors::getRequiredInputs(getInput<trajectory_msgs::msg::JointTrajectory>(kPortIDJointTrajectory),
-                                               getInput<moveit_msgs::msg::RobotState>("measured_state"),
+                                               getInput<moveit_core_msgs::msg::RobotState>("measured_state"),
                                                getInput<bool>(kPortIDFadeOut));
   if (!ports.has_value())
   {
     return fail("Failed to get required values from input data ports: " + ports.error());
   }
   const auto& [planned, measured_state, fade_out] = ports.value();
-  const auto command_input = getInput<moveit_msgs::msg::RobotState>(kPortIDCommandedState);
-  const auto commanded_state = command_input ? command_input.value() : moveit_msgs::msg::RobotState{};
+  const auto command_input = getInput<moveit_core_msgs::msg::RobotState>(kPortIDCommandedState);
+  const auto commanded_state = command_input ? command_input.value() : moveit_core_msgs::msg::RobotState{};
 
   const std::size_t joint_count = planned.joint_names.size();
   if (planned.points.empty() || std::ranges::any_of(planned.points, [joint_count](const auto& point) {
@@ -263,7 +265,7 @@ BT::NodeStatus AnchorTrajectoryToCommand::tick()
     }
   }
 
-  moveit_msgs::msg::RobotState end_state = commanded_state;
+  moveit_core_msgs::msg::RobotState end_state = commanded_state;
   end_state.joint_state.name = anchored.joint_names;
   end_state.joint_state.position = anchored.points.back().positions;
   end_state.joint_state.velocity = anchored.points.back().velocities;

@@ -89,10 +89,7 @@
         <Metadata runnable="false" />
         <Metadata subcategory="Application - Advanced Examples" />
       </MetadataFields>
-      <input_port
-        name="home_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
-      />
+      <input_port name="home_solution" type="moveit_mtc_msgs::msg::Solution" />
       <input_port
         name="part_name"
         type="std::string"
@@ -108,7 +105,7 @@
       />
       <inout_port
         name="jig_approach_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{jig_approach_solution}"
       />
       <inout_port
@@ -118,7 +115,7 @@
       />
       <inout_port
         name="jig_contact_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{jig_contact_solution}"
       />
       <inout_port
@@ -128,7 +125,7 @@
       />
       <inout_port
         name="jig_retreat_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{jig_retreat_solution}"
       />
       <inout_port
@@ -138,7 +135,7 @@
       />
       <inout_port
         name="right_bin_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{right_bin_solution}"
       />
       <inout_port
@@ -148,7 +145,7 @@
       />
       <inout_port
         name="home_return_solution"
-        type="moveit_task_constructor_msgs::msg::Solution"
+        type="moveit_mtc_msgs::msg::Solution"
         default="{home_return_solution}"
       />
     </SubTree>
