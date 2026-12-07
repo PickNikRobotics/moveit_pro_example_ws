@@ -24,11 +24,13 @@
 # OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-"""Generate lunar_sim's semantic Nav2 keep-out mask from fixed scene geometry.
+"""Generate lunar_sim's semantic Nav2 filter masks from fixed scene geometry.
 
-The mask is independent of the localization occupancy map. It marks every fixed
-moon-base structure, the scene-camera mast, and the inside-foot safety strip of
-the authored berm and access-road walls. Natural terrain and rocks stay free.
+The masks are independent of the localization occupancy map. The keep-out mask
+marks every fixed moon-base structure, the scene-camera mast, and the
+inside-foot safety strip of the authored berm and access-road walls. Natural
+terrain and rocks stay free. The speed mask marks a slow zone around the same
+fixed structures, so the base approaches them at reduced speed.
 """
 
 import argparse
@@ -48,6 +50,10 @@ DEFAULT_OUTPUT = PACKAGE / "maps"
 RESOLUTION_M = 0.05
 WORLD_BOUNDS_M = (-20.0, -20.0, 20.0, 24.0)
 BERM_SAFETY_M = 0.30
+# Width of the slow zone around fixed structures, and the speed limit inside it
+# as a percentage of the controller's maximum speed.
+SLOW_ZONE_M = 1.5
+SLOW_ZONE_PERCENT = 50
 # The garage remains enterable: only its three walls are fixed hazards.
 GARAGE_GEOMS = {
     "moon_base_garage_wall_left",
@@ -293,18 +299,50 @@ def generate():
     return image, metadata
 
 
-def write(output):
-    """Write the deterministic PGM/YAML pair."""
-    output.mkdir(parents=True, exist_ok=True)
-    image, metadata = generate()
+def generate_speed():
+    """Return the speed-mask PGM raster and YAML metadata.
+
+    The mask is read in raw mode, so each pixel is the OccupancyGrid value itself:
+    0 means no limit and SLOW_ZONE_PERCENT is the limit with base 0, multiplier 1.
+    """
+    xs, ys = _world_grid()
+    world_x, world_y = np.meshgrid(xs, ys)
+    structures = np.zeros(world_x.shape, dtype=bool)
+    for polygon in fixed_structure_polygons():
+        structures |= _polygon_cell_coverage(world_x, world_y, polygon)
+    slow = _dilate(structures, SLOW_ZONE_M)
+
+    spawn, _ = _spawn_pose()
+    xmin, ymin, _, _ = WORLD_BOUNDS_M
+    image = np.where(np.flipud(slow), SLOW_ZONE_PERCENT, 0).astype(np.uint8)
+    metadata = {
+        "image": "lunar_speed_mask.pgm",
+        "mode": "raw",
+        "resolution": RESOLUTION_M,
+        "origin": [float(xmin - spawn[0]), float(ymin - spawn[1]), 0.0],
+        "negate": 0,
+        "occupied_thresh": 0.65,
+        "free_thresh": 0.196,
+    }
+    return image, metadata
+
+
+def _write_pair(output, image, metadata):
     image_path = output / metadata["image"]
     Image.fromarray(image, mode="L").save(image_path)
     # pre-commit's generic end-of-file check requires a trailing newline even for binary PGM.
     with image_path.open("ab") as stream:
         stream.write(b"\n")
-    (output / "lunar_keepout_mask.yaml").write_text(
+    (output / image_path.with_suffix(".yaml").name).write_text(
         yaml.safe_dump(metadata, sort_keys=False)
     )
+
+
+def write(output):
+    """Write the deterministic keep-out and speed PGM/YAML pairs."""
+    output.mkdir(parents=True, exist_ok=True)
+    _write_pair(output, *generate())
+    _write_pair(output, *generate_speed())
 
 
 def main():

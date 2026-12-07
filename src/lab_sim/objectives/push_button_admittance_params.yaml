@@ -13,7 +13,8 @@ SetAdmittanceParameters:
     mass_position:  # kg
       x: 0.1
       y: 0.1
-      z: 0.1
+      # Above the 1.37 kg payload past the F/T sensor, and keeps 2*D*dt/m + K*dt^2/m < 4 for controller cycles up to 70 ms.
+      z: 4.0
       min: 0.001
       max: 100.0
     mass_rotation:  # kg*m^2
