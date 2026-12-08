@@ -6,7 +6,7 @@
     _description="More advanced example of picking and placing an (invisible) object with orientation constraints enforced on the gripper's motion"
     _favorite="true"
   >
-    <Decorator ID="KeepRunningUntilFailure">
+    <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
       <Control ID="Sequence">
         <!--Move to pick location-->
         <SubTree ID="Open Gripper" />

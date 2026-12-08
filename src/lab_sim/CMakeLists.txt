@@ -45,8 +45,10 @@ if(BUILD_TESTING)
   find_package(tinyxml2_vendor REQUIRED)
   find_package(TinyXML2 REQUIRED)
   ament_add_gtest(test_bottle_pick_loop test/test_bottle_pick_loop.cpp)
+  find_package(moveit_pro_behavior REQUIRED)
   ament_target_dependencies(test_bottle_pick_loop behaviortree_cpp_picknik)
-  target_link_libraries(test_bottle_pick_loop tinyxml2::tinyxml2)
+  target_link_libraries(test_bottle_pick_loop tinyxml2::tinyxml2
+                        moveit_pro_behavior::repeat_unless_failure_each_tick)
   target_compile_definitions(test_bottle_pick_loop PRIVATE
     BOTTLE_OBJECTIVE_XML="${CMAKE_CURRENT_SOURCE_DIR}/objectives/pick_all_bottles_with_apriltags.xml")
   find_package(moveit_pro_behavior_interface REQUIRED)

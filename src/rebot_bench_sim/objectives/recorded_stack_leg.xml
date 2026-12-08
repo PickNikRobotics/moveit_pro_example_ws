@@ -5,21 +5,25 @@
     _description="Record one MoveIt Pro episode labelled 'stack the blue on the red': Stack Blue on Red, then confirm from the scene camera that blue rests on red, and save it only then. A failed motion attempts home recovery, preserving a possibly held cube; its episode is discarded and the Objective fails."
   >
     <Sequence>
-      <RetryUntilSuccessful num_attempts="10">
-        <Fallback>
-          <Action
-            ID="RecordEpisode"
-            dataset_name="{dataset_name}"
-            task="stack the blue on the red"
-            config_name="{training_config}"
-            num_episodes="1"
-          />
-          <Sequence>
-            <Action ID="WaitForDuration" delay_duration="1.0" />
-            <AlwaysFailure />
-          </Sequence>
-        </Fallback>
-      </RetryUntilSuccessful>
+      <Inverter>
+        <RepeatUnlessFailureEachTick num_cycles="10">
+          <Inverter>
+            <Fallback>
+              <Action
+                ID="RecordEpisode"
+                dataset_name="{dataset_name}"
+                task="stack the blue on the red"
+                config_name="{training_config}"
+                num_episodes="1"
+              />
+              <Sequence>
+                <Action ID="WaitForDuration" delay_duration="1.0" />
+                <AlwaysFailure />
+              </Sequence>
+            </Fallback>
+          </Inverter>
+        </RepeatUnlessFailureEachTick>
+      </Inverter>
       <Fallback>
         <Sequence>
           <!-- Both legs end at home with the jaw closed. RecordEpisode returns

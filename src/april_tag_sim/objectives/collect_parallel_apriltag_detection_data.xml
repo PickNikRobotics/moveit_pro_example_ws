@@ -12,7 +12,7 @@
     <Control ID="Sequence" name="TopLevelSequence">
       <SubTree ID="Move to Waypoint" _collapsed="true" waypoint_name="Home" />
       <Action ID="Script" code="run_counter := 0" />
-      <Decorator ID="Repeat" num_cycles="10">
+      <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="10">
         <Control ID="Sequence">
           <Action ID="Script" code="run_counter += 1" />
           <SubTree

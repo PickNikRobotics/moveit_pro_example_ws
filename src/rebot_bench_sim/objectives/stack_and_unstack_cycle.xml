@@ -4,7 +4,7 @@
     ID="Stack and Unstack Cycle"
     _description="Stack blue on red, then unstack it to a random spot, num_cycles times, recording each leg as one MoveIt Pro episode labelled with its language prompt. A leg counts only once the scene camera confirms its result; on a motion failure the leg attempts home recovery, keeping the jaw command if it may hold a cube, its unsaved episode is discarded and the cycle stops."
   >
-    <Repeat num_cycles="{num_cycles}">
+    <RepeatUnlessFailureEachTick num_cycles="{num_cycles}">
       <Sequence>
         <SubTree
           ID="Recorded Stack Leg"
@@ -19,7 +19,7 @@
           recorder_start_s="{recorder_start_s}"
         />
       </Sequence>
-    </Repeat>
+    </RepeatUnlessFailureEachTick>
   </BehaviorTree>
   <TreeNodesModel>
     <SubTree ID="Stack and Unstack Cycle">

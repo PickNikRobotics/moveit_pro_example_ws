@@ -5,7 +5,7 @@
     _description="Drives the base around a 1.8 m square by dead reckoning: each side drives until odometry has measured 1.8 m, and each corner turns until the IMU-fused heading has changed by 90 deg. With no map, drift accumulates, so the end pose differs from the start by the odometry error."
     _favorite="false"
   >
-    <Decorator ID="Repeat" num_cycles="4">
+    <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="4">
       <Control ID="Sequence">
         <Action ID="DriveDistance" distance="1.8" max_linear_velocity="0.3" />
         <Action ID="TurnInPlace" angle="1.5707963" max_angular_velocity="0.5" />

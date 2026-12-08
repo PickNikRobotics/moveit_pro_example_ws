@@ -33,7 +33,7 @@
         tool_names="suction_gripper;inspector"
       />
       <Decorator
-        ID="Repeat"
+        ID="RepeatUnlessFailureEachTick"
         num_cycles="3"
         name="Pick a fixed number of brackets"
       >

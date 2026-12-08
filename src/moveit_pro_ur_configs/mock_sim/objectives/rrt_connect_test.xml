@@ -12,7 +12,7 @@
         ID="SwitchController"
         activate_controllers="joint_trajectory_admittance_controller"
       />
-      <Decorator ID="Repeat" num_cycles="10">
+      <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="10">
         <Control ID="Sequence">
           <Action
             ID="RetrieveWaypoint"

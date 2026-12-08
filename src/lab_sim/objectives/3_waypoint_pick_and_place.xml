@@ -20,7 +20,7 @@
         timeout="10.000000"
       />
       <!--Run pick and place on loop-->
-      <Decorator ID="KeepRunningUntilFailure">
+      <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
         <Control ID="Sequence">
           <!--Pick object from original location, put it down at a different part of the table, and go back to center pose-->
           <Control ID="Sequence">
