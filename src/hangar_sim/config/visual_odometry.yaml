@@ -1,0 +1,37 @@
+# Separate from enable_vo, which only enables simulator stereo rendering.
+mode: disabled
+runtime:
+  bundle_manifest: ""
+  device: cpu
+  camera_frame: forward_stereo_left_optical_frame
+  odom_frame: camera_odom
+  left_image_topic: /forward_stereo/left/image_rect
+  right_image_topic: /forward_stereo/right/image_rect
+  left_camera_info_topic: /forward_stereo/left/camera_info
+  right_camera_info_topic: /forward_stereo/right/camera_info
+  model_width: 1024
+  model_height: 576
+  queue_depth: 2
+isolation:
+  cpu_affinity: ""
+  address_space_limit_mb: 0
+  maximum_process_rss_mb: 0
+  resource_budget_verified: false
+  gpu_budget_verified: false
+bounds:
+  fusion_startup_ms: 5000
+  fusion_qualification_ms: 1000
+  fusion_maximum_interval_ms: 200
+  fusion_maximum_source_age_ms: 200
+  fusion_maximum_inference_ms: 200
+  fusion_recovery_ms: 500
+sensor:
+  dimensions: 3
+  base_frame: ridgeback_base_link
+  physical_base_frame: ridgeback_base_link
+  state_point_in_physical_base: [0.0, 0.0, 0.0]
+  topic: /stereo_visual_odometry/increment
+  admission_topic: /visual_odometry/admitted
+  exact_extrinsic: false
+  extrinsic_provenance: ""
+  independent_measurement_profile: false

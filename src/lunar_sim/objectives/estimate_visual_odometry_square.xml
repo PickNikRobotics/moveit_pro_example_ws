@@ -2,7 +2,7 @@
 <root BTCPP_format="4" main_tree_to_execute="VO Estimation Run">
   <BehaviorTree
     ID="VO Estimation Run"
-    _description="Drives the rover in a 1.8 m square using wheel/IMU odometry while VO independently estimates and publishes camera motion. VO is not used for driving or navigation. Monitors tracking and requests STOP on every exit. Does not visualize or save the VO trajectory or calculate drift. Run the separate VO measurement script to calculate drift. Requires enable_vo=true and an ALIKED/LightGlue bundle configured in the Runtime; CPU or CUDA inference."
+    _description="Drives the rover in a 1.8 m square using wheel/IMU odometry while VO independently estimates and publishes camera motion. VO is not used for driving or navigation. Monitors tracking and requests STOP on every exit. Does not visualize or save the VO trajectory or calculate drift. Run the separate VO measurement script to calculate drift. Requires enable_vo=true in lunar_sim/config/config.yaml for stereo rendering and mode=observational in lunar_sim/config/visual_odometry.yaml. Configure runtime.bundle_manifest with an absolute ALIKED/LightGlue bundle path, runtime.device (cpu or cuda), and verified isolation CPU/memory settings (plus GPU settings for CUDA), then restart the Runtime."
     _favorite="false"
   >
     <Control ID="Sequence" name="Check VO before starting the run">
@@ -16,7 +16,7 @@
           <Action
             ID="LogMessage"
             log_level="error"
-            message="VO control did not respond at /stereo_visual_odometry/control. Set enable_vo=true in lunar_sim/config/config.yaml and restart the Runtime if VO is disabled; otherwise inspect VO diagnostics."
+            message="VO control did not respond at /stereo_visual_odometry/control. Set enable_vo=true in lunar_sim/config/config.yaml for stereo rendering and mode=observational in lunar_sim/config/visual_odometry.yaml. Configure runtime.bundle_manifest, runtime.device, and verified isolation CPU/memory settings (plus GPU settings for CUDA), then restart the Runtime; otherwise inspect VO diagnostics."
           />
           <Action ID="AlwaysFailure" />
         </Control>
@@ -54,7 +54,7 @@
             <Control ID="Sequence" name="Report model startup failure">
               <Action
                 ID="Script"
-                code="vo_failure_message := 'VO models could not be loaded: ' .. start_status_message .. '. Check vo_bundle_manifest, model files, and vo_device in lunar_sim/config/config.yaml.'"
+                code="vo_failure_message := 'VO models could not be loaded: ' .. start_status_message .. '. Check mode=observational, runtime.bundle_manifest (absolute path), runtime.device, model files, and verified isolation CPU/memory settings (plus GPU settings for CUDA) in lunar_sim/config/visual_odometry.yaml. Keep enable_vo=true in lunar_sim/config/config.yaml for stereo rendering.'"
               />
               <Action
                 ID="LogMessage"

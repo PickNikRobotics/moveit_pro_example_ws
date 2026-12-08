@@ -16,6 +16,15 @@ To build a map:
 
 Localization is reset during mapping so the shipped map cannot compete with SLAM's `/map` when saving. After mapping ends, the workflow restores localization against the shipped map and refines the robot's pose; navigation resumes only if localization restoration and refinement succeed. Saving does not replace the shipped map or select the new map for navigation. A successful save alone does not establish successful recovery, and the existing scan-fit rejection remains in place.
 
+## Optional visual odometry
+
+[`config/visual_odometry.yaml`](config/visual_odometry.yaml) selects disabled (default), observational,
+optional or required VO. The shared launch adapter preserves the existing 3D Fuse baseline and
+isolates inference in its own bounded process. Enable stereo rendering separately with `enable_vo`.
+See the [shared managed VO setup](../lunar_sim/docs/visual_odometry.md) for characterized profiles,
+resource bounds, source/session feedback, readiness and CPU-versus-target qualification limits.
+No model bundle or production uncertainty profile is included.
+
 ## Base teleoperation
 
 Open the MoveIt Pro Desktop App's Teleoperation workspace and select **Base** to drive forward, reverse, or turn. `config/moveit/base_jog.yaml` sets the speed caps; the Teleoperation Speed control scales them. BaseJog does not perform collision checking or support sideways strafing.
