@@ -5,7 +5,7 @@
     _description="Example of repeatedly moving between two saved poses."
     _favorite="false"
   >
-    <Decorator ID="KeepRunningUntilFailure">
+    <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
       <Control ID="Sequence">
         <SubTree
           ID="Move to Waypoint"

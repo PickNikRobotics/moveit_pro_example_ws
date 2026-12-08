@@ -5,7 +5,7 @@
 >
   <BehaviorTree
     ID="3 Waypoints Pick and Place with AprilTags"
-    _description="Repeatedly moves one AprilTag-labeled medicine bottle between the table and the sorting tray. Every pickup re-detects tag 2, so grasp targets follow the bottle instead of accumulating drift. Loops until cancelled or perception/planning fails."
+    _description="Repeatedly moves one AprilTag-labeled medicine bottle between the table and the sorting tray. Every pickup re-detects tag 2, so grasp targets follow the bottle instead of accumulating drift. A failed cycle resets the simulation and the loop continues; the Objective ends when cancelled or after three failed cycles in a row."
     _favorite="true"
   >
     <Control ID="Sequence">
@@ -42,171 +42,205 @@
         translation_xyz="0;0;0"
       />
 
-      <Decorator ID="KeepRunningUntilFailure">
-        <Control ID="Sequence">
-          <!--Detect tag 2 on the table and pick it at its current pose.-->
-          <Control ID="Sequence" name="Detect and pick from table">
-            <SubTree ID="Clear Previous Obstacles" _collapsed="true" />
-            <SubTree ID="Look at Table" _collapsed="true" />
-            <SubTree ID="Take Wrist Camera Snapshot" _collapsed="true" />
-            <SubTree
-              ID="Take Wrist Camera Image"
-              _collapsed="true"
-              wrist_camera_image="{table_image}"
-              wrist_camera_info="{table_camera_info}"
-            />
-            <Action
-              ID="DetectAprilTags"
-              image="{table_image}"
-              camera_info="{table_camera_info}"
-              detections="{table_detections}"
-              apriltag_family_name="36h11"
-              max_hamming="0"
-              n_threads="1"
-              quad_decimate="2.0"
-              quad_sigma="0.0"
-              refine_edges="true"
-              tag_size="0.0288"
-            />
-            <Action
-              ID="GetDetectionPose"
-              detection_pose="{table_detection_pose}"
-              detections="{table_detections}"
-              target_id="2"
-              target_label=""
-            />
-            <Action
-              ID="TransformPoseFrame"
-              input_pose="{table_detection_pose}"
-              output_pose="{table_detection_pose_world}"
-              target_frame_id="world"
-            />
-            <Action
-              ID="TransformPose"
-              input_pose="{table_detection_pose_world}"
-              output_pose="{table_grasp_pose}"
-              quaternion_xyzw="1;0;0;0"
-              translation_xyz="0;0;-0.015"
-              visualize_pose="true"
-              marker_text="Table grasp"
-              marker_lifetime="0.0"
-              marker_size="0.1"
-            />
-            <SubTree
-              ID="Pick from Pose"
-              _collapsed="true"
-              grasp_pose="{table_grasp_pose}"
-              approach_distance="0.1"
-              retract_xyz="0;0;-0.1"
-            />
-          </Control>
+      <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
+        <!--A failed cycle resets the simulation and the next cycle starts from the default keyframe,
+            so a long-running demo recovers from a rare snag or stall. A completed cycle clears the
+            count; three failed cycles in a row end the Objective with the last cycle's error.-->
+        <Decorator ID="Inverter">
+          <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="3">
+            <Decorator ID="Inverter">
+              <Control ID="Fallback" name="Cycle or reset">
+                <Control ID="Sequence">
+                  <!--Detect tag 2 on the table and pick it at its current pose.-->
+                  <Control ID="Sequence" name="Detect and pick from table">
+                    <SubTree ID="Clear Previous Obstacles" _collapsed="true" />
+                    <SubTree ID="Look at Table" _collapsed="true" />
+                    <SubTree
+                      ID="Take Wrist Camera Snapshot"
+                      _collapsed="true"
+                    />
+                    <SubTree
+                      ID="Take Wrist Camera Image"
+                      _collapsed="true"
+                      wrist_camera_image="{table_image}"
+                      wrist_camera_info="{table_camera_info}"
+                    />
+                    <Action
+                      ID="DetectAprilTags"
+                      image="{table_image}"
+                      camera_info="{table_camera_info}"
+                      detections="{table_detections}"
+                      apriltag_family_name="36h11"
+                      max_hamming="0"
+                      n_threads="1"
+                      quad_decimate="2.0"
+                      quad_sigma="0.0"
+                      refine_edges="true"
+                      tag_size="0.0288"
+                    />
+                    <Action
+                      ID="GetDetectionPose"
+                      detection_pose="{table_detection_pose}"
+                      detections="{table_detections}"
+                      target_id="2"
+                      target_label=""
+                    />
+                    <Action
+                      ID="TransformPoseFrame"
+                      input_pose="{table_detection_pose}"
+                      output_pose="{table_detection_pose_world}"
+                      target_frame_id="world"
+                    />
+                    <Action
+                      ID="TransformPose"
+                      input_pose="{table_detection_pose_world}"
+                      output_pose="{table_grasp_pose}"
+                      quaternion_xyzw="1;0;0;0"
+                      translation_xyz="0;0;-0.015"
+                      visualize_pose="true"
+                      marker_text="Table grasp"
+                      marker_lifetime="0.0"
+                      marker_size="0.1"
+                    />
+                    <SubTree
+                      ID="Pick from Pose"
+                      _collapsed="true"
+                      grasp_pose="{table_grasp_pose}"
+                      approach_distance="0.1"
+                      retract_xyz="0;0;-0.1"
+                    />
+                  </Control>
 
-          <!--Place it in the tray, at a slot computed from the tray's own tag 1.-->
-          <Control ID="Sequence" name="Place in tray">
-            <SubTree
-              ID="Move to Waypoint"
-              _collapsed="true"
-              waypoint_name="3 Waypoint Mid Point"
-              joint_group_name="manipulator"
-            />
-            <SubTree
-              ID="Place at Pose"
-              _collapsed="true"
-              place_pose="{tray_place_pose}"
-              approach_distance="0.1"
-              retract_xyz="0;0;-0.1"
-            />
-          </Control>
+                  <!--Place it in the tray, at a slot computed from the tray's own tag 1.-->
+                  <Control ID="Sequence" name="Place in tray">
+                    <SubTree
+                      ID="Move to Waypoint"
+                      _collapsed="true"
+                      waypoint_name="3 Waypoint Mid Point"
+                      joint_group_name="manipulator"
+                    />
+                    <SubTree
+                      ID="Place at Pose"
+                      _collapsed="true"
+                      place_pose="{tray_place_pose}"
+                      approach_distance="0.1"
+                      retract_xyz="0;0;-0.1"
+                    />
+                  </Control>
 
-          <!--Detect tag 2 again, now in the tray, and pick it back out.-->
-          <Control ID="Sequence" name="Detect and pick from tray">
-            <SubTree ID="Clear Previous Obstacles" _collapsed="true" />
-            <SubTree
-              ID="Move to Waypoint"
-              _collapsed="true"
-              waypoint_name="Look at Tray"
-              joint_group_name="manipulator"
-            />
-            <SubTree ID="Take Wrist Camera Snapshot" _collapsed="true" />
-            <SubTree
-              ID="Take Wrist Camera Image"
-              _collapsed="true"
-              wrist_camera_image="{tray_bottle_image}"
-              wrist_camera_info="{tray_bottle_camera_info}"
-            />
-            <Action
-              ID="DetectAprilTags"
-              image="{tray_bottle_image}"
-              camera_info="{tray_bottle_camera_info}"
-              detections="{tray_bottle_detections}"
-              apriltag_family_name="36h11"
-              max_hamming="0"
-              n_threads="1"
-              quad_decimate="2.0"
-              quad_sigma="0.0"
-              refine_edges="true"
-              tag_size="0.0288"
-            />
-            <Action
-              ID="GetDetectionPose"
-              detection_pose="{tray_detection_pose}"
-              detections="{tray_bottle_detections}"
-              target_id="2"
-              target_label=""
-            />
-            <Action
-              ID="TransformPoseFrame"
-              input_pose="{tray_detection_pose}"
-              output_pose="{tray_detection_pose_world}"
-              target_frame_id="world"
-            />
-            <Action
-              ID="TransformPose"
-              input_pose="{tray_detection_pose_world}"
-              output_pose="{tray_grasp_pose}"
-              quaternion_xyzw="1;0;0;0"
-              translation_xyz="0;0;-0.015"
-              visualize_pose="true"
-              marker_text="Tray grasp"
-              marker_lifetime="0.0"
-              marker_size="0.1"
-            />
-            <SubTree
-              ID="Pick from Pose"
-              _collapsed="true"
-              grasp_pose="{tray_grasp_pose}"
-              approach_distance="0.1"
-              retract_xyz="0;0;-0.1"
-            />
-          </Control>
+                  <!--Detect tag 2 again, now in the tray, and pick it back out.-->
+                  <Control ID="Sequence" name="Detect and pick from tray">
+                    <SubTree ID="Clear Previous Obstacles" _collapsed="true" />
+                    <SubTree
+                      ID="Move to Waypoint"
+                      _collapsed="true"
+                      waypoint_name="Look at Tray"
+                      joint_group_name="manipulator"
+                    />
+                    <SubTree
+                      ID="Take Wrist Camera Snapshot"
+                      _collapsed="true"
+                    />
+                    <SubTree
+                      ID="Take Wrist Camera Image"
+                      _collapsed="true"
+                      wrist_camera_image="{tray_bottle_image}"
+                      wrist_camera_info="{tray_bottle_camera_info}"
+                    />
+                    <Action
+                      ID="DetectAprilTags"
+                      image="{tray_bottle_image}"
+                      camera_info="{tray_bottle_camera_info}"
+                      detections="{tray_bottle_detections}"
+                      apriltag_family_name="36h11"
+                      max_hamming="0"
+                      n_threads="1"
+                      quad_decimate="2.0"
+                      quad_sigma="0.0"
+                      refine_edges="true"
+                      tag_size="0.0288"
+                    />
+                    <Action
+                      ID="GetDetectionPose"
+                      detection_pose="{tray_detection_pose}"
+                      detections="{tray_bottle_detections}"
+                      target_id="2"
+                      target_label=""
+                    />
+                    <Action
+                      ID="TransformPoseFrame"
+                      input_pose="{tray_detection_pose}"
+                      output_pose="{tray_detection_pose_world}"
+                      target_frame_id="world"
+                    />
+                    <Action
+                      ID="TransformPose"
+                      input_pose="{tray_detection_pose_world}"
+                      output_pose="{tray_grasp_pose}"
+                      quaternion_xyzw="1;0;0;0"
+                      translation_xyz="0;0;-0.015"
+                      visualize_pose="true"
+                      marker_text="Tray grasp"
+                      marker_lifetime="0.0"
+                      marker_size="0.1"
+                    />
+                    <SubTree
+                      ID="Pick from Pose"
+                      _collapsed="true"
+                      grasp_pose="{tray_grasp_pose}"
+                      approach_distance="0.1"
+                      retract_xyz="0;0;-0.1"
+                    />
+                  </Control>
 
-          <!--Return it to the original table spot. Open loop is fine here: the next
-              pass re-detects the tag, so a small placement error does not accumulate.-->
-          <Control ID="Sequence" name="Place on table">
-            <SubTree
-              ID="Move to Waypoint"
-              _collapsed="true"
-              waypoint_name="3 Waypoint Mid Point"
-              joint_group_name="manipulator"
-            />
-            <!--Place back at the pose it was picked from this pass, using the same
-                approach/retract as the tray place. Releasing from a joint waypoint
-                drops the bottle and it topples, hiding the tag from the next scan.-->
-            <SubTree
-              ID="Place at Pose"
-              _collapsed="true"
-              place_pose="{table_grasp_pose}"
-              approach_distance="0.1"
-              retract_xyz="0;0;-0.1"
-            />
-            <SubTree
-              ID="Move to Waypoint"
-              _collapsed="true"
-              waypoint_name="3 Waypoint Mid Point"
-              joint_group_name="manipulator"
-            />
-          </Control>
-        </Control>
+                  <!--Return it to the original table spot. Open loop is fine here: the next
+                      pass re-detects the tag, so a small placement error does not accumulate.-->
+                  <Control ID="Sequence" name="Place on table">
+                    <SubTree
+                      ID="Move to Waypoint"
+                      _collapsed="true"
+                      waypoint_name="3 Waypoint Mid Point"
+                      joint_group_name="manipulator"
+                    />
+                    <!--Place back at the pose it was picked from this pass, using the same
+                        approach/retract as the tray place. Releasing from a joint waypoint
+                        drops the bottle and it topples, hiding the tag from the next scan.-->
+                    <SubTree
+                      ID="Place at Pose"
+                      _collapsed="true"
+                      place_pose="{table_grasp_pose}"
+                      approach_distance="0.1"
+                      retract_xyz="0;0;-0.1"
+                    />
+                    <SubTree
+                      ID="Move to Waypoint"
+                      _collapsed="true"
+                      waypoint_name="3 Waypoint Mid Point"
+                      joint_group_name="manipulator"
+                    />
+                  </Control>
+                </Control>
+                <Control ID="Sequence" name="Reset after a failed cycle">
+                  <Action
+                    ID="LogMessage"
+                    log_level="warn"
+                    message="Pick and place cycle failed; the preceding error names the cause. Resetting the simulation to the default keyframe."
+                  />
+                  <SubTree ID="Reset MuJoCo Sim" _collapsed="true" />
+                  <SubTree
+                    ID="Move to Waypoint"
+                    _collapsed="true"
+                    waypoint_name="3 Waypoint Mid Point"
+                    joint_group_name="manipulator"
+                  />
+                  <SubTree ID="Open Gripper" _collapsed="true" />
+                  <!--Report the cycle as failed so the three-cycle limit counts it.-->
+                  <Action ID="AlwaysFailure" />
+                </Control>
+              </Control>
+            </Decorator>
+          </Decorator>
+        </Decorator>
       </Decorator>
     </Control>
   </BehaviorTree>

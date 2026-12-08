@@ -27,7 +27,7 @@
         log_level="info"
         message="Wiggling the SO-101 follower. Stop this Objective before planning or executing."
       />
-      <Decorator ID="KeepRunningUntilFailure">
+      <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
         <Control ID="Sequence" name="Keep the bridge wiggling">
           <Action
             ID="CallTriggerService"

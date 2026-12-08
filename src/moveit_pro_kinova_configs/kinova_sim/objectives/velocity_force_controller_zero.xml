@@ -37,7 +37,7 @@
         header="{header}"
         wrench_stamped="{desired_wrench}"
       />
-      <Decorator ID="KeepRunningUntilFailure">
+      <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
         <Action
           ID="PublishVelocityForceCommand"
           wrench_gain="0.1"

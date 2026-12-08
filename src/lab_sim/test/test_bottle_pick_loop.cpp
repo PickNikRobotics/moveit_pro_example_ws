@@ -29,6 +29,7 @@
 #include <behaviortree_cpp/bt_factory.h>
 #include <gtest/gtest.h>
 #include <tinyxml2.h>
+#include <moveit_pro_behavior/behaviors/core/repeat_unless_failure_each_tick.hpp>
 
 #include <cstdlib>
 #include <deque>
@@ -167,6 +168,7 @@ public:
     tinyxml2::XMLPrinter printer;
     fixture.Print(&printer);
     factory.registerNodeType<Operation>("Operation", &scenario);
+    factory.registerNodeType<moveit_pro::behaviors::RepeatUnlessFailureEachTick>("RepeatUnlessFailureEachTick");
     return factory.createTreeFromText(printer.CStr());
   }
 

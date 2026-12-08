@@ -53,15 +53,19 @@
               <Control ID="Parallel" success_count="2">
                 <!-- Hold the target still until MPCPoseTracking streams its first trajectory (it writes total_return then), so the arm does not start behind it. -->
                 <Control ID="Sequence">
-                  <Decorator ID="RetryUntilSuccessful" num_attempts="-1">
-                    <Decorator ID="Delay" delay_msec="10">
-                      <Action
-                        ID="IsBlackboardVariableSet"
-                        variable_name="total_return"
-                      />
+                  <Decorator ID="Inverter">
+                    <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
+                      <Decorator ID="Inverter">
+                        <Decorator ID="Delay" delay_msec="10">
+                          <Action
+                            ID="IsBlackboardVariableSet"
+                            variable_name="total_return"
+                          />
+                        </Decorator>
+                      </Decorator>
                     </Decorator>
                   </Decorator>
-                  <Decorator ID="KeepRunningUntilFailure">
+                  <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
                     <Decorator ID="Delay" delay_msec="10">
                       <Control ID="Sequence">
                         <Action
@@ -86,7 +90,7 @@
                     </Decorator>
                   </Decorator>
                 </Control>
-                <Decorator ID="KeepRunningUntilFailure">
+                <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
                   <Decorator ID="Delay" delay_msec="10">
                     <Control ID="Sequence">
                       <Action

@@ -25,34 +25,38 @@
       />
       <Control ID="Fallback">
         <Decorator ID="Timeout" msec="{timeout_ms}">
-          <Decorator ID="RetryUntilSuccessful" num_attempts="-1">
-            <Control ID="Sequence">
-              <Action
-                ID="GetPointCloud"
-                topic_name="{topic_name}"
-                message_out="{point_cloud}"
-              />
-              <Action
-                ID="UnpackPointCloud2Message"
-                point_cloud2="{point_cloud}"
-                header="{cloud_header}"
-              />
-              <Action
-                ID="UnpackHeaderMessage"
-                header="{cloud_header}"
-                stamp="{cloud_stamp}"
-              />
-              <Action
-                ID="UnpackTimeMessage"
-                time="{cloud_stamp}"
-                sec="{cloud_sec}"
-                nanosec="{cloud_nanosec}"
-              />
-              <Condition
-                ID="ScriptCondition"
-                code="cloud_sec &gt; capture_start_sec || (cloud_sec == capture_start_sec &amp;&amp; cloud_nanosec &gt; capture_start_nanosec)"
-              />
-            </Control>
+          <Decorator ID="Inverter">
+            <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
+              <Decorator ID="Inverter">
+                <Control ID="Sequence">
+                  <Action
+                    ID="GetPointCloud"
+                    topic_name="{topic_name}"
+                    message_out="{point_cloud}"
+                  />
+                  <Action
+                    ID="UnpackPointCloud2Message"
+                    point_cloud2="{point_cloud}"
+                    header="{cloud_header}"
+                  />
+                  <Action
+                    ID="UnpackHeaderMessage"
+                    header="{cloud_header}"
+                    stamp="{cloud_stamp}"
+                  />
+                  <Action
+                    ID="UnpackTimeMessage"
+                    time="{cloud_stamp}"
+                    sec="{cloud_sec}"
+                    nanosec="{cloud_nanosec}"
+                  />
+                  <Condition
+                    ID="ScriptCondition"
+                    code="cloud_sec &gt; capture_start_sec || (cloud_sec == capture_start_sec &amp;&amp; cloud_nanosec &gt; capture_start_nanosec)"
+                  />
+                </Control>
+              </Decorator>
+            </Decorator>
           </Decorator>
         </Decorator>
         <Control ID="Sequence">

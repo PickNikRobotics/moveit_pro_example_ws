@@ -19,6 +19,7 @@ install(
 install(PROGRAMS
   script/get_action_chunk_adapter.py
   script/joint_command_bridge.py
+  script/select_state_joints.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -26,9 +27,14 @@ if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   find_package(ament_cmake_pytest REQUIRED)
 
-  # docker/test_vla_*.py are not wired here: they need torch/lerobot (and
-  # ONNX for the QNN export tests) and run inside the inference_server
+  # The other docker/test_vla_*.py are not wired here: they need torch/lerobot
+  # (and ONNX for the QNN export tests) and run inside the inference_server
   # container instead (see docker/README.md).
+  ament_add_pytest_test(test_vla_inference_forwarder
+    docker/test_vla_inference_forwarder.py
+    TIMEOUT 60
+  )
+
   ament_add_pytest_test(test_get_action_chunk_adapter
     test/test_get_action_chunk_adapter.py
     TIMEOUT 60
@@ -51,6 +57,11 @@ if(BUILD_TESTING)
 
   ament_add_pytest_test(test_camera_optical_frames
     test/test_camera_optical_frames.py
+    TIMEOUT 60
+  )
+
+  ament_add_pytest_test(test_select_state_joints
+    test/test_select_state_joints.py
     TIMEOUT 60
   )
 
