@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  workflows: write
 
 # A dispatch overlapping the schedule must not supersede another active run's PR.
 concurrency:
