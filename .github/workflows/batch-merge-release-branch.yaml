@@ -6,10 +6,11 @@ on:
   schedule:
     - cron: '0 5 * * 1-5' # Run before every weekday at 05:00 UTC
 
+# GITHUB_TOKEN only reads branches. Pushing and PR management use the App token
+# minted below: GITHUB_TOKEN cannot be granted the `workflows` permission needed to
+# push a merge that carries release-branch changes under .github/workflows/.
 permissions:
-  contents: write
-  pull-requests: write
-  workflows: write
+  contents: read
 
 # A dispatch overlapping the schedule must not supersede another active run's PR.
 concurrency:
@@ -20,10 +21,24 @@ jobs:
   batch-merge-release-branch:
     runs-on: ubuntu-latest
     steps:
+      - name: Generate App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.SISTER_REPOS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SISTER_REPOS_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: moveit_pro_example_ws
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+
       - name: Checkout code
         uses: actions/checkout@v7.0.1
         with:
           ref: main
+          # `git push` below reuses the credentials checkout persists.
+          token: ${{ steps.app-token.outputs.token }}
           fetch-depth: 0
           lfs: false
 
@@ -35,7 +50,7 @@ jobs:
         id: merge
         env:
           RELEASE_BRANCH: ${{ steps.get_current_release_branch.outputs.branch }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           git config --global user.email "actions@github.com"
           git config --global user.name "GitHub Actions"
@@ -98,8 +113,8 @@ jobs:
           fi
           git push origin "$TEMP_BRANCH"
           # An individual, not the infrastructure-devs team: requesting a team review
-          # needs a token with org Members:read, and every permission available to
-          # secrets.GITHUB_TOKEN is repository-scoped. Tracked in PickNikRobotics/moveit_pro#21478.
+          # needs a token with org Members:read, and the App token above is minted with
+          # repository-scoped permissions only. Tracked in PickNikRobotics/moveit_pro#21478.
           pr_url=$(gh pr create --repo "$GITHUB_REPOSITORY" --title "Merge $RELEASE_BRANCH into main" --body "$PR_BODY" --base main --head "$TEMP_BRANCH" --draft --reviewer JWhitleyWork)
           echo "number=${pr_url##*/}" >> "$GITHUB_OUTPUT"
 
@@ -108,7 +123,7 @@ jobs:
         env:
           RELEASE_BRANCH: ${{ steps.get_current_release_branch.outputs.branch }}
           NEW_PR_NUMBER: ${{ steps.merge.outputs.number }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           # Match both title variants and the generated head in this repository; a title alone could belong to a manual PR or a fork.
           # Paginate before closing anything so API failures leave the existing PRs open.
