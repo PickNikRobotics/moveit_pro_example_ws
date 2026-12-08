@@ -253,3 +253,17 @@ def test_waypoint_pruning_cannot_skip_a_passed_goal_at_the_speed_limit() -> None
         f"The base can travel {period * speed:.2f} m between pruning ticks, "
         f"skipping the waypoint's {2 * radius:.2f} m acceptance window."
     )
+
+
+def test_goal_heading_takes_over_where_path_heading_lets_go() -> None:
+    """PathAngleCritic stops holding the heading to the path inside its threshold; GoalAngleCritic
+    must already hold the goal heading there, or a ring around the goal leaves yaw to drift.
+    """
+    params = yaml.safe_load(PARAMS.read_text())
+    follow_path = params["controller_server"]["ros__parameters"]["FollowPath"]
+    path_angle = follow_path["PathAngleCritic"]["threshold_to_consider"]
+    goal_angle = follow_path["GoalAngleCritic"]["threshold_to_consider"]
+    assert goal_angle >= path_angle, (
+        f"GoalAngleCritic starts at {goal_angle} m from the goal, inside PathAngleCritic's "
+        f"{path_angle} m, so nothing holds the heading between them."
+    )
