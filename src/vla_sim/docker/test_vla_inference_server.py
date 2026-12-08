@@ -872,6 +872,45 @@ class TestLoadPolicyJointNames(unittest.TestCase):
         )
 
 
+class TestPolicyRunnerServing(unittest.TestCase):
+    """The loaded policy is set up for inference only."""
+
+    def test_loaded_policy_has_no_parameters_requiring_grad(self) -> None:
+        """The served policy's weights are frozen, so autocast keeps no second copy of them."""
+
+        class TinyPolicy(torch.nn.Module):
+            def __init__(self) -> None:
+                super().__init__()
+                self.config = SimpleNamespace(input_features={}, rtc_config=None)
+                self.model = torch.nn.Linear(4, 4)
+
+            def init_rtc_processor(self) -> None:
+                pass
+
+        policy = TinyPolicy()
+        self.assertTrue(all(p.requires_grad for p in policy.parameters()))
+        policy_class = SimpleNamespace(from_pretrained=MagicMock(return_value=policy))
+        with (
+            patch("vla_inference_server.get_policy_class", return_value=policy_class),
+            patch(
+                "vla_inference_server.PreTrainedConfig.from_pretrained",
+                return_value=SimpleNamespace(device="cpu"),
+            ),
+            patch("vla_inference_server.trim_vocabulary_heads"),
+            patch(
+                "vla_inference_server.make_pre_post_processors",
+                return_value=(SimpleNamespace(steps=[]), SimpleNamespace(steps=[])),
+            ),
+        ):
+            runner = PolicyRunner(
+                "acme/model", "pi05", "cpu", 8, "EXP", 8, groot_rtc_ramp_rate=0.0
+            )
+
+        self.assertIs(runner.policy, policy)
+        self.assertFalse(any(p.requires_grad for p in policy.parameters()))
+        self.assertFalse(policy.training)
+
+
 class TestImmutableCheckpointLoading(unittest.TestCase):
     """Every checkpoint file and LeRobot loader reads the same Hub commit."""
 
