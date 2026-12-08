@@ -92,7 +92,8 @@ controller_server:
       plugin: "nav2_controller::SimpleGoalChecker"
       xy_goal_tolerance: 0.25
       yaw_goal_tolerance: 0.25
-    # Omni MPPI can translate sideways without first turning toward the path.
+    # Omni MPPI keeps lateral motion, but travel is heading-forward: the narrow vy sampling below
+    # stops the base crabbing along the path, and the final metre to the goal frees the heading.
     FollowPath:
       plugin: "nav2_mppi_controller::MPPIController"
       time_steps: 56
@@ -104,7 +105,9 @@ controller_server:
       ay_min: -0.4
       az_max: 0.3
       vx_std: 0.2
-      vy_std: 0.2
+      # Box-clipped axes make a crab faster than driving straight, and wider vy sampling lets MPPI
+      # find and keep it (0.1 still crabbed down aisles). Lateral moves stay available, but slower.
+      vy_std: 0.05
       wz_std: 0.4
       # Jazzy MPPI clips axes independently: this rectangle's diagonal stays below the bridge's 0.35 m/s vector cap.
       vx_max: &nav_linear_max 0.247
@@ -147,7 +150,8 @@ controller_server:
         enabled: true
         cost_power: 1
         cost_weight: 3.0
-        threshold_to_consider: 0.5
+        # Turn toward the goal heading over the final metre, where PathAngleCritic lets go.
+        threshold_to_consider: 1.0
       CostCritic:
         enabled: true
         cost_power: 1
@@ -181,7 +185,8 @@ controller_server:
         cost_power: 1
         cost_weight: 2.0
         offset_from_furthest: 4
-        threshold_to_consider: 0.5
+        # Hold heading to the path until the final metre, so the approach can strafe.
+        threshold_to_consider: 1.0
         max_angle_to_furthest: 1.0
         mode: 0
 
