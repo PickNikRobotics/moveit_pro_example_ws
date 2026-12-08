@@ -648,6 +648,8 @@ class PolicyRunner:
         # would otherwise be told the weights are still on the host.
         policy_config.device = device
         self.policy.eval()
+        # Serving never backpropagates. A weight that still requires grad is kept by autocast as a second, lower-precision copy for the whole forward pass, which doubles GR00T's weight memory under bf16 autocast.
+        self.policy.requires_grad_(False)
         self.int8 = int8 and policy_type == "pi05"
 
         if not self.is_groot:
