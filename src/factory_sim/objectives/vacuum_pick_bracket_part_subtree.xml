@@ -120,6 +120,9 @@
         target_poses="{approach_candidates}"
         task="{mtc_task}"
       />
+      <!--Plan the descent with the approach so MTC only picks an approach yaw the arm can also
+          descend from. Only the approach executes; the force-limited stroke below runs the
+          descent.-->
       <Action
         ID="SetupMTCMoveAlongFrameAxis"
         acceleration_scale="0.5"
@@ -129,12 +132,12 @@
         axis_z="1.000000"
         hand_frame="tool0"
         ignore_environment_collisions="false"
-        max_distance="0.055"
-        min_distance="0.055"
+        max_distance="0.065"
+        min_distance="0.065"
         planning_group_name="manipulator"
         task="{mtc_task}"
         velocity_scale="1.000000"
-        name="This move is done to push the vacuum gripper into the part a little to get it to collide. This causes the mujoco weld to activate. An improvement would be to detect the force on the gripper and stop"
+        name="Check that the 65 mm stroke can follow this approach"
       />
       <Action ID="StopwatchBegin" timepoint="{t_plan}" />
       <Action ID="PlanMTCTask" solution="{mtc_solution}" task="{mtc_task}" />
@@ -144,11 +147,123 @@
         message="PLANNING: vacuum pick from bin"
       />
       <Action ID="StopwatchBegin" timepoint="{t_exec}" />
+      <!--Stages, in order: current state, the three collision rules, connect, approach IK, descent.
+          Index 6 splits off the descent.-->
+      <Action
+        ID="SplitMTCSolution"
+        solution_in="{mtc_solution}"
+        index="6"
+        solution_out_1="{approach_solution}"
+        solution_out_2="{descent_solution}"
+      />
       <SubTree
         ID="Execute MTC Solution"
-        solution="{mtc_solution}"
+        solution="{approach_solution}"
         goal_duration_tolerance="-1.0"
       />
+      <!--Move to touch: a straight stroke along tool0 z that holds the cup's orientation, so a
+          part that settled while the arm moved still gets the cup flat on it. The stroke is
+          planned 65 mm, 15 mm past the pick pose, and the admittance controller stops it once the
+          cup presses on the part at the 25 N preload threshold, well above the 7 N the wrist reads
+          while the stroke moves freely.-->
+      <Action
+        ID="CallTriggerService"
+        service_name="/joint_trajectory_admittance_controller/zero_fts/tool0"
+        name="Tare the wrist force/torque sensor before the stroke"
+      />
+      <Action
+        ID="CreatePoseStamped"
+        reference_frame="tool0"
+        position_xyz="0;0;0.065"
+        orientation_xyzw="0;0;0;1"
+        pose_stamped="{touch_target_pose}"
+      />
+      <Action ID="ResetVector" vector="{touch_path}" />
+      <Action
+        ID="PushBackVector"
+        input_vector="{touch_path}"
+        element="{touch_target_pose}"
+        output_vector="{touch_path}"
+      />
+      <Action
+        ID="PlanCartesianPath"
+        path="{touch_path}"
+        planning_group_name="manipulator"
+        tip_links="tool0"
+        cartesian_constraint="[{constraint_type: position_and_orientation}]"
+        joint_trajectory_msg="{touch_trajectory}"
+        debug_solution="{touch_debug_solution}"
+        trajectory_timing="[{mode: time_optimal, velocity_scale_factor: 0.05, acceleration_scale_factor: 0.1}]"
+        name="Plan the stroke toward the part"
+      />
+      <!--The force threshold only stops contact at the wrist, so check the stroke against the
+          planning scene before running it.-->
+      <Action
+        ID="GetCurrentPlanningScene"
+        planning_scene_msg="{touch_planning_scene}"
+      />
+      <Action
+        ID="ValidateTrajectory"
+        joint_trajectory_msg="{touch_trajectory}"
+        planning_group_name="manipulator"
+        planning_scene_msg="{touch_planning_scene}"
+        debug_solution="{touch_debug_solution}"
+        cartesian_space_step="0.005"
+        name="Check the stroke for collisions"
+      />
+      <Action
+        ID="CreateRigidAdmittanceParameters"
+        end_effector_frame="grasp_link"
+        absolute_force_torque_threshold="25;25;25;5;5;5"
+        admittance_parameters_msg="{touch_admittance_parameters}"
+      />
+      <Action
+        ID="ExecuteTrajectory"
+        execution_pipeline="jtac"
+        controller_action_name="/joint_trajectory_admittance_controller/follow_joint_trajectory"
+        joint_trajectory_msg="{touch_trajectory}"
+        admittance_parameters_msg="{touch_admittance_parameters}"
+        succeed_on_force_torque_threshold="true"
+        name="Stop the stroke on contact"
+      />
+      <!--The stroke also succeeds when it runs its full length without touching anything, so the
+          pick fails here unless the cup sealed on a part. The suction cup's state is 1.0 only while
+          its weld to a touching part is active. On failure the vacuum is released first, so a part
+          the cup does hold is not left on it outside the planning scene.-->
+      <Control ID="Fallback" name="Release the vacuum unless the cup sealed">
+        <Control ID="Sequence" name="Check the suction cup seal">
+          <Action
+            ID="GetJointStateFromTopic"
+            topic_name="/suction_cup_state_broadcaster/joint_states"
+            message_out="{suction_cup_state}"
+            current_time="{suction_cup_state_time}"
+            message_timeout_sec="2.0"
+            publisher_timeout_sec="2.0"
+          />
+          <Action
+            ID="UnpackJointStateMessage"
+            joint_state="{suction_cup_state}"
+            position="{suction_cup_positions}"
+          />
+          <Action
+            ID="GetElementOfVector"
+            vector_in="{suction_cup_positions}"
+            index="0"
+            element="{suction_cup_seal}"
+          />
+          <Action
+            ID="ScriptCondition"
+            code="suction_cup_seal &gt; 0.5"
+            name="The suction cup sealed on the part"
+          />
+        </Control>
+        <Decorator
+          ID="ForceFailure"
+          name="The suction cup did not seal on the part, so the vacuum was released"
+        >
+          <SubTree ID="Deactivate Vacuum" _collapsed="true" />
+        </Decorator>
+      </Control>
       <Action
         ID="StopwatchEnd"
         timepoint="{t_exec}"
