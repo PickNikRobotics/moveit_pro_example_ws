@@ -26,11 +26,17 @@
         />
         <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
           <Control ID="Sequence">
-            <!--Closing and opening the gripper-->
-            <Decorator ID="ForceSuccess" _skipIf="teleop_mode != 7">
+            <!--Closing and opening the gripper, never while a one-shot command owns start confirmation, motion, or stop confirmation-->
+            <Decorator
+              ID="ForceSuccess"
+              _skipIf="teleop_mode != 7 || teleoperation_command_active == true"
+            >
               <SubTree ID="Close Gripper" />
             </Decorator>
-            <Decorator ID="ForceSuccess" _skipIf="teleop_mode != 6">
+            <Decorator
+              ID="ForceSuccess"
+              _skipIf="teleop_mode != 6 || teleoperation_command_active == true"
+            >
               <SubTree ID="Open Gripper" />
             </Decorator>
             <!--Base jogging-->
