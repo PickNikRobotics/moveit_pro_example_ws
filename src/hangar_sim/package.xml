@@ -13,17 +13,17 @@
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
-  <depend>fuse_msgs</depend>
-  <depend>geometry_msgs</depend>
-  <depend>nav_msgs</depend>
-  <depend>pluginlib</depend>
-  <depend>rclcpp</depend>
-  <depend>tf2</depend>
-  <depend>tf2_geometry_msgs</depend>
   <depend>tf2_ros</depend>
 
   <exec_depend>admittance_controller</exec_depend>
-  <exec_depend>clearpath_mecanum_drive_controller</exec_depend>
+  <depend>clearpath_mecanum_drive_controller</depend>
+  <depend>rclcpp</depend>
+  <depend>nav_msgs</depend>
+  <depend>std_srvs</depend>
+  <exec_depend>fuse_msgs</exec_depend>
+  <exec_depend>fuse_optimizers</exec_depend>
+  <exec_depend>fuse_models</exec_depend>
+  <exec_depend>fuse_loss</exec_depend>
   <exec_depend>moveit_occupancy_map</exec_depend>
   <exec_depend>moveit_studio_agent</exec_depend>
   <exec_depend>moveit_studio_utils_py</exec_depend>
@@ -52,6 +52,7 @@
   <test_depend>ament_index_python</test_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>nav_msgs</test_depend>
   <test_depend>ament_cmake_gtest</test_depend>
   <test_depend>behaviortree_cpp_picknik</test_depend>
   <test_depend>tf2_msgs</test_depend>
