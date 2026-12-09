@@ -129,14 +129,8 @@ skip_objectives: set[str] = {
     "Collect Planar Waypoints",  # Confirmed planar selection needs an operator.
     "Teleoperate",  # DoTeleoperateAction rejects the goal with no UI subscribed.
     "Marker Visualization Example",  # GetTextFromUser server unavailable headless.
-    # Hand-eye calibration Objectives from moveit_pro_objectives: they generate or
-    # move through calibration waypoints and detect a ChArUco board, which only
-    # hand_eye_calibration_sim provides.
-    "Calibrate Camera Intrinsics",
-    "Calibrate Eye In Hand Camera",
-    "Calibrate Eye To Hand Camera",
+    # Hand-eye calibration detects a ChArUco board, which only hand_eye_calibration_sim provides.
     "Calibrate Multiple Cameras",
-    "Generate Calibration Waypoints",
     "Writing Demo",  # Long-running drawing objective times out on the CI backend.
     # Manual-only: survey loops of roughly 400 m and 210 m that need a Runtime started with
     # MARKET_SIM_SLAM=true and MARKET_SIM_GROUND_TRUTH_NAV=true, which this launch never sets.

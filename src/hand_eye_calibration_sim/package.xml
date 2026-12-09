@@ -22,6 +22,7 @@
   <exec_depend>moveit_occupancy_map</exec_depend>
   <exec_depend>moveit_studio_agent</exec_depend>
   <exec_depend>moveit_pro_behavior</exec_depend>
+  <exec_depend>moveit_pro_calibration_behaviors</exec_depend>
   <exec_depend>picknik_mujoco_ros</exec_depend>
   <exec_depend>picknik_ur_base_config</exec_depend>
   <exec_depend>python3-opencv</exec_depend>
