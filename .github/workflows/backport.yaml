@@ -18,11 +18,7 @@ permissions:
 
 jobs:
   backport:
-<<<<<<< HEAD
-    uses: PickNikRobotics/moveit_pro_ci/.github/workflows/backport.yaml@d405154ade4e80481e64647674ea82da5fa0b443 # v0.11.0
-=======
     uses: PickNikRobotics/moveit_pro_ci/.github/workflows/backport.yaml@5c26bba08b4a5743ff47d0a9e86c5ab36612a8a9 # v0.11.1
->>>>>>> origin/v10.3
     secrets:
       backport_app_client_id: ${{ secrets.BACKPORT_APP_CLIENT_ID }}
       backport_app_private_key: ${{ secrets.BACKPORT_APP_PRIVATE_KEY }}
