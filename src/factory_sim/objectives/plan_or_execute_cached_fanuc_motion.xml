@@ -38,6 +38,7 @@
             <Action
               ID="ValidateTrajectory"
               planning_scene_msg="{validation_scene}"
+              collision_check_params="[]"
               planning_group_name="manipulator"
               joint_trajectory_msg="{selected_trajectory}"
             />
