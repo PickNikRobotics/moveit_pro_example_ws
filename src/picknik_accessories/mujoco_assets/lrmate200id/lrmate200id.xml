@@ -99,6 +99,10 @@
                     size="0.01 0.01 0.001"
                     pos="0 0 -0.001"
                   />
+                  <!-- Wrist force/torque sensor frame, coincident with tool0. A force sensor here reads the
+                       wrench tool0 carries from the flange, which includes the reaction of whatever tool is welded
+                       to tool0. -->
+                  <site name="wrist_ft_sensor" pos="0 0 0" />
                 </body>
               </body>
             </body>
