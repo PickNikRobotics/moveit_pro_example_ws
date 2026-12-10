@@ -70,11 +70,30 @@
           />
           <Action ID="SetupMTCCurrentState" task="{mtc_task}" />
           <Action
-            ID="SetupMTCPlanToPose"
+            ID="ResetPoseStampedVector"
+            vector="{reachable_pose_ik_targets}"
+          />
+          <Action
+            ID="PushBackVector"
+            input_vector="{reachable_pose_ik_targets}"
+            element="{reachable_pose}"
+            output_vector="{reachable_pose_ik_targets}"
+          />
+          <Action
+            ID="SetupMTCConnectWithProRRT"
             planning_group_name="manipulator"
-            ik_frame="grasp_link"
-            target_pose="{reachable_pose}"
             task="{mtc_task}"
+          />
+          <Action
+            ID="SetupMTCBatchPoseIK"
+            task="{mtc_task}"
+            target_poses="{reachable_pose_ik_targets}"
+            monitored_stage="current state"
+            ik_group="manipulator"
+            end_effector_link="grasp_link"
+            end_effector_group=""
+            ik_timeout_s="1.0"
+            max_ik_solutions="8"
           />
           <Action
             ID="PlanMTCTask"
@@ -102,11 +121,30 @@
           <Action ID="InitializeMTCTask" task="{move_task}" task_id="inspect" />
           <Action ID="SetupMTCCurrentState" task="{move_task}" />
           <Action
-            ID="SetupMTCPlanToPose"
+            ID="ResetPoseStampedVector"
+            vector="{current_pose_ik_targets}"
+          />
+          <Action
+            ID="PushBackVector"
+            input_vector="{current_pose_ik_targets}"
+            element="{current_pose}"
+            output_vector="{current_pose_ik_targets}"
+          />
+          <Action
+            ID="SetupMTCConnectWithProRRT"
             planning_group_name="manipulator"
-            ik_frame="grasp_link"
-            target_pose="{current_pose}"
             task="{move_task}"
+          />
+          <Action
+            ID="SetupMTCBatchPoseIK"
+            task="{move_task}"
+            target_poses="{current_pose_ik_targets}"
+            monitored_stage="current state"
+            ik_group="manipulator"
+            end_effector_link="grasp_link"
+            end_effector_group=""
+            ik_timeout_s="1.0"
+            max_ik_solutions="8"
           />
           <Action
             ID="PlanMTCTask"

@@ -278,8 +278,8 @@
         Enable interactive user prompts during teleoperation mode selection
       </input_port>
       <inout_port name="max_ik_solutions" default="8" type="unsigned int">
-        Maximum number of IK solutions PlanToPose will try to produce for a
-        given pose
+        Maximum number of IK solutions to collect for the target pose, at least
+        1.
       </inout_port>
       <inout_port name="max_mtc_solutions" default="1" type="unsigned long">
         Maximum number of MTC solutions to find before returning early (0 to
@@ -325,9 +325,9 @@
       </input_port>
       <input_port name="link_padding" default="{link_padding}" type="double">
         DEPRECATED: set override_scene_link_padding: true and link_padding in
-        collision_check_params instead. While set, this value takes precedence
-        for the planning subtrees and the jog Behaviors, and a deprecation
-        warning is logged.
+        collision_check_params instead. While set, it replaces the link_padding
+        in collision_check_params for the planners and the jog Behaviors, though
+        not for IK in Move to Pose, and each of them logs a deprecation warning.
       </input_port>
       <input_port name="execution_pipeline" default="jtc" type="std::string" />
       <input_port name="require_user_approval" default="true" type="bool">
