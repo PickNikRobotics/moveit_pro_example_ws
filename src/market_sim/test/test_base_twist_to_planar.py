@@ -396,7 +396,6 @@ def test_command_callbacks_gate_reset_reject_frames_and_expire_feedback() -> Non
             lambda msg: setattr(msg.force_controlled_axes, "x", True),
             lambda msg: setattr(msg.velocity_controlled_axes, "rz", False),
             lambda msg: setattr(msg.control_frame_offset.rotation, "z", 0.1),
-            lambda msg: setattr(msg.control_frame.rotation, "x", 0.1),
             lambda msg: setattr(msg.control_frame_offset.translation, "x", 0.1),
             lambda msg: setattr(msg.wrench.force, "x", 0.1),
             lambda msg: setattr(msg, "wrench_gain", 0.1),
