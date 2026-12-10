@@ -248,10 +248,6 @@ To judge it, apply both corrections to the *same* `odom -> base` sample and diff
 results. Do not difference a looked-up `map -> base` against a separately looked-up `map -> odom`
 — they resolve at different times and smooth out the step.
 
-## `dual_arm_sim`'s spawn pose sits in a narrow window between two constraints
-
-Package-specific: see `src/dual_arm_sim/README.md`'s Scene section, beside the `test/test_scene.py` reference, before moving the pick table, changing the map resolution or lengthening the `Stow` waypoint.
-
 ## Simulator deployment gotchas
 
 Tear a deployment down with `moveit_pro down --instance <name>`; there is no `stop`, and

@@ -156,7 +156,7 @@ joint_trajectory_admittance_controller:
     sensor_frames: [left_fr3v2_link8, right_fr3v2_link8]
     # Spine first: franka_spine_vertical_joint max_acceleration from franka_mobile_fr3_duo_moveit_config
     stop_accelerations: [3.75, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0]
-    # Position actuators trail the trajectory in MuJoCo; value from dual_arm_sim
+    # Position actuators trail the trajectory in MuJoCo
     default_path_tolerances: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
     default_goal_tolerances: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05]
 
