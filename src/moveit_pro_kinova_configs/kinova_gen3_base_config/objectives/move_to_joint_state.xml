@@ -10,6 +10,7 @@
         ID="PlanToJointGoal"
         joint_goal="{target_joint_state}"
         collision_check_params="{collision_check_params}"
+        sampling_params="{sampling_params}"
         orientation_constraint="{orientation_constraint}"
         acceleration_scale_factor="{acceleration_scale_factor}"
         velocity_scale_factor="{velocity_scale_factor}"
@@ -29,6 +30,7 @@
         name="collision_check_params"
         default="[{override_scene_link_padding: true, link_padding: 0.01}]"
       />
+      <inout_port name="sampling_params" default="" />
       <inout_port name="orientation_constraint" default="[]" />
       <inout_port name="velocity_scale_factor" default="1.0" />
       <inout_port name="acceleration_scale_factor" default="1.0" />
