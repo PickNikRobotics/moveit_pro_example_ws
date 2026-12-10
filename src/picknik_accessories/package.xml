@@ -19,6 +19,7 @@
   <test_depend>fuse_models</test_depend>
   <test_depend>fuse_optimizers</test_depend>
   <test_depend>nav_msgs</test_depend>
+  <test_depend>diagnostic_msgs</test_depend>
   <test_depend>rclpy</test_depend>
   <test_depend>sensor_msgs</test_depend>
   <test_depend>geometry_msgs</test_depend>

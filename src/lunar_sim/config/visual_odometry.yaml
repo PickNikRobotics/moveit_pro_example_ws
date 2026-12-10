@@ -23,6 +23,7 @@ bounds:
   fusion_startup_ms: 5000
   fusion_qualification_ms: 1000
   fusion_maximum_interval_ms: 200
+  fusion_maximum_silence_ms: 200
   fusion_maximum_source_age_ms: 200
   fusion_maximum_inference_ms: 200
   fusion_recovery_ms: 500
@@ -34,6 +35,9 @@ sensor:
   state_point_in_physical_base: [0.0, 0.0, -0.13597]
   topic: /stereo_visual_odometry/increment
   admission_topic: /visual_odometry/admitted
+  # Characterize full state-point speed bounds in the external profile before fusion.
+  maximum_linear_velocity: 0.0
+  maximum_angular_velocity: 0.0
   exact_extrinsic: false
   extrinsic_provenance: ""
   independent_measurement_profile: false

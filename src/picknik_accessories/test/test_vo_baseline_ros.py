@@ -36,6 +36,7 @@ import sys
 import time
 
 import pytest
+from test_visual_odometry import synthetic_profile
 from vo_test_process import stop_process_group
 import yaml
 
@@ -44,8 +45,11 @@ from picknik_accessories.visual_odometry import dump_parameters
 
 @pytest.mark.parametrize("package", ["lunar_sim", "hangar_sim"])
 @pytest.mark.parametrize("mode", ["disabled", "optional", "required"])
-def test_installed_fuse_moves_without_vo(package, mode, tmp_path, monkeypatch):
+@pytest.mark.parametrize("failure", ["unconfigured", "absent_model", "unknown_profile"])
+def test_installed_fuse_moves_without_vo(package, mode, failure, tmp_path, monkeypatch):
     import rclpy
+    from diagnostic_msgs.msg import DiagnosticArray
+    from moveit_pro_nav_msgs.msg import VisualOdometryAdmission, VisualOdometryIncrement
     from nav_msgs.msg import Odometry
     from sensor_msgs.msg import Imu
 
@@ -53,12 +57,29 @@ def test_installed_fuse_moves_without_vo(package, mode, tmp_path, monkeypatch):
     baseline = yaml.safe_load((root / "fuse/fuse.yaml").read_text())
     settings = yaml.safe_load((root / "visual_odometry.yaml").read_text())
     settings["mode"] = mode
+    if failure != "unconfigured":
+        cpus = sorted(os.sched_getaffinity(0))
+        if len(cpus) < 2:
+            pytest.skip("bounded producer fixture requires a separate baseline CPU")
+        settings["runtime"]["bundle_manifest"] = str(tmp_path / "absent-manifest.yaml")
+        settings["isolation"].update(
+            cpu_affinity=str(cpus[-1]),
+            address_space_limit_mb=6144,
+            maximum_process_rss_mb=2048,
+            resource_budget_verified=True,
+        )
+        settings["bounds"].update(fusion_startup_ms=800, fusion_qualification_ms=100)
     path = tmp_path / "settings.yaml"
     path.write_text(dump_parameters(settings))
     monkeypatch.setenv(f"{package.upper()}_VO_SETTINGS", str(path))
     monkeypatch.delenv(f"{package.upper()}_VO_PROFILE", raising=False)
+    if failure == "absent_model":
+        profile = tmp_path / "profile.yaml"
+        profile.write_text(dump_parameters(synthetic_profile()))
+        monkeypatch.setenv(f"{package.upper()}_VO_PROFILE", str(profile))
     domain = (
         int(os.environ.get("ROS_DOMAIN_ID", "150"))
+        + ("unconfigured", "absent_model", "unknown_profile").index(failure) * 6
         + ("disabled", "optional", "required").index(mode) * 2
         + ("lunar_sim", "hangar_sim").index(package)
     )
@@ -75,6 +96,24 @@ def test_installed_fuse_moves_without_vo(package, mode, tmp_path, monkeypatch):
     subscription = node.create_subscription(
         Odometry, "/odom_filtered", received.append, 100
     )
+    admitted, increments, diagnostics = [], [], []
+    vo_subscriptions = [
+        node.create_subscription(
+            VisualOdometryAdmission,
+            settings["sensor"]["admission_topic"],
+            admitted.append,
+            10,
+        ),
+        node.create_subscription(
+            VisualOdometryIncrement, settings["sensor"]["topic"], increments.append, 10
+        ),
+        node.create_subscription(
+            DiagnosticArray,
+            "/stereo_visual_odometry/diagnostics",
+            diagnostics.append,
+            10,
+        ),
+    ]
     with output.open("w") as log:
         process = subprocess.Popen(
             [
@@ -116,15 +155,47 @@ def test_installed_fuse_moves_without_vo(package, mode, tmp_path, monkeypatch):
                 wheels.publish(wheel)
                 imus.publish(imu)
                 rclpy.spin_once(node, timeout_sec=0.02)
-                if len(received) >= 10 and received[-1].pose.pose.position.x > 0.3:
+                needs_diagnostic = mode != "disabled" and failure != "unconfigured"
+                automatic_failure = any(
+                    status.name == "visual_odometry_fusion"
+                    and {value.key: value.value for value in status.values}.get(
+                        "inference_allowed"
+                    )
+                    == "false"
+                    for array in diagnostics
+                    for status in array.status
+                )
+                if (
+                    len(received) >= 10
+                    and received[-1].pose.pose.position.x > 0.3
+                    and (not needs_diagnostic or automatic_failure)
+                ):
                     break
             assert len(received) >= 10, output.read_text()
             x = received[-1].pose.pose.position.x
             assert math.isfinite(x) and x > 0.3, (x, output.read_text())
             assert received[-1].header.stamp.sec > 0
             assert received[-1].child_frame_id == base
+            assert not admitted and not increments
+            if mode != "disabled" and failure != "unconfigured":
+                statuses = [
+                    status
+                    for array in diagnostics
+                    for status in array.status
+                    if status.name == "visual_odometry_fusion"
+                ]
+                assert statuses, output.read_text()
+                values = {value.key: value.value for value in statuses[-1].values}
+                assert values["vo_ready"] == "false"
+                assert values["inference_allowed"] == "false"
+                assert (
+                    values["baseline_fallback_allowed"]
+                    == str(mode == "optional").lower()
+                )
         finally:
             stop_process_group(process)
+            for vo_subscription in vo_subscriptions:
+                node.destroy_subscription(vo_subscription)
             node.destroy_subscription(subscription)
             node.destroy_node()
             rclpy.shutdown()

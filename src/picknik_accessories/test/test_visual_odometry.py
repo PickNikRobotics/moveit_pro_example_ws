@@ -70,6 +70,8 @@ def synthetic_profile():
             "exact_extrinsic": True,
             "extrinsic_provenance": "CPU fixture fixed transform",
             "independent_measurement_profile": True,
+            "maximum_linear_velocity": 2.0,
+            "maximum_angular_velocity": 2.0,
             "attitude_topic": "/fixture/gravity_attitude",
             "attitude_world_frame": "fixture_gravity",
             "attitude_provenance": "independently sampled synthetic attitude errors",
@@ -251,6 +253,30 @@ def test_omitted_physical_fields_keep_legacy_zero_point_contract():
     sensor = result.estimator["state_estimator"]["ros__parameters"]["visual_odometry"]
     assert sensor["physical_base_frame"] == sensor["base_frame"]
     assert sensor["state_point_in_physical_base"] == [0.0, 0.0, 0.0]
+
+
+@pytest.mark.parametrize("package", ["lunar_sim", "hangar_sim"])
+@pytest.mark.parametrize("key", ["maximum_linear_velocity", "maximum_angular_velocity"])
+@pytest.mark.parametrize("value", [0.0, -1.0, float("nan"), float("inf"), True, None])
+def test_invalid_platform_bounds_cannot_enable_fusion(package, key, value):
+    baseline, settings = qualified_settings(package)
+    profile = synthetic_profile()
+    profile["sensor"][key] = value
+    result = configure(baseline, settings, profile, {0, 1})
+    assert result.estimator == baseline
+    assert not result.producer
+    assert key in result.reason
+
+
+@pytest.mark.parametrize("package", ["lunar_sim", "hangar_sim"])
+def test_integer_platform_bounds_are_serialized_as_ros_doubles(package):
+    baseline, settings = qualified_settings(package)
+    profile = synthetic_profile()
+    profile["sensor"]["maximum_linear_velocity"] = 2
+    result = configure(baseline, settings, profile, {0, 1})
+    sensor = result.estimator["state_estimator"]["ros__parameters"]["visual_odometry"]
+    assert sensor["maximum_linear_velocity"] == 2.0
+    assert isinstance(sensor["maximum_linear_velocity"], float)
 
 
 def test_process_bounds_are_inherited_by_child():

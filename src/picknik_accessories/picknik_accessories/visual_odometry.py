@@ -120,6 +120,7 @@ def configure(baseline, settings, profile, available_cpus):
             ("fusion_startup_ms", 60000),
             ("fusion_qualification_ms", 60000),
             ("fusion_maximum_interval_ms", 10000),
+            ("fusion_maximum_silence_ms", 10000),
             ("fusion_maximum_source_age_ms", 10000),
             ("fusion_maximum_inference_ms", 10000),
             ("fusion_recovery_ms", 10000),
@@ -171,9 +172,7 @@ def configure(baseline, settings, profile, available_cpus):
             result.reason = "observational only; manually controlled, no Fuse sensor"
             return result
         if not profile:
-            result.reason = (
-                "unknown measurement profile; managed START remains inactive"
-            )
+            result.reason = "unknown measurement profile; observation may run but Fuse input is absent"
             return result
         sensor = deepcopy(settings["sensor"])
         sensor.update(profile["sensor"])
@@ -199,6 +198,8 @@ def configure(baseline, settings, profile, available_cpus):
             )
         sensor["physical_base_frame"] = physical_frame
         sensor["state_point_in_physical_base"] = [float(value) for value in point]
+        for key in ("maximum_linear_velocity", "maximum_angular_velocity"):
+            sensor[key] = float(_positive(sensor.get(key, 0.0), key))
         expected_dimensions = settings["sensor"]["dimensions"]
         for key in ("exact_extrinsic", "independent_measurement_profile"):
             if sensor.get(key) is not True:

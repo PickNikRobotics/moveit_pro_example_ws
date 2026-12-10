@@ -33,6 +33,7 @@ simulator truth or a deployment IMU independence/calibration claim.
 """
 
 import math
+import os
 from pathlib import Path
 import subprocess
 import time
@@ -45,7 +46,10 @@ from picknik_accessories.visual_odometry import configure, dump_parameters
 
 
 @pytest.mark.parametrize("package", ["lunar_sim", "hangar_sim"])
-def test_conditional_increment_reaches_installed_fuse(package, tmp_path):
+@pytest.mark.parametrize("failure", ["unknown_noise", "stale", "invalid_rotation"])
+def test_conditional_increment_reaches_installed_fuse(
+    package, failure, tmp_path, monkeypatch
+):
     from ament_index_python.packages import (
         get_package_share_directory,
         PackageNotFoundError,
@@ -63,10 +67,9 @@ def test_conditional_increment_reaches_installed_fuse(package, tmp_path):
         )
     import rclpy
     from geometry_msgs.msg import TransformStamped
-    from moveit_pro_nav_msgs.msg import VisualOdometryIncrement
+    from moveit_pro_nav_msgs.msg import VisualOdometryAdmission, VisualOdometryIncrement
     from nav_msgs.msg import Odometry
     from sensor_msgs.msg import Imu
-    from std_msgs.msg import Header
     from tf2_ros import StaticTransformBroadcaster
 
     root = Path(__file__).parents[2] / package / "config"
@@ -85,6 +88,8 @@ def test_conditional_increment_reaches_installed_fuse(package, tmp_path):
             "exact_extrinsic": True,
             "extrinsic_provenance": "conditional CPU fixed mounting fixture",
             "independent_measurement_profile": True,
+            "maximum_linear_velocity": 2.0,
+            "maximum_angular_velocity": 2.0,
             "attitude_topic": "/fixture/independent_gravity",
             "attitude_world_frame": "fixture_gravity",
             "attitude_provenance": "conditional synthetic independently sampled gravity attitude",
@@ -100,7 +105,12 @@ def test_conditional_increment_reaches_installed_fuse(package, tmp_path):
     path = tmp_path / "conditional-fuse.yaml"
     path.write_text(dump_parameters(decision.estimator))
     output = tmp_path / "fuse.log"
-    rclpy.init()
+    domain = int(os.environ.get("ROS_DOMAIN_ID", "161")) + (
+        ("unknown_noise", "stale", "invalid_rotation").index(failure) * 2
+        + ("lunar_sim", "hangar_sim").index(package)
+    )
+    monkeypatch.setenv("ROS_DOMAIN_ID", str(domain))
+    rclpy.init(domain_id=domain)
     node = rclpy.create_node("conditional_vo_fixture")
     parameters = baseline["state_estimator"]["ros__parameters"]
     base = parameters["filtered_publisher"]["base_link_frame_id"]
@@ -117,7 +127,10 @@ def test_conditional_increment_reaches_installed_fuse(package, tmp_path):
     filtered = []
     subscriptions = [
         node.create_subscription(
-            Header, settings["sensor"]["admission_topic"], admitted.append, 10
+            VisualOdometryAdmission,
+            settings["sensor"]["admission_topic"],
+            admitted.append,
+            10,
         ),
         node.create_subscription(Odometry, "/odom_filtered", filtered.append, 100),
     ]
@@ -137,7 +150,8 @@ def test_conditional_increment_reaches_installed_fuse(package, tmp_path):
     mount.transform.rotation.w = 0.5
     broadcaster.sendTransform(mount)
     pending = []
-    capture_ns = []
+    capture_edges = set()
+    invalid_stamps = set()
     with output.open("w") as log:
         process = subprocess.Popen(
             [
@@ -158,7 +172,12 @@ def test_conditional_increment_reaches_installed_fuse(package, tmp_path):
         try:
             start = time.monotonic()
             previous = None
-            while time.monotonic() - start < 12 and not admitted:
+            phase = "qualifying"
+            phase_started = start
+            rejection_cutoff = None
+            filtered_at_rejection = 0
+            recovered = False
+            while time.monotonic() - start < 15 and not recovered:
                 assert process.poll() is None, output.read_text()
                 now = node.get_clock().now()
                 stamp = now.to_msg()
@@ -205,12 +224,14 @@ def test_conditional_increment_reaches_installed_fuse(package, tmp_path):
                     increment.continuity = 0
                     # Construct M^-1 D^-1 M for a pitched full-xyz body increment.
                     # Optical x is -bodyY, so inverse body pitch is +opticalX.
-                    pitch = 0.05
+                    interval = (now.nanoseconds - previous.nanoseconds) / 1e9
+                    pitch = 0.5 * interval
+                    dx, dz = 0.3 * interval, 0.12 * interval
                     cosine, sine = math.cos(pitch), math.sin(pitch)
                     mx = mount.transform.translation.x
                     mz = mount.transform.translation.z
-                    tx = cosine * (mx - 0.03) - sine * (mz - 0.012) - mx
-                    tz = sine * (mx - 0.03) + cosine * (mz - 0.012) - mz
+                    tx = cosine * (mx - dx) - sine * (mz - dz) - mx
+                    tz = sine * (mx - dx) + cosine * (mz - dz) - mz
                     increment.current_from_previous.rotation.w = math.cos(pitch / 2)
                     increment.current_from_previous.rotation.x = math.sin(pitch / 2)
                     increment.current_from_previous.translation.x = 0.0
@@ -232,8 +253,19 @@ def test_conditional_increment_reaches_installed_fuse(package, tmp_path):
                     increment.noise_provenance = profile["observation_noise"][
                         "provenance"
                     ]
+                    if phase == "rejecting":
+                        invalid_stamps.add(now.nanoseconds)
+                        if failure == "unknown_noise":
+                            increment.noise_provenance = ""
+                        elif failure == "stale":
+                            for endpoint in (increment.previous_stamp, increment.stamp):
+                                endpoint.sec -= 2
+                        else:
+                            increment.current_from_previous.rotation.w = 0.0
+                            increment.current_from_previous.rotation.x = 0.0
+                    else:
+                        capture_edges.add((previous.nanoseconds, now.nanoseconds, 0))
                     pending.append((now.nanoseconds, increment))
-                    capture_ns.append(now.nanoseconds)
                     previous = None
                 rclpy.spin_once(node, timeout_sec=0.04)
                 newest = max(
@@ -250,11 +282,41 @@ def test_conditional_increment_reaches_installed_fuse(package, tmp_path):
                 for ns, item in pending:
                     if ns <= newest:
                         increments.publish(item)
-            assert admitted, output.read_text()
-            assert admitted[0].frame_id == "conditional_companion_session"
-            assert (
-                admitted[0].stamp.sec * 10**9 + admitted[0].stamp.nanosec in capture_ns
-            )
+                if phase == "qualifying" and admitted:
+                    phase = "rejecting"
+                    phase_started = time.monotonic()
+                    rejection_cutoff = current
+                    filtered_at_rejection = len(filtered)
+                    pending.clear()
+                    previous = None
+                elif phase == "rejecting":
+                    assert not any(
+                        feedback.stamp.sec * 10**9 + feedback.stamp.nanosec
+                        >= rejection_cutoff
+                        for feedback in admitted
+                    ), "ineligible VO reached optimized graph without any manual control"
+                    if time.monotonic() - phase_started > 1.2:
+                        assert len(invalid_stamps) >= 3
+                        assert len(filtered) > filtered_at_rejection + 5
+                        phase = "recovering"
+                        phase_started = time.monotonic()
+                        pending.clear()
+                        previous = None
+                elif phase == "recovering":
+                    recovered = any(
+                        feedback.stamp.sec * 10**9 + feedback.stamp.nanosec
+                        > max(invalid_stamps)
+                        for feedback in admitted
+                    )
+            assert recovered, output.read_text()
+            for feedback in admitted:
+                assert feedback.session_id == "conditional_companion_session"
+                assert (
+                    feedback.previous_stamp.sec * 10**9
+                    + feedback.previous_stamp.nanosec,
+                    feedback.stamp.sec * 10**9 + feedback.stamp.nanosec,
+                    feedback.continuity,
+                ) in capture_edges
             assert filtered and math.isfinite(filtered[-1].pose.pose.position.x)
         finally:
             stop_process_group(process)

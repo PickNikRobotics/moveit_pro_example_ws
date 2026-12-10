@@ -25,9 +25,11 @@ VO settings file. Rebuild changed packages and restart only your own deployment.
 These are read at launch, not from a measurement terminal after launch.
 
 Malformed settings, an absent characterization file, unsupported provider or unverified resources
-leave the baseline unchanged and log why VO is unavailable. An unknown profile leaves managed
-START inactive; that is a safety result, **not complete positive lunar integration**. Missing models
-are not downloaded and a CUDA request never silently selects CPU.
+leave the baseline unchanged and log why VO is unavailable. An unknown profile adds no Fuse sensor;
+managed Core may still run camera-only observation when its models and resource budget permit it.
+Unknown or invalid uncertainty never produces a fusable increment. This is a safety result,
+**not complete positive lunar integration**. Missing models are not downloaded and a CUDA request
+never silently selects CPU.
 
 ## Resource isolation and bounds
 
@@ -45,11 +47,17 @@ requires `gpu_budget_verified`; establish GPU isolation externally before assert
 settings ship with empty/zero/unverified budgets so no unqualified load begins. Model loading
 cannot be interrupted cooperatively; process isolation remains necessary after a deadline expires.
 
-Startup is bounded to 5000 ms, continuous qualification to 1000 ms, capture interval/source age/
-inference to 200 ms each, and recovery to 500 ms. These are initial bounds, not throughput claims.
-Both capture endpoints must fit the **unchanged** baseline lag and device-specific history.
-Sustained inadequacy latches inference off. Fix the cause and explicitly send START; RESET clears
-tracking history but does not clear this managed latch.
+Startup is bounded to 5000 ms, continuous qualification to 1000 ms, capture interval/steady-clock
+silence/source age/inference to 200 ms each, and recovery to 500 ms. Capture cadence and completion
+silence are separate bounds. These are initial bounds, not throughput claims. Both capture endpoints
+must fit the **unchanged** baseline lag and device-specific history.
+
+No manual START/STOP is needed to exclude failed qualification from Fuse. Producer execution,
+measurement eligibility, graph-confirmed admission and required readiness are separate states.
+Invalid uncertainty, attitude, calibration, provider or source/history never creates a substitute
+constraint. Brief recovery may continue observation while invalid measurements are excluded;
+sustained timing/resource inadequacy latches expensive inference off. Fix the cause and explicitly
+send START to clear that latch; RESET clears tracking history but does not re-enable inference.
 
 ```bash
 ros2 service call /stereo_visual_odometry/control \
@@ -89,8 +97,17 @@ fixed calibration/mounting and independence assumptions. Synthetic tests use 0.0
 Gaussian noise only; that number is deliberately absent from robot settings. Unknown provenance
 must not be filled with a made-up production profile or RANSAC residual-derived covariance.
 
+The sensor also requires positive `maximum_linear_velocity` (m/s) and
+`maximum_angular_velocity` (rad/s) bounds in the profile. Characterize full spatial motion at the
+rigid state point, including terrain tilt, rather than copying a planar command cap or a synthetic
+test value. The adapter serializes these as ROS doubles; shipped zero bounds deliberately leave
+fusion unavailable. Core applies its robust loss to eligible constraints, not to rescue an invalid
+profile or implausible motion.
+
 The producer emits `/stereo_visual_odometry/increment`, not the placeholder-covariance accumulated
-Odometry. Its `/visual_odometry/admitted` feedback is wired to the sensor's same topic. Core retains
+Odometry. Its `/visual_odometry/admitted` feedback uses `moveit_pro_nav_msgs/VisualOdometryAdmission`
+with both original endpoints, session and continuity, not a generic Header heartbeat. Producer and
+sensor use the same feedback topic. Core retains
 original capture endpoints, session identity and disjoint image-pair history; it rejects stale,
 out-of-order, duplicate, retired-session and discontinuous increments. No adapter restamps data,
 publishes odometry twist or adds TF authority.
@@ -130,13 +147,20 @@ Configuration positives use declared synthetic profiles for both existing estima
 Baseline replay uses real installed Fuse with synthetic wheel/IMU messages, no models, GPU or
 simulator. The registered conditional fusion replay drives the companion-generated 2D/3D config
 through real installed Fuse and verifies capture/session admission; the control suite exercises
-START/STATUS/RESET/STOP without model prerequisites. They explicitly skip when the installed Core
+START/STATUS/RESET/STOP without model prerequisites. Public-launch baseline tests cover disabled,
+unconfigured, missing-model and unknown-profile cases without manual VO commands. Conditional
+2D/3D replay exercises valid increments, automatic rejection of unknown noise, stale captures and
+invalid rotation, then valid recovery while wheel/IMU output continues. These synthetic injections
+exercise the installed consumer, not learned inference or a production lunar attitude source.
+They explicitly skip when the installed Core
 predates the managed sensor. A skipped test is not positive qualification. The physical-frame/point
 fixtures cover physical-body camera TF with no estimator-to-body transform; native installed-plugin
 fixtures check analytical point displacement and covariance. Initial runs used a supplied mounting
 artifact later found to link a stale ML dependency. Those results are conditional observations, not
-exact-source compiled validation. A verified clean rebuilt artifact and final candidate must be
-revalidated before claiming the committed interface is qualified. These fixtures do not establish
+exact-source compiled validation. The final immutable Core handoff supersedes that export; its
+navigation binaries were rebuilt at the paired candidate and unchanged ML/messages/dependencies
+were reused with source and binary hash equivalence explicitly recorded. Companion tests against
+that handoff remain CPU conditional evidence, not product-image or live qualification. These fixtures do not establish
 actual simulator source calibration, supported shared-attitude correlation, the current Fuse package
 or learned-feature/deployment performance. Actual image replay needs pinned models, stereo data, capture/calibration and
 characterized uncertainty. Thor/OAK-D access/data and protected real-time qualification have not been verified for
