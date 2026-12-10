@@ -30,6 +30,7 @@
 #include <factory_sim/is_bracket_pick_start_current.hpp>
 #include <factory_sim/is_lookahead_enabled.hpp>
 #include <factory_sim/pad_planning_scene_for_motion.hpp>
+#include <factory_sim/register_point_clouds_from_yaw_seeds.hpp>
 #include <moveit_pro_behavior_interface/shared_resources_node_loader.hpp>
 #include <pluginlib/class_list_macros.hpp>
 
@@ -45,6 +46,8 @@ public:
     moveit_pro::behaviors::registerBehavior<IsBracketPickStartCurrent>(factory, "IsBracketPickStartCurrent");
     moveit_pro::behaviors::registerBehavior<IsLookaheadEnabled>(factory, "IsLookaheadEnabled");
     moveit_pro::behaviors::registerBehavior<GetJointStateFromTopic>(factory, "GetJointStateFromTopic", resources);
+    moveit_pro::behaviors::registerBehavior<RegisterPointCloudsFromYawSeeds>(factory, "RegisterPointCloudsFromYawSeeds",
+                                                                             resources);
   }
 };
 }  // namespace factory_sim

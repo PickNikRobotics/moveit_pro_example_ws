@@ -6,6 +6,12 @@
     _description="Picks the bracket part using vacuum gripper.&#10;The pick and approach poses specific to the bracket part are hardcoded into this subtree."
   >
     <Control ID="Sequence" name="">
+      <!--Report how far the pick got, so a caller can tell a pick that never moved the arm or
+          never added the part from one that did.-->
+      <Action
+        ID="Script"
+        code="pick_moved := false; part_added := false; seal_unknown := false"
+      />
       <SubTree ID="Activate Vacuum" _collapsed="true" />
       <!--The rear solid top face supports the 10 mm-radius suction cup clear of
           the holes and recessed pockets, while improving reach for far-side parts.-->
@@ -156,6 +162,7 @@
         solution_out_1="{approach_solution}"
         solution_out_2="{descent_solution}"
       />
+      <Action ID="Script" code="pick_moved := true" />
       <SubTree
         ID="Execute MTC Solution"
         solution="{approach_solution}"
@@ -232,6 +239,7 @@
           the cup does hold is not left on it outside the planning scene.-->
       <Control ID="Fallback" name="Release the vacuum unless the cup sealed">
         <Control ID="Sequence" name="Check the suction cup seal">
+          <Action ID="Script" code="seal_unknown := true" />
           <Action
             ID="GetJointStateFromTopic"
             topic_name="/suction_cup_state_broadcaster/joint_states"
@@ -251,6 +259,7 @@
             index="0"
             element="{suction_cup_seal}"
           />
+          <Action ID="Script" code="seal_unknown := false" />
           <Action
             ID="ScriptCondition"
             code="suction_cup_seal &gt; 0.5"
@@ -277,6 +286,7 @@
         package_name="factory_sim"
         urdf_file_path="description/simple_bracket_collision_geometry.urdf"
       />
+      <Action ID="Script" code="part_added := true" />
       <Action
         ID="AttachURDF"
         urdf_name="{part_name}"
@@ -306,6 +316,17 @@
       >
         Origin pose of the bracket part urdf.
       </inout_port>
+      <output_port name="pick_moved" default="{pick_moved}" type="bool">
+        True once the arm started the approach, false when the pick failed
+        before moving.
+      </output_port>
+      <output_port name="seal_unknown" default="{seal_unknown}" type="bool">
+        True when the suction cup state could not be read after the stroke, so
+        whether the cup picked up a part is not known.
+      </output_port>
+      <output_port name="part_added" default="{part_added}" type="bool">
+        True once the part was added to the planning scene.
+      </output_port>
     </SubTree>
   </TreeNodesModel>
 </root>
