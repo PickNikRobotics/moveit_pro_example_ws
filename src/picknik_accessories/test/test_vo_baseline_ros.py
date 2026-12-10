@@ -44,12 +44,11 @@ from picknik_accessories.visual_odometry import dump_parameters
 
 
 @pytest.mark.parametrize("package", ["lunar_sim", "hangar_sim"])
-@pytest.mark.parametrize("mode", ["disabled", "optional", "required"])
+@pytest.mark.parametrize("mode", ["disabled", "observational", "optional", "required"])
 @pytest.mark.parametrize("failure", ["unconfigured", "absent_model", "unknown_profile"])
 def test_installed_fuse_moves_without_vo(package, mode, failure, tmp_path, monkeypatch):
     import rclpy
     from diagnostic_msgs.msg import DiagnosticArray
-    from moveit_pro_nav_msgs.msg import VisualOdometryAdmission, VisualOdometryIncrement
     from nav_msgs.msg import Odometry
     from sensor_msgs.msg import Imu
 
@@ -58,6 +57,14 @@ def test_installed_fuse_moves_without_vo(package, mode, failure, tmp_path, monke
     settings = yaml.safe_load((root / "visual_odometry.yaml").read_text())
     settings["mode"] = mode
     if failure != "unconfigured":
+        messages = pytest.importorskip(
+            "moveit_pro_nav_msgs.msg",
+            reason="paired Core messages unavailable; automatic producer path not qualified",
+        )
+        if not hasattr(messages, "VisualOdometryAdmission"):
+            pytest.skip(
+                "paired Core admission message unavailable; automatic producer path not qualified"
+            )
         cpus = sorted(os.sched_getaffinity(0))
         if len(cpus) < 2:
             pytest.skip("bounded producer fixture requires a separate baseline CPU")
@@ -79,8 +86,8 @@ def test_installed_fuse_moves_without_vo(package, mode, failure, tmp_path, monke
         monkeypatch.setenv(f"{package.upper()}_VO_PROFILE", str(profile))
     domain = (
         int(os.environ.get("ROS_DOMAIN_ID", "150"))
-        + ("unconfigured", "absent_model", "unknown_profile").index(failure) * 6
-        + ("disabled", "optional", "required").index(mode) * 2
+        + ("unconfigured", "absent_model", "unknown_profile").index(failure) * 8
+        + ("disabled", "observational", "optional", "required").index(mode) * 2
         + ("lunar_sim", "hangar_sim").index(package)
     )
     monkeypatch.setenv("ROS_DOMAIN_ID", str(domain))
@@ -97,23 +104,28 @@ def test_installed_fuse_moves_without_vo(package, mode, failure, tmp_path, monke
         Odometry, "/odom_filtered", received.append, 100
     )
     admitted, increments, diagnostics = [], [], []
-    vo_subscriptions = [
-        node.create_subscription(
-            VisualOdometryAdmission,
-            settings["sensor"]["admission_topic"],
-            admitted.append,
-            10,
-        ),
-        node.create_subscription(
-            VisualOdometryIncrement, settings["sensor"]["topic"], increments.append, 10
-        ),
-        node.create_subscription(
-            DiagnosticArray,
-            "/stereo_visual_odometry/diagnostics",
-            diagnostics.append,
-            10,
-        ),
-    ]
+    vo_subscriptions = []
+    if failure != "unconfigured":
+        vo_subscriptions = [
+            node.create_subscription(
+                messages.VisualOdometryAdmission,
+                settings["sensor"]["admission_topic"],
+                admitted.append,
+                10,
+            ),
+            node.create_subscription(
+                messages.VisualOdometryIncrement,
+                settings["sensor"]["topic"],
+                increments.append,
+                10,
+            ),
+            node.create_subscription(
+                DiagnosticArray,
+                "/stereo_visual_odometry/diagnostics",
+                diagnostics.append,
+                10,
+            ),
+        ]
     with output.open("w") as log:
         process = subprocess.Popen(
             [
@@ -155,7 +167,9 @@ def test_installed_fuse_moves_without_vo(package, mode, failure, tmp_path, monke
                 wheels.publish(wheel)
                 imus.publish(imu)
                 rclpy.spin_once(node, timeout_sec=0.02)
-                needs_diagnostic = mode != "disabled" and failure != "unconfigured"
+                needs_diagnostic = (
+                    mode in ("optional", "required") and failure != "unconfigured"
+                )
                 automatic_failure = any(
                     status.name == "visual_odometry_fusion"
                     and {value.key: value.value for value in status.values}.get(
@@ -173,11 +187,13 @@ def test_installed_fuse_moves_without_vo(package, mode, failure, tmp_path, monke
                     break
             assert len(received) >= 10, output.read_text()
             x = received[-1].pose.pose.position.x
-            assert math.isfinite(x) and x > 0.3, (x, output.read_text())
+            assert math.isfinite(x)
+            assert x > 0.3, (x, output.read_text())
             assert received[-1].header.stamp.sec > 0
             assert received[-1].child_frame_id == base
-            assert not admitted and not increments
-            if mode != "disabled" and failure != "unconfigured":
+            assert not admitted
+            assert not increments
+            if mode in ("optional", "required") and failure != "unconfigured":
                 statuses = [
                     status
                     for array in diagnostics
@@ -193,9 +209,11 @@ def test_installed_fuse_moves_without_vo(package, mode, failure, tmp_path, monke
                     == str(mode == "optional").lower()
                 )
         finally:
-            stop_process_group(process)
-            for vo_subscription in vo_subscriptions:
-                node.destroy_subscription(vo_subscription)
-            node.destroy_subscription(subscription)
-            node.destroy_node()
-            rclpy.shutdown()
+            try:
+                stop_process_group(process)
+            finally:
+                for vo_subscription in vo_subscriptions:
+                    node.destroy_subscription(vo_subscription)
+                node.destroy_subscription(subscription)
+                node.destroy_node()
+                rclpy.shutdown()

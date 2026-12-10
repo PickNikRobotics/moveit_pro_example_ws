@@ -8,7 +8,9 @@ for model ABI, covariance assumptions, services and admission policy. No models 
 
 ## Select a mode
 
-Each package installs `config/visual_odometry.yaml`. The default is `disabled`.
+Each package installs `config/visual_odometry.yaml`. The default is `disabled`. Fusion requires a
+Core release/image that includes the managed `VisualOdometry` plugin and `VisualOdometryAdmission`
+interface; older images fall back to baseline-only estimation. Rendering alone never selects inference.
 
 | Mode | Inference and estimation |
 | --- | --- |
@@ -22,7 +24,11 @@ inference. Configure the model manifest, `device`, camera topics, process limits
 VO settings file. Rebuild changed packages and restart only your own deployment. Runtime-environment
 `LUNAR_SIM_VO_SETTINGS`/`HANGAR_SIM_VO_SETTINGS` can select an absolute settings-file path;
 `LUNAR_SIM_VO_PROFILE`/`HANGAR_SIM_VO_PROFILE` select an operator-supplied characterization file.
-These are read at launch, not from a measurement terminal after launch.
+These are read at launch, not from a measurement terminal after launch. Lunar's `LUNAR_SIM_ENABLE_VO`
+still controls rendering only. Non-disabled mode without rendered stereo has no camera measurements.
+Hangar launches optional/required inference only with `use_fuse=true`; observational mode is independent
+of that switch. A missing profile file disables VO setup, while an unset profile permits camera-only
+observation without a Fuse sensor.
 
 Malformed settings, an absent characterization file, unsupported provider or unverified resources
 leave the baseline unchanged and log why VO is unavailable. An unknown profile adds no Fuse sensor;
@@ -33,7 +39,8 @@ never silently selects CPU.
 
 ## Resource isolation and bounds
 
-Select explicit Linux CPU IDs in `isolation.cpu_affinity` (comma-separated, no ranges). They must
+Select explicit Linux CPU IDs in `isolation.cpu_affinity` as a quoted comma-separated string
+(e.g. `"2,3"`, no ranges). They must
 be available and leave at least one CPU for the estimator. The adapter pins the estimator to the
 complement and applies the VO process's affinity and `RLIMIT_AS` before invoking Core launch.
 The limit is inherited by model loading and the multithreaded component container. Set a positive
@@ -42,7 +49,8 @@ the hard address-space bound. These are different quantities: GPU/runtime addres
 may greatly exceed RSS. Measure limits for the actual provider rather than copying a CPU fixture.
 
 `resource_budget_verified` is an operator assertion that total CPU/memory allocation leaves the
-robot-control baseline protected. The helper does not allocate memory or GPU capacity. CUDA also
+robot-control baseline protected. The helper pins only Fuse, not controllers, Nav2 or MuJoCo, and does not allocate memory or GPU
+capacity. Account for those other processes and simulator real-time factor when characterizing a budget. CUDA also
 requires `gpu_budget_verified`; establish GPU isolation externally before asserting it. The
 settings ship with empty/zero/unverified budgets so no unqualified load begins. Model loading
 cannot be interrupted cooperatively; process isolation remains necessary after a deadline expires.
@@ -50,7 +58,10 @@ cannot be interrupted cooperatively; process isolation remains necessary after a
 Startup is bounded to 5000 ms, continuous qualification to 1000 ms, capture interval/steady-clock
 silence/source age/inference to 200 ms each, and recovery to 500 ms. Capture cadence and completion
 silence are separate bounds. These are initial bounds, not throughput claims. Both capture endpoints
-must fit the **unchanged** baseline lag and device-specific history.
+must fit the **unchanged** baseline lag and device-specific history. The startup trial includes model
+loading and camera/Fuse availability; a cold start that exceeds it fails closed and latches off.
+Ensure stereo and baseline history are ready within the configured budget. There is no unbounded
+readiness wait or silent automatic retry after that latch.
 
 No manual START/STOP is needed to exclude failed qualification from Fuse. Producer execution,
 measurement eligibility, graph-confirmed admission and required readiness are separate states.
@@ -87,8 +98,10 @@ before projection. The lunar settings use `chassis_link` and `[0, 0, -0.13597]`,
 footprint point. That point is not instantaneous terrain contact or a vertical ground projection on a
 slope. Hangar uses `ridgeback_base_link` and a zero offset. These are model geometry settings, not
 hardware-calibration or independent-attitude qualification; `exact_extrinsic` remains false by default.
-A characterized profile must include the physical frame, state point and mounting uncertainty
-assumptions. No estimator-to-physics TF is required by this interface.
+The robot settings own the physical frame and state point; a profile may repeat but not change
+that wiring. Keep characterization notes outside the `sensor` ROS mapping; only supported parameter
+keys are accepted. `extrinsic_provenance` identifies the fixed/exact mounting assumption required
+by this interface, not a supported uncertain-extrinsic covariance input. No estimator-to-physics TF is required.
 
 An external profile has `observation_noise.stddev_px` and `observation_noise.provenance`, plus a
 `sensor` mapping containing `exact_extrinsic`, `extrinsic_provenance` and
@@ -102,7 +115,9 @@ The sensor also requires positive `maximum_linear_velocity` (m/s) and
 rigid state point, including terrain tilt, rather than copying a planar command cap or a synthetic
 test value. The adapter serializes these as ROS doubles; shipped zero bounds deliberately leave
 fusion unavailable. Core applies its robust loss to eligible constraints, not to rescue an invalid
-profile or implausible motion.
+profile or implausible motion. The angular bound times `fusion_maximum_interval_ms / 1000` must be
+below π; otherwise even a valid edge is rotationally ambiguous. An optional positive
+`robust_loss_scale` sets Core's Huber-loss scale; it does not replace characterization.
 
 The producer emits `/stereo_visual_odometry/increment`, not the placeholder-covariance accumulated
 Odometry. Its `/visual_odometry/admitted` feedback uses `moveit_pro_nav_msgs/VisualOdometryAdmission`
@@ -154,13 +169,11 @@ invalid rotation, then valid recovery while wheel/IMU output continues. These sy
 exercise the installed consumer, not learned inference or a production lunar attitude source.
 They explicitly skip when the installed Core
 predates the managed sensor. A skipped test is not positive qualification. The physical-frame/point
-fixtures cover physical-body camera TF with no estimator-to-body transform; native installed-plugin
-fixtures check analytical point displacement and covariance. Initial runs used a supplied mounting
-artifact later found to link a stale ML dependency. Those results are conditional observations, not
-exact-source compiled validation. The final immutable Core handoff supersedes that export; its
-navigation binaries were rebuilt at the paired candidate and unchanged ML/messages/dependencies
-were reused with source and binary hash equivalence explicitly recorded. Companion tests against
-that handoff remain CPU conditional evidence, not product-image or live qualification. These fixtures do not establish
+fixtures cover physical-body camera TF with no estimator-to-body transform. Core's own
+`moveit_pro_nav_ros` fixtures, not registered by this workspace, check analytical point displacement
+and covariance. Injected increment covariance is a
+separate synthetic consumer fixture, not a covariance derived from learned-feature pixel noise.
+These tests provide conditional CPU evidence, not product-image or live qualification. They do not establish
 actual simulator source calibration, supported shared-attitude correlation, the current Fuse package
 or learned-feature/deployment performance. Actual image replay needs pinned models, stereo data, capture/calibration and
 characterized uncertainty. Thor/OAK-D access/data and protected real-time qualification have not been verified for

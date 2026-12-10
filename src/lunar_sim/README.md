@@ -489,7 +489,8 @@ A GPU-enabled MoveIt Pro Runtime is a container with the CUDA inference librarie
 **Minimum performant GPU and VRAM for this Objective: not established.** A Thor run completed the
 full Objective with CUDA ALIKED/LightGlue at about 4.5 Hz and met the trajectory, coverage, gap,
 lifecycle, and cancellation gates. That result qualifies the tested configuration; it does not set
-a product throughput minimum or qualify an RTX 3050. Follow-up: evaluate the previously benchmarked
+a product throughput minimum or qualify an RTX 3050. It predates this bounded-process adapter and
+has not been remeasured against it. Follow-up: evaluate the previously benchmarked
 TensorRT FP32/TF32 ALIKED path in the native runtime, rechecking accuracy and lifecycle.
 
 VO models are **not included or downloaded by this public workspace**. Obtain an authorized
@@ -500,8 +501,11 @@ Do not add the private model repository as a workspace submodule.
 Set `enable_vo: true` in `config/config.yaml` to render stereo. Select `observational`
 in [`config/visual_odometry.yaml`](config/visual_odometry.yaml) and configure its bundle,
 provider and verified process bounds for the manually controlled observer. Rebuild the changed
-packages before restarting your own Runtime. The old `vo_device`/`vo_bundle_manifest` xacro
-parameters and their environment overrides are replaced by this settings file.
+packages before restarting your own Runtime. This replaces `vo_device`, `vo_bundle_manifest`,
+`LUNAR_SIM_VO_DEVICE` and `LUNAR_SIM_VO_BUNDLE_MANIFEST`; migrate them to `runtime.device` and
+`runtime.bundle_manifest` in this settings file. `LUNAR_SIM_ENABLE_VO` still overrides stereo
+rendering when the description is expanded, but never selects inference. Runtime-environment
+`LUNAR_SIM_VO_SETTINGS` and `LUNAR_SIM_VO_PROFILE` select settings/characterization files at launch.
 
 The shared adapter launches Core's installed `stereo_visual_odometry.launch.py` in a separate,
 CPU-affinity/address-space-bounded process. Observational mode sets `autostart=false`; malformed
@@ -545,8 +549,10 @@ Record host load and simulator real-time factor beside a qualification result: C
 is not evidence of live throughput. Keep `use_sim_time` false for live runs because this simulator
 publishes no `/clock`.
 
-This flow is map-independent. `map -> odom` and the existing fuse/Nav2 chain are unchanged; VO is
-not fed into fuse, does not own a TF edge, and does not require a SLAM map or AMCL.
+This observational flow is map-independent: VO is not fed into Fuse, owns no TF edge, and requires
+no SLAM map or AMCL. Optional/required modes can add a conditional incremental Fuse sensor only
+with a characterized profile; see [managed Fuse setup](docs/visual_odometry.md). The shipped lunar
+settings do not supply a qualified independent terrain-attitude source.
 
 ## Roadmap
 

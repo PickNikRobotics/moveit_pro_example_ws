@@ -38,7 +38,7 @@ from vo_test_process import stop_process_group
 from picknik_accessories.visual_odometry import dump_parameters
 
 
-@pytest.mark.parametrize("mode", ["disabled", "optional", "required"])
+@pytest.mark.parametrize("mode", ["disabled", "observational", "optional", "required"])
 def test_managed_control_without_models(mode, tmp_path, monkeypatch):
     from ament_index_python.packages import (
         get_package_share_directory,
@@ -60,7 +60,7 @@ def test_managed_control_without_models(mode, tmp_path, monkeypatch):
         "stereo_visual_odometry": {
             "ros__parameters": {
                 "fusion_mode": mode,
-                "autostart": mode != "disabled",
+                "autostart": mode in ("optional", "required"),
                 "bundle_manifest": str(tmp_path / "absent-manifest.yaml"),
                 "device": "cpu",
                 "observation_noise_stddev_px": 0.0,
@@ -76,6 +76,7 @@ def test_managed_control_without_models(mode, tmp_path, monkeypatch):
     # A fresh domain per mode avoids discovery of a just-retired service participant.
     domain = int(os.environ.get("ROS_DOMAIN_ID", "170")) + (
         "disabled",
+        "observational",
         "optional",
         "required",
     ).index(mode)
@@ -127,6 +128,8 @@ def test_managed_control_without_models(mode, tmp_path, monkeypatch):
             assert retry.runtime_state != retry.RUNNING
             assert call(3).success
         finally:
-            stop_process_group(process)
-            node.destroy_node()
-            rclpy.shutdown()
+            try:
+                stop_process_group(process)
+            finally:
+                node.destroy_node()
+                rclpy.shutdown()

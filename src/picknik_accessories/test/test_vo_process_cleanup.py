@@ -69,3 +69,46 @@ def test_wrapper_exit_does_not_prove_its_child_stopped(tmp_path):
         assert not live_group_members(process.pid)
     finally:
         stop_process_group(process)
+
+
+def test_production_wrapper_reaps_blocked_nested_child(tmp_path):
+    from pathlib import Path
+
+    wrapper = Path(__file__).parents[1] / "picknik_accessories/vo_process.py"
+    child_pid = tmp_path / "nested.pid"
+    nested = tmp_path / "nested.py"
+    nested.write_text(
+        "import os,signal,sys,time\n"
+        "if os.fork()==0:\n"
+        " signal.signal(signal.SIGINT,signal.SIG_IGN)\n"
+        " signal.signal(signal.SIGTERM,signal.SIG_IGN)\n"
+        " open(sys.argv[1],'w').write(str(os.getpid()))\n"
+        " while True: time.sleep(0.01)\n"
+        "else:\n"
+        " while True: time.sleep(0.01)\n"
+    )
+    process = subprocess.Popen(
+        [
+            sys.executable,
+            str(wrapper),
+            str(min(os.sched_getaffinity(0))),
+            "128",
+            sys.executable,
+            str(nested),
+            str(child_pid),
+        ],
+        start_new_session=True,
+    )
+    try:
+        deadline = time.monotonic() + 3
+        while not child_pid.exists() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert child_pid.exists()
+        child = int(child_pid.read_text())
+        process.send_signal(signal.SIGINT)
+        assert process.wait(timeout=4) == 0
+        assert not Path(
+            f"/proc/{child}"
+        ).exists(), "production wrapper left a live or unreaped child"
+    finally:
+        stop_process_group(process)

@@ -174,9 +174,9 @@ def test_conditional_increment_reaches_installed_fuse(
             previous = None
             phase = "qualifying"
             phase_started = start
-            rejection_cutoff = None
             filtered_at_rejection = 0
             recovered = False
+            recovery_start_ns = None
             while time.monotonic() - start < 15 and not recovered:
                 assert process.poll() is None, output.read_text()
                 now = node.get_clock().now()
@@ -254,7 +254,6 @@ def test_conditional_increment_reaches_installed_fuse(
                         "provenance"
                     ]
                     if phase == "rejecting":
-                        invalid_stamps.add(now.nanoseconds)
                         if failure == "unknown_noise":
                             increment.noise_provenance = ""
                         elif failure == "stale":
@@ -263,6 +262,9 @@ def test_conditional_increment_reaches_installed_fuse(
                         else:
                             increment.current_from_previous.rotation.w = 0.0
                             increment.current_from_previous.rotation.x = 0.0
+                        invalid_stamps.add(
+                            increment.stamp.sec * 10**9 + increment.stamp.nanosec
+                        )
                     else:
                         capture_edges.add((previous.nanoseconds, now.nanoseconds, 0))
                     pending.append((now.nanoseconds, increment))
@@ -285,27 +287,26 @@ def test_conditional_increment_reaches_installed_fuse(
                 if phase == "qualifying" and admitted:
                     phase = "rejecting"
                     phase_started = time.monotonic()
-                    rejection_cutoff = current
                     filtered_at_rejection = len(filtered)
                     pending.clear()
                     previous = None
                 elif phase == "rejecting":
                     assert not any(
                         feedback.stamp.sec * 10**9 + feedback.stamp.nanosec
-                        >= rejection_cutoff
+                        in invalid_stamps
                         for feedback in admitted
                     ), "ineligible VO reached optimized graph without any manual control"
                     if time.monotonic() - phase_started > 1.2:
                         assert len(invalid_stamps) >= 3
                         assert len(filtered) > filtered_at_rejection + 5
                         phase = "recovering"
-                        phase_started = time.monotonic()
+                        recovery_start_ns = current
                         pending.clear()
                         previous = None
                 elif phase == "recovering":
                     recovered = any(
                         feedback.stamp.sec * 10**9 + feedback.stamp.nanosec
-                        > max(invalid_stamps)
+                        > recovery_start_ns
                         for feedback in admitted
                     )
             assert recovered, output.read_text()
@@ -317,10 +318,13 @@ def test_conditional_increment_reaches_installed_fuse(
                     feedback.stamp.sec * 10**9 + feedback.stamp.nanosec,
                     feedback.continuity,
                 ) in capture_edges
-            assert filtered and math.isfinite(filtered[-1].pose.pose.position.x)
+            assert filtered
+            assert math.isfinite(filtered[-1].pose.pose.position.x)
         finally:
-            stop_process_group(process)
-            for subscription in subscriptions:
-                node.destroy_subscription(subscription)
-            node.destroy_node()
-            rclpy.shutdown()
+            try:
+                stop_process_group(process)
+            finally:
+                for subscription in subscriptions:
+                    node.destroy_subscription(subscription)
+                node.destroy_node()
+                rclpy.shutdown()

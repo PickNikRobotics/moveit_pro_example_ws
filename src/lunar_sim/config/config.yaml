@@ -33,7 +33,7 @@ hardware:
       - mujoco_model: "description/husky_scene.xml"
       - mujoco_viewer: false  # set to true locally to open the MuJoCo viewer window
       - mujoco_keyframe: "default"  # the MoveIt Pro UI's built-in "Reset Simulation" control needs this
-      # Publishes stereo and evaluation-only truth; inference mode lives in config/visual_odometry.yaml.
+      # Publishes stereo and evaluation-only truth; rebuild after changing. Inference mode lives in config/visual_odometry.yaml.
       - enable_vo: false
       # Map -> odom source; with neither, a static identity and nothing corrects odometry drift. Restart the Runtime after changing.
       - slam: false  # true runs slam_toolbox at launch with no localization; leave false and use the Build Map Objective

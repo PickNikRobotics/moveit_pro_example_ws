@@ -74,7 +74,9 @@ def test_disabled_creates_only_baseline_estimator(package):
     with patch(
         "ament_index_python.packages.get_package_share_directory",
         return_value=str(ROOT / package),
-    ), patch("launch_ros.actions.Node", wraps=Node) as constructor:
+    ), patch(
+        "moveit_studio_utils_py.launch_common.NodeWithAnsiLogging", wraps=Node
+    ) as constructor:
         actions = launch_estimator(context, package=package)
     params_path = Path(constructor.call_args.kwargs["parameters"][0])
     baseline = yaml.safe_load((ROOT / package / "config/fuse/fuse.yaml").read_text())
@@ -251,7 +253,7 @@ def test_observer_is_independent_of_fuse_prerequisites(
     ), patch(
         "os.sched_getaffinity", return_value={0, 1}
     ), patch(
-        "launch_ros.actions.Node", wraps=Node
+        "moveit_studio_utils_py.launch_common.NodeWithAnsiLogging", wraps=Node
     ) as constructor:
         actions = launch_estimator(
             context,
@@ -284,3 +286,97 @@ def test_observer_is_independent_of_fuse_prerequisites(
         ]
         assert runtime["fusion_mode"] == mode
         assert runtime["autostart"] is (mode != "observational")
+
+
+@pytest.mark.parametrize("package", ["lunar_sim", "hangar_sim"])
+def test_parameter_file_failure_uses_installed_baseline(package):
+    context = LaunchContext()
+    context.launch_configurations.update(use_sim_time="false", use_respawn="false")
+    with patch(
+        "ament_index_python.packages.get_package_share_directory",
+        return_value=str(ROOT / package),
+    ), patch(
+        "picknik_accessories.visual_odometry._parameter_file",
+        side_effect=OSError("fixture disk full"),
+    ), patch(
+        "moveit_studio_utils_py.launch_common.NodeWithAnsiLogging", wraps=Node
+    ) as constructor:
+        actions = launch_estimator(context, package=package)
+    assert constructor.call_args.kwargs["parameters"][0] == str(
+        ROOT / package / "config/fuse/fuse.yaml"
+    )
+    assert any(isinstance(action, Node) for action in actions)
+    assert not any(
+        isinstance(action, ExecuteProcess) and not isinstance(action, Node)
+        for action in actions
+    )
+
+
+@pytest.mark.parametrize("package", ["lunar_sim", "hangar_sim"])
+def test_baseline_dump_preserves_real_rcl_parameter_types(package, tmp_path):
+    import rclpy
+    from rclpy.context import Context
+    from picknik_accessories.visual_odometry import dump_parameters
+
+    baseline = yaml.safe_load((ROOT / package / "config/fuse/fuse.yaml").read_text())
+    params = baseline["state_estimator"]["ros__parameters"]
+    shared = ["x", "y"]
+    params["alias_first"] = shared
+    params["alias_second"] = shared
+    path = tmp_path / "rcl.yaml"
+    path.write_text(dump_parameters(baseline))
+    context = Context()
+    rclpy.init(args=["--ros-args", "--params-file", str(path)], context=context)
+    node = None
+    try:
+        node = rclpy.create_node(
+            "state_estimator",
+            context=context,
+            automatically_declare_parameters_from_overrides=True,
+        )
+
+        def leaves(mapping, prefix=""):
+            for key, value in mapping.items():
+                name = prefix + key
+                if isinstance(value, dict):
+                    yield from leaves(value, name + ".")
+                else:
+                    yield name, value
+
+        for name, value in leaves(params):
+            actual = node.get_parameter(name).value
+            assert actual == value, name
+            assert type(actual) is type(value), name
+    finally:
+        if node is not None:
+            node.destroy_node()
+        context.shutdown()
+
+
+def test_missing_taskset_cannot_remove_baseline(tmp_path, monkeypatch):
+    from test_visual_odometry import qualified_settings
+
+    baseline, settings = qualified_settings("lunar_sim")
+    path = tmp_path / "settings.yaml"
+    path.write_text(yaml.safe_dump(settings))
+    monkeypatch.setenv("LUNAR_SIM_VO_SETTINGS", str(path))
+    context = LaunchContext()
+    context.launch_configurations.update(use_sim_time="false", use_respawn="false")
+    with patch(
+        "ament_index_python.packages.get_package_share_directory",
+        return_value=str(ROOT / "lunar_sim"),
+    ), patch("os.sched_getaffinity", return_value={0, 1}), patch(
+        "shutil.which", return_value=None
+    ), patch(
+        "moveit_studio_utils_py.launch_common.NodeWithAnsiLogging", wraps=Node
+    ) as constructor:
+        actions = launch_estimator(context, package="lunar_sim")
+    assert (
+        yaml.safe_load(Path(constructor.call_args.kwargs["parameters"][0]).read_text())
+        == baseline
+    )
+    assert constructor.call_args.kwargs["prefix"] == []
+    assert not any(
+        isinstance(action, ExecuteProcess) and not isinstance(action, Node)
+        for action in actions
+    )
