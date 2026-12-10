@@ -166,9 +166,11 @@ public:
   {
     scenario.now.sec = 100;
     scenario.now.nanosec = 500;
-    for (const auto* name : { "CoreBehaviorsLoader", "VisionBehaviorsLoader", "ConverterBehaviorsLoader" })
+    for (const auto* name :
+         { "moveit_pro::behaviors::CoreBehaviorsLoader", "moveit_pro::behaviors::VisionBehaviorsLoader",
+           "moveit_pro::converter_behavior::ConverterBehaviorsLoader" })
     {
-      plugins_.push_back(loader_.createSharedInstance(std::string("moveit_pro::behaviors::") + name));
+      plugins_.push_back(loader_.createSharedInstance(name));
       plugins_.back()->registerBehaviors(factory_, context_);
     }
     setClock();

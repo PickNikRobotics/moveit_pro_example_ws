@@ -151,7 +151,7 @@ def test_behavior_loaders_include_rebot_and_mujoco(config):
         "moveit_pro::behaviors::CoreBehaviorsLoader",
         "moveit_pro::behaviors::MTCCoreBehaviorsLoader",
         "moveit_pro::behaviors::VisionBehaviorsLoader",
-        "moveit_pro::behaviors::ConverterBehaviorsLoader",
+        "moveit_pro::converter_behavior::ConverterBehaviorsLoader",
         "moveit_pro::behaviors::MujocoBehaviorsLoader",
     ]
 
