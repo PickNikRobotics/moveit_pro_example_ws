@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root BTCPP_format="4" main_tree_to_execute="Check Bracket Part Held Subtree">
+  <!--//////////-->
+  <BehaviorTree
+    ID="Check Bracket Part Held Subtree"
+    _description="Succeeds when the suction cup carries a bracket: after a short straight lift the wrist reads the bracket's weight. Vacuum Pick Bracket Part Subtree has already checked the seal; this catches a part that sealed but did not come up. Fails on a mispick, leaving the arm at the lifted pose."
+  >
+    <Control ID="Sequence">
+      <!--Weight: lift 60 mm straight up along tool0, then the wrist must read more than the 4 N
+          threshold, about half a bracket's 9.5 N; an empty cup reads about 1 N.-->
+      <Action
+        ID="CreatePoseStamped"
+        reference_frame="tool0"
+        position_xyz="0;0;-0.06"
+        pose_stamped="{lift_target_pose}"
+      />
+      <Action ID="ResetVector" vector="{lift_path}" />
+      <Action
+        ID="PushBackVector"
+        input_vector="{lift_path}"
+        element="{lift_target_pose}"
+        output_vector="{lift_path}"
+      />
+      <Action
+        ID="PlanCartesianPath"
+        path="{lift_path}"
+        planning_group_name="manipulator"
+        tip_links="tool0"
+        joint_trajectory_msg="{lift_trajectory}"
+        debug_solution="{lift_debug_solution}"
+        trajectory_timing="[{mode: time_optimal, velocity_scale_factor: 0.2, acceleration_scale_factor: 0.2}]"
+        name="Plan a straight lift"
+      />
+      <Action
+        ID="GetCurrentPlanningScene"
+        planning_scene_msg="{lift_planning_scene}"
+      />
+      <Action
+        ID="ValidateTrajectory"
+        joint_trajectory_msg="{lift_trajectory}"
+        planning_group_name="manipulator"
+        planning_scene_msg="{lift_planning_scene}"
+        debug_solution="{lift_debug_solution}"
+        name="Check the lift for collisions"
+      />
+      <Action
+        ID="ExecuteTrajectory"
+        execution_pipeline="jtac"
+        controller_action_name="/joint_trajectory_admittance_controller/follow_joint_trajectory"
+        joint_trajectory_msg="{lift_trajectory}"
+        name="Lift the part"
+      />
+      <Action ID="WaitForDuration" delay_duration="0.3" />
+      <Decorator ID="Timeout" msec="1000">
+        <Action
+          ID="ForceExceedsThreshold"
+          force_threshold="4.0"
+          minimum_consecutive_wrench_values="20"
+          name="The wrist reads the bracket's weight"
+        />
+      </Decorator>
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Check Bracket Part Held Subtree">
+      <MetadataFields>
+        <Metadata runnable="false" />
+        <Metadata subcategory="Grasping" />
+      </MetadataFields>
+    </SubTree>
+  </TreeNodesModel>
+</root>

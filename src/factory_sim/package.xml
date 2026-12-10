@@ -20,6 +20,10 @@
   <depend>moveit_mtc_msgs</depend>
   <depend>moveit_core_msgs</depend>
   <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>tf2_eigen</depend>
+  <depend>pcl_conversions</depend>
+  <depend>libpcl-all-dev</depend>
   <depend>behaviortree_cpp_picknik</depend>
   <exec_depend>admittance_controller</exec_depend>
   <exec_depend>moveit_occupancy_map</exec_depend>
