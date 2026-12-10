@@ -188,7 +188,6 @@ class BaseTwistToPlanar(Node):
         axes = ("x", "y", "z", "rx", "ry", "rz")
         selected = tuple(getattr(msg.velocity_controlled_axes, axis) for axis in axes)
         rotation = msg.control_frame_offset.rotation
-        legacy_rotation = msg.control_frame.rotation
         wrench = (
             msg.wrench.force.x,
             msg.wrench.force.y,
@@ -209,18 +208,11 @@ class BaseTwistToPlanar(Node):
             or any(
                 value != 0.0
                 for value in (
-                    legacy_rotation.x,
-                    legacy_rotation.y,
-                    legacy_rotation.z,
                     msg.control_frame_offset.translation.x,
                     msg.control_frame_offset.translation.y,
                     msg.control_frame_offset.translation.z,
-                    msg.control_frame.translation.x,
-                    msg.control_frame.translation.y,
-                    msg.control_frame.translation.z,
                 )
             )
-            or legacy_rotation.w not in (0.0, 1.0)
         ):
             self._twist = None
             self.get_logger().error(
