@@ -34,18 +34,34 @@
         allow_collision="true"
         task="{mtc_task}"
       />
+      <Action ID="ResetPoseStampedVector" vector="{drop_pose_ik_targets}" />
       <Action
-        ID="SetupMTCPlanToPose"
+        ID="PushBackVector"
+        input_vector="{drop_pose_ik_targets}"
+        element="{drop_pose}"
+        output_vector="{drop_pose_ik_targets}"
+      />
+      <Action
+        ID="SetupMTCConnectWithProRRT"
         acceleration_scale_factor="0.5"
-        ik_frame="tool0"
         collision_check_params="[{override_scene_link_padding: true, link_padding: 0.01}]"
         max_iterations="5000"
-        monitored_stage="current state"
         planning_group_name="manipulator"
-        target_pose="{drop_pose}"
         task="{mtc_task}"
         trajectory_sampling_rate="100"
         velocity_scale_factor="1.000000"
+      />
+      <Action
+        ID="SetupMTCBatchPoseIK"
+        task="{mtc_task}"
+        target_poses="{drop_pose_ik_targets}"
+        monitored_stage="current state"
+        ik_group="manipulator"
+        end_effector_link="tool0"
+        end_effector_group=""
+        ik_timeout_s="1.0"
+        max_ik_solutions="8"
+        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.01}]"
       />
       <Action ID="PlanMTCTask" solution="{mtc_solution}" task="{mtc_task}" />
       <SubTree

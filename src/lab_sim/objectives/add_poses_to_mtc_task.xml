@@ -29,16 +29,34 @@
           />
           <Action ID="Script" code="pose_ctr += 1" />
           <Action
-            ID="SetupMTCPlanToPose"
-            ik_frame="{ik_frame}"
+            ID="ResetPoseStampedVector"
+            vector="{target_pose_ik_targets}"
+          />
+          <Action
+            ID="PushBackVector"
+            input_vector="{target_pose_ik_targets}"
+            element="{target_pose}"
+            output_vector="{target_pose_ik_targets}"
+          />
+          <Action
+            ID="SetupMTCConnectWithProRRT"
             planning_group_name="{planning_group_name}"
-            target_pose="{target_pose}"
             task="{mtc_task}"
             acceleration_scale_factor="1.000000"
             max_iterations="5000"
-            monitored_stage="current state"
             trajectory_sampling_rate="100"
             velocity_scale_factor="1.000000"
+          />
+          <Action
+            ID="SetupMTCBatchPoseIK"
+            task="{mtc_task}"
+            target_poses="{target_pose_ik_targets}"
+            monitored_stage="current state"
+            ik_group="{planning_group_name}"
+            end_effector_link="{ik_frame}"
+            end_effector_group=""
+            ik_timeout_s="1.0"
+            max_ik_solutions="8"
           />
         </Control>
       </Decorator>

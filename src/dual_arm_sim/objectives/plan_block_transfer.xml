@@ -103,17 +103,34 @@
         />
         <Action ID="SetupMTCCurrentState" task="{mtc_task}" />
         <Action
-          ID="SetupMTCPlanToPose"
+          ID="ResetPoseStampedVector"
+          vector="{approach_in_odom_ik_targets}"
+        />
+        <Action
+          ID="PushBackVector"
+          input_vector="{approach_in_odom_ik_targets}"
+          element="{approach_in_odom}"
+          output_vector="{approach_in_odom_ik_targets}"
+        />
+        <Action
+          ID="SetupMTCConnectWithProRRT"
           planning_group_name="{planning_group}"
-          ik_frame="{hand_frame}"
-          target_pose="{approach_in_odom}"
-          monitored_stage="current state"
-          max_ik_solutions="64"
           max_iterations="5000"
           trajectory_sampling_rate="100"
           velocity_scale_factor="1"
           acceleration_scale_factor="1"
           task="{mtc_task}"
+        />
+        <Action
+          ID="SetupMTCBatchPoseIK"
+          task="{mtc_task}"
+          target_poses="{approach_in_odom_ik_targets}"
+          monitored_stage="current state"
+          ik_group="{planning_group}"
+          end_effector_link="{hand_frame}"
+          end_effector_group=""
+          ik_timeout_s="1.0"
+          max_ik_solutions="64"
         />
         <Action
           ID="SetupMTCMoveAlongFrameAxis"
