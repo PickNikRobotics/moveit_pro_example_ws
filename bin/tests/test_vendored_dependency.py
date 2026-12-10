@@ -878,9 +878,11 @@ def test_secret_bearing_jobs_wait_for_review_of_refresh_drafts() -> None:
 
 
 def test_review_workflow_never_runs_pr_code() -> None:
-    """pull_request_target holds secrets, so it must only touch refs."""
+    """The review workflow holds App secrets, so it must only touch refs."""
     workflow = (WORKFLOWS / "vendored-refresh-ready.yaml").read_text(encoding="utf-8")
-    assert "  pull_request_target:\n    types: [ready_for_review]\n" in workflow
+    # GitHub blocks pull_request_target on public repositories by default.
+    assert "  pull_request:\n    types: [ready_for_review]\n" in workflow
+    assert "pull_request_target:" not in workflow
     assert "permissions: {}\n" in workflow
     assert "actions/checkout" not in workflow
     guard = job_if(
