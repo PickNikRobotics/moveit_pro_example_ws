@@ -357,10 +357,11 @@ def generate_launch_description():
         executable="base_twist_to_planar.py",
         name="base_twist_to_planar",
         parameters=[
+            os.path.join(share, "config", "base_command_arbitration.yaml"),
             {
                 "max_linear_velocity": min(base_limits[:2]),
                 "max_angular_velocity": base_limits[2],
-            }
+            },
         ],
     )
     odometry = Node(

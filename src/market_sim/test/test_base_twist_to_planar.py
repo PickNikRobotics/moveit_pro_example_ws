@@ -29,6 +29,7 @@
 """Duo velocity conversion and fail-closed command callbacks using real ROS messages."""
 
 import math
+import re
 import sys
 import time
 from pathlib import Path
@@ -44,15 +45,17 @@ from rclpy.node import Node
 from rclpy.parameter import Parameter
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import JointState
-from std_msgs.msg import Bool, Float64MultiArray
+from std_msgs.msg import Bool, Float64MultiArray, String
 from std_srvs.srv import Trigger
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from base_twist_to_planar import (
     BaseTwistToPlanar,
+    command_owner,
     planar_velocities,
     safe_command,
+    validate_priority,
 )  # noqa: E402
 
 
@@ -61,6 +64,110 @@ def twist(vx=0.0, vy=0.0, wz=0.0):
     msg = Twist()
     msg.linear.x, msg.linear.y, msg.angular.z = vx, vy, wz
     return msg
+
+
+DEFAULT_PRIORITY = ("teleop", "undock", "cmd_vel", "nav2")
+ARBITRATION_YAML = (
+    Path(__file__).resolve().parents[1] / "config/base_command_arbitration.yaml"
+)
+
+
+@pytest.mark.parametrize(
+    "priority, active, owner",
+    [
+        (DEFAULT_PRIORITY, {"teleop", "undock", "cmd_vel", "nav2"}, "teleop"),
+        (DEFAULT_PRIORITY, {"undock", "cmd_vel", "nav2"}, "undock"),
+        (DEFAULT_PRIORITY, {"cmd_vel", "nav2"}, "cmd_vel"),
+        (DEFAULT_PRIORITY, {"nav2"}, "nav2"),
+        (DEFAULT_PRIORITY, {"teleop"}, "teleop"),
+        (DEFAULT_PRIORITY, set(), "nav2"),
+        (("teleop", "undock", "nav2", "cmd_vel"), {"cmd_vel", "nav2"}, "nav2"),
+        (("teleop", "undock", "nav2", "cmd_vel"), set(), "cmd_vel"),
+        (("undock", "teleop", "cmd_vel", "nav2"), {"teleop", "undock"}, "undock"),
+        (("undock", "teleop", "cmd_vel", "nav2"), {"teleop", "nav2"}, "teleop"),
+        (("nav2", "cmd_vel", "teleop", "undock"), {"teleop", "undock", "nav2"}, "nav2"),
+        (("nav2", "cmd_vel", "teleop", "undock"), set(), "undock"),
+    ],
+)
+def test_highest_priority_active_source_owns_the_base(priority, active, owner) -> None:
+    """With nothing active the lowest-priority source owns the base, so the default idles on nav2."""
+    flags = {source: source in active for source in DEFAULT_PRIORITY}
+    assert command_owner(validate_priority(priority), flags) == owner
+
+
+@pytest.mark.parametrize(
+    "priority",
+    [
+        ["teleop", "undock", "external"],
+        ["teleop", "undock", "cmd_vel"],
+        ["teleop", "undock", "cmd_vel", "nav2", "nav2"],
+        ["teleop", "teleop", "cmd_vel", "nav2"],
+        ["teleop", "undock", "cmd_vel", "external"],
+        ["Teleop", "undock", "cmd_vel", "nav2"],
+    ],
+)
+def test_source_priority_must_name_each_source_once(priority) -> None:
+    """An order that drops, repeats or misnames a source is refused, in the helper and at node startup."""
+    with pytest.raises(
+        ValueError, match="source_priority must list teleop, undock, cmd_vel, nav2"
+    ):
+        validate_priority(priority)
+    rclpy.init()
+    try:
+        with pytest.raises(ValueError, match="source_priority must list"):
+            BaseTwistToPlanar(
+                parameter_overrides=[
+                    Parameter("max_linear_velocity", value=0.35),
+                    Parameter("max_angular_velocity", value=0.5),
+                    Parameter("source_priority", Parameter.Type.STRING_ARRAY, priority),
+                ]
+            )
+    finally:
+        rclpy.shutdown()
+
+
+def test_node_loads_the_shipped_arbitration_yaml_as_its_defaults() -> None:
+    """The launched parameters file sets the node's defaults, so loading it changes no behavior."""
+    params = yaml.safe_load(ARBITRATION_YAML.read_text())["base_twist_to_planar"][
+        "ros__parameters"
+    ]
+    assert params["source_priority"] == list(DEFAULT_PRIORITY)
+    rclpy.init()
+    try:
+        names = [
+            "source_priority",
+            "teleop.topic",
+            "teleop.hold_sec",
+            "undock.topic",
+            "cmd_vel.topic",
+            "nav2.topic",
+            "twist_timeout_sec",
+        ]
+        defaults = BaseTwistToPlanar(
+            parameter_overrides=[
+                Parameter("max_linear_velocity", value=0.35),
+                Parameter("max_angular_velocity", value=0.5),
+            ]
+        )
+        loaded = BaseTwistToPlanar(
+            cli_args=["--ros-args", "--params-file", str(ARBITRATION_YAML)],
+            parameter_overrides=[
+                Parameter("max_linear_velocity", value=0.35),
+                Parameter("max_angular_velocity", value=0.5),
+            ],
+        )
+        assert [p.value for p in loaded.get_parameters(names)] == [
+            p.value for p in defaults.get_parameters(names)
+        ]
+        defaults.destroy_node()
+        loaded.destroy_node()
+    finally:
+        rclpy.shutdown()
+    launch = (
+        ARBITRATION_YAML.parents[1]
+        / "launch/sim/robot_drivers_to_persist_sim.launch.py"
+    ).read_text()
+    assert '"config", "base_command_arbitration.yaml"' in launch
 
 
 @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
@@ -416,6 +523,425 @@ def test_command_callbacks_gate_reset_reject_frames_and_expire_feedback() -> Non
             == [0.0] * 3
         )
         assert exercise(ready=False, undock=True) == [0.0] * 3
+    finally:
+        executor.shutdown()
+        node.destroy_node()
+        peer.destroy_node()
+        rclpy.shutdown()
+
+
+ARBITRATION_LABELS = {
+    "E": [0.2, 0.0, 0.0],  # Nav2 and /cmd_vel, both sending the same command
+    "U": [-0.25, 0.0, 0.0],  # undock
+    "T": [0.0, 0.1, 0.0],  # teleop
+    "Z": [0.0, 0.0, 0.0],
+}
+
+
+def test_teleop_outranks_undock_and_cmd_vel_with_zero_on_every_handover() -> None:
+    """Teleop takes the base from cmd_vel and undock, and each resumes only after the hold and a zero."""
+    hold = 0.8
+    rclpy.init()
+    node = BaseTwistToPlanar(
+        parameter_overrides=[
+            Parameter("max_linear_velocity", value=0.35),
+            Parameter("max_angular_velocity", value=0.5),
+            Parameter("teleop.hold_sec", value=hold),
+        ]
+    )
+    peer = Node("arbitration_test_peer")
+    executor = SingleThreadedExecutor()
+    executor.add_node(node)
+    executor.add_node(peer)
+    acquire = peer.create_client(Trigger, "/market_sim/acquire_undock")
+    release = peer.create_client(Trigger, "/market_sim/release_undock")
+    nav = peer.create_publisher(Twist, "/nav2_cmd_vel", 10)
+    stamped_pub = peer.create_publisher(TwistStamped, "/cmd_vel", 10)
+    teleop = peer.create_publisher(TwistStamped, "/market_sim/teleop_cmd_vel", 10)
+    undock = peer.create_publisher(
+        VelocityForceCommand, "/market_sim/undock_velocity_command", 10
+    )
+    feedback = peer.create_publisher(
+        JointState, "/base_state_broadcaster/joint_states", qos_profile_sensor_data
+    )
+    ready = peer.create_publisher(Bool, "/market_sim/localization_ready", 10)
+    reset_hold = peer.create_publisher(
+        Bool,
+        "/market_sim/reset_controller_hold",
+        QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL),
+    )
+    owners = []
+    peer.create_subscription(
+        String,
+        "/market_sim/base_command_owner",
+        lambda msg: owners.append(msg.data),
+        QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL),
+    )
+    output = []
+
+    def record(msg):
+        data = list(msg.data)
+        label = next(
+            (k for k, v in ARBITRATION_LABELS.items() if data == pytest.approx(v)),
+            "?",
+        )
+        output.append((time.monotonic(), label))
+
+    peer.create_subscription(Float64MultiArray, "/base_jgvc/commands", record, 10)
+    state = {"teleop": False, "teleop_frame": "", "external": True, "undock": True}
+
+    def publish():
+        now = peer.get_clock().now().to_msg()
+        encoder = JointState(name=["planar_theta"], position=[0.0])
+        encoder.header.stamp = now
+        feedback.publish(encoder)
+        ready.publish(Bool(data=True))
+        reset_hold.publish(Bool(data=False))
+        if state["external"]:
+            nav.publish(twist(0.2))
+            stamped = TwistStamped()
+            stamped.header.frame_id = "base_link"
+            stamped.header.stamp = now
+            stamped.twist = twist(0.2)
+            stamped_pub.publish(stamped)
+        if state["undock"]:
+            command = VelocityForceCommand()
+            command.header.stamp = now
+            command.control_frame_id = "base_link"
+            command.velocity_controlled_axes.x = True
+            command.velocity_controlled_axes.y = True
+            command.velocity_controlled_axes.rz = True
+            command.twist = twist(-0.25)
+            undock.publish(command)
+        if state["teleop"]:
+            # The BaseJog Behavior leaves frame_id empty.
+            jog = TwistStamped()
+            jog.header.frame_id = state["teleop_frame"]
+            jog.header.stamp = now
+            jog.twist = twist(vy=0.1)
+            teleop.publish(jog)
+
+    peer.create_timer(0.01, publish)
+
+    def spin(seconds):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            executor.spin_once(timeout_sec=0.005)
+
+    def until(predicate, seconds=3.0):
+        deadline = time.monotonic() + seconds
+        while not predicate() and time.monotonic() < deadline:
+            executor.spin_once(timeout_sec=0.005)
+        assert predicate(), "The bridge did not reach its expected command"
+
+    def settle(label):
+        until(lambda: [entry[1] for entry in output[-3:]] == [label] * 3)
+
+    def phase(label, pattern, start=None):
+        """Record from `start` (default now) until `label` is steady; the whole phase must match `pattern`."""
+        start = len(output) if start is None else start
+        until(
+            lambda: len(output) - start >= 3
+            and [entry[1] for entry in output[-3:]] == [label] * 3
+        )
+        spin(0.1)
+        labels = "".join(entry[1] for entry in output[start:])
+        assert re.fullmatch(pattern, labels), re.sub(r"(.)\1+", r"\1", labels)
+        return start
+
+    def call(client):
+        until(client.service_is_ready)
+        result = client.call_async(Trigger.Request())
+        until(result.done)
+        return result.result()
+
+    def owner_is(expected):
+        until(lambda: owners[-1:] == [expected])
+        return True
+
+    try:
+        until(
+            lambda: teleop.get_subscription_count() > 0
+            and nav.get_subscription_count() > 0
+            and undock.get_subscription_count() > 0
+        )
+        settle("E")
+        assert owner_is("cmd_vel")
+
+        # Teleop outranks Nav2 and other /cmd_vel clients, through a zero.
+        state["teleop"] = True
+        phase("T", r"E*Z+T+")
+        assert owner_is("teleop")
+
+        # A teleop message in another frame keeps teleop's ownership but commands zero.
+        state["teleop_frame"] = "map"
+        phase("Z", r"T*Z+")
+        spin(hold + 0.2)
+        assert {entry[1] for entry in output[-20:]} == {"Z"}
+        state["teleop_frame"] = "base_link"
+        phase("T", r"Z*T+")
+
+        # Silence: the teleop command goes stale, and the next source resumes only after the hold and a zero.
+        state["teleop"] = False
+        stopped = time.monotonic()
+        start = phase("E", r"T*Z+E+")
+        resumed = next(t for t, label in output[start:] if label == "E")
+        assert hold <= resumed - stopped <= hold + 0.3
+        assert owner_is("cmd_vel")
+
+        # Undock still owns the base against cmd_vel and nav2.
+        start = len(output)
+        assert call(acquire).success
+        phase("U", r"E*Z+U+", start)
+        assert owner_is("undock")
+
+        # Teleop overrides the undock in progress, and the undock resumes after the hold.
+        state["teleop"] = True
+        phase("T", r"U*Z+T+")
+        state["teleop"] = False
+        stopped = time.monotonic()
+        start = phase("U", r"T*Z+U+")
+        resumed = next(t for t, label in output[start:] if label == "U")
+        assert hold <= resumed - stopped <= hold + 0.3
+
+        # A release while teleop owns the base does not interrupt teleop.
+        state["teleop"] = True
+        phase("T", r"U*Z+T+")
+        assert call(release).success
+        spin(0.2)
+        assert output[-1][1] == "T" and owner_is("teleop")
+        state["teleop"] = False
+        phase("E", r"T*Z+E+")
+
+        labels = re.sub(r"(.)\1+", r"\1", "".join(entry[1] for entry in output))
+        assert "?" not in labels
+        assert not re.search(r"[ETU][ETU]", labels), labels
+        assert owner_is("cmd_vel")
+    finally:
+        executor.shutdown()
+        node.destroy_node()
+        peer.destroy_node()
+        rclpy.shutdown()
+
+
+def test_configured_order_puts_undock_above_teleop_on_a_configured_topic() -> None:
+    """With undock first, a joystick cannot take the base mid-undock and only drives once the undock releases."""
+    rclpy.init()
+    node = BaseTwistToPlanar(
+        parameter_overrides=[
+            Parameter("max_linear_velocity", value=0.35),
+            Parameter("max_angular_velocity", value=0.5),
+            Parameter("teleop.hold_sec", value=0.5),
+            Parameter("source_priority", value=["undock", "teleop", "cmd_vel", "nav2"]),
+            Parameter("teleop.topic", value="/joystick/cmd_vel"),
+        ]
+    )
+    peer = Node("configured_order_test_peer")
+    executor = SingleThreadedExecutor()
+    executor.add_node(node)
+    executor.add_node(peer)
+    acquire = peer.create_client(Trigger, "/market_sim/acquire_undock")
+    release = peer.create_client(Trigger, "/market_sim/release_undock")
+    joystick = peer.create_publisher(TwistStamped, "/joystick/cmd_vel", 10)
+    default_topic = peer.create_publisher(
+        TwistStamped, "/market_sim/teleop_cmd_vel", 10
+    )
+    undock = peer.create_publisher(
+        VelocityForceCommand, "/market_sim/undock_velocity_command", 10
+    )
+    feedback = peer.create_publisher(
+        JointState, "/base_state_broadcaster/joint_states", qos_profile_sensor_data
+    )
+    ready = peer.create_publisher(Bool, "/market_sim/localization_ready", 10)
+    reset_hold = peer.create_publisher(
+        Bool,
+        "/market_sim/reset_controller_hold",
+        QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL),
+    )
+    output = []
+
+    def record(msg):
+        data = list(msg.data)
+        output.append(
+            next(
+                (k for k, v in ARBITRATION_LABELS.items() if data == pytest.approx(v)),
+                "?",
+            )
+        )
+
+    peer.create_subscription(Float64MultiArray, "/base_jgvc/commands", record, 10)
+    state = {"joystick": True, "default_topic": False}
+
+    def publish():
+        now = peer.get_clock().now().to_msg()
+        encoder = JointState(name=["planar_theta"], position=[0.0])
+        encoder.header.stamp = now
+        feedback.publish(encoder)
+        ready.publish(Bool(data=True))
+        reset_hold.publish(Bool(data=False))
+        command = VelocityForceCommand()
+        command.header.stamp = now
+        command.control_frame_id = "base_link"
+        command.velocity_controlled_axes.x = True
+        command.velocity_controlled_axes.y = True
+        command.velocity_controlled_axes.rz = True
+        command.twist = twist(-0.25)
+        undock.publish(command)
+        jog = TwistStamped()
+        jog.header.stamp = now
+        jog.twist = twist(vy=0.1)
+        if state["joystick"]:
+            joystick.publish(jog)
+        if state["default_topic"]:
+            default_topic.publish(jog)
+
+    peer.create_timer(0.01, publish)
+
+    def spin(seconds):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            executor.spin_once(timeout_sec=0.005)
+
+    def until(predicate, seconds=3.0):
+        deadline = time.monotonic() + seconds
+        while not predicate() and time.monotonic() < deadline:
+            executor.spin_once(timeout_sec=0.005)
+        assert predicate(), "The bridge did not reach its expected command"
+
+    def phase(label, pattern, start=None):
+        start = len(output) if start is None else start
+        until(lambda: len(output) - start >= 3 and output[-3:] == [label] * 3)
+        spin(0.2)
+        labels = "".join(output[start:])
+        assert re.fullmatch(pattern, labels), re.sub(r"(.)\1+", r"\1", labels)
+
+    def call(client):
+        until(client.service_is_ready)
+        result = client.call_async(Trigger.Request())
+        until(result.done)
+        return result.result()
+
+    try:
+        until(lambda: joystick.get_subscription_count() > 0)
+        # The joystick on its configured topic drives the base while no undock is active.
+        phase("T", r"Z*T+")
+        # The undock outranks it: the joystick keeps publishing but is discarded until release.
+        start = len(output)
+        assert call(acquire).success
+        phase("U", r"T*Z+U+", start)
+        spin(1.0)
+        assert set(output[-40:]) == {"U"}
+        start = len(output)
+        assert call(release).success
+        phase("T", r"U*Z+T+", start)
+        # The default topic is not subscribed once teleop.topic names another one.
+        state["joystick"], state["default_topic"] = False, True
+        phase("Z", r"T*Z+")
+        spin(0.8)
+        assert set(output[-30:]) == {"Z"}
+        labels = re.sub(r"(.)\1+", r"\1", "".join(output))
+        assert "?" not in labels and not re.search(r"[TU][TU]", labels), labels
+    finally:
+        executor.shutdown()
+        node.destroy_node()
+        peer.destroy_node()
+        rclpy.shutdown()
+
+
+@pytest.mark.parametrize(
+    "priority, winner",
+    [
+        (["teleop", "undock", "cmd_vel", "nav2"], "C"),
+        (["teleop", "undock", "nav2", "cmd_vel"], "N"),
+    ],
+)
+def test_cmd_vel_and_nav2_are_ranked_separately(priority, winner) -> None:
+    """The higher of cmd_vel and nav2 takes the base from the other, which resumes through zeros once it is idle."""
+    rclpy.init()
+    node = BaseTwistToPlanar(
+        parameter_overrides=[
+            Parameter("max_linear_velocity", value=0.35),
+            Parameter("max_angular_velocity", value=0.5),
+            Parameter("source_priority", value=priority),
+        ]
+    )
+    peer = Node("cmd_vel_nav2_test_peer")
+    executor = SingleThreadedExecutor()
+    executor.add_node(node)
+    executor.add_node(peer)
+    nav = peer.create_publisher(Twist, "/nav2_cmd_vel", 10)
+    stamped_pub = peer.create_publisher(TwistStamped, "/cmd_vel", 10)
+    feedback = peer.create_publisher(
+        JointState, "/base_state_broadcaster/joint_states", qos_profile_sensor_data
+    )
+    ready = peer.create_publisher(Bool, "/market_sim/localization_ready", 10)
+    reset_hold = peer.create_publisher(
+        Bool,
+        "/market_sim/reset_controller_hold",
+        QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL),
+    )
+    labels = {"N": [0.15, 0.0, 0.0], "C": [0.0, 0.0, 0.3], "Z": [0.0, 0.0, 0.0]}
+    output = []
+    peer.create_subscription(
+        Float64MultiArray,
+        "/base_jgvc/commands",
+        lambda msg: output.append(
+            next(
+                (k for k, v in labels.items() if list(msg.data) == pytest.approx(v)),
+                "?",
+            )
+        ),
+        10,
+    )
+    state = {"nav2": False, "cmd_vel": False}
+
+    def publish():
+        now = peer.get_clock().now().to_msg()
+        encoder = JointState(name=["planar_theta"], position=[0.0])
+        encoder.header.stamp = now
+        feedback.publish(encoder)
+        ready.publish(Bool(data=True))
+        reset_hold.publish(Bool(data=False))
+        if state["nav2"]:
+            nav.publish(twist(0.15))
+        if state["cmd_vel"]:
+            stamped = TwistStamped()
+            stamped.header.frame_id = "base_link"
+            stamped.header.stamp = now
+            stamped.twist = twist(wz=0.3)
+            stamped_pub.publish(stamped)
+
+    peer.create_timer(0.01, publish)
+
+    def spin(seconds):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            executor.spin_once(timeout_sec=0.005)
+
+    def phase(label, pattern):
+        start = len(output)
+        deadline = time.monotonic() + 3.0
+        while not (len(output) - start >= 3 and output[-3:] == [label] * 3):
+            assert time.monotonic() < deadline, "".join(output[start:])
+            executor.spin_once(timeout_sec=0.005)
+        spin(0.2)
+        seen = "".join(output[start:])
+        assert re.fullmatch(pattern, seen), re.sub(r"(.)\1+", r"\1", seen)
+
+    loser = "N" if winner == "C" else "C"
+    try:
+        # The lower source drives alone, then the higher one starts and takes the base through a zero.
+        state["nav2" if loser == "N" else "cmd_vel"] = True
+        phase(loser, rf"Z*{loser}+")
+        state["nav2" if winner == "N" else "cmd_vel"] = True
+        phase(winner, rf"{loser}*Z+{winner}+")
+        spin(0.6)
+        assert set(output[-25:]) == {winner}
+        # Once the higher source goes quiet past twist_timeout_sec, the lower one resumes through a zero.
+        state["nav2" if winner == "N" else "cmd_vel"] = False
+        phase(loser, rf"{winner}*Z+{loser}+")
+        seen = re.sub(r"(.)\1+", r"\1", "".join(output))
+        assert "?" not in seen and not re.search(r"[NC][NC]", seen), seen
     finally:
         executor.shutdown()
         node.destroy_node()
