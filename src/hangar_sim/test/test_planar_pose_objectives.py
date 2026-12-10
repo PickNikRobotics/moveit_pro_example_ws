@@ -298,7 +298,6 @@ def test_lunar_offers_planar_waypoint_navigation() -> None:
     [
         "hangar_sim",
         "april_tag_sim",
-        "dual_arm_sim",
         "factory_sim",
         "grinding_sim",
         "kitchen_sim",

@@ -4,7 +4,6 @@ Where the physically based rendering (PBR) textures and retextured meshes in the
 
 | Files | Source | License |
 | --- | --- | --- |
-| `src/dual_arm_sim/description/mujoco/assets/groundplane_*.png` | Poly Haven [`anti_skid_tiles`](https://polyhaven.com/a/anti_skid_tiles), by Amal Kumar | CC0 1.0 |
 | `src/kitchen_sim/description/mujoco/assets/groundplane_*.png` | Poly Haven [`terrazzo_tiles`](https://polyhaven.com/a/terrazzo_tiles), by Amal Kumar | CC0 1.0 |
 | `src/picknik_accessories/mujoco_assets/assets/groundplane_*.png`, `src/hangar_sim/description/assets/floor_*.png` | Poly Haven [`granular_concrete`](https://polyhaven.com/a/granular_concrete), by Dario Barresi and Michael Jenkins | CC0 1.0 |
 | `src/hangar_sim/description/assets/metal_hangar_*.png` | Poly Haven [`corrugated_iron`](https://polyhaven.com/a/corrugated_iron), by Jenelle van Heerden and Dimitrios Savva | CC0 1.0 |
