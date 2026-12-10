@@ -108,6 +108,10 @@ skip_objectives: set[str] = {
     "Automask from Camera",  # ML segmentation model + camera feed.
     "Automask Camera Iterate Masks",  # ML segmentation model + camera feed.
     "Mask Object from Clicked Points",  # Three clicks require a connected UI.
+    # SAM3 segmentation needs the moveit_pro_sam3 model package, which the CI image does
+    # not ship, and runs about 42 s per pass on CPU (hangar_sim skips its SAM3 Objectives
+    # for the same reasons).
+    "Pick and Place Brackets until Bin Empty",
     # Not yet validated headless; shares the pick subtree with the covered
     # "Pick and Place Brackets from Left Bin" but lacks its jig/place coverage.
     "Pick Brackets from Left Bin",

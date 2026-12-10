@@ -11,13 +11,20 @@ find_package(moveit_mtc_msgs REQUIRED)
 find_package(moveit_core_msgs REQUIRED)
 find_package(behaviortree_cpp_picknik REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(tf2_eigen REQUIRED)
+find_package(pcl_conversions REQUIRED)
+find_package(PCL REQUIRED COMPONENTS common filters kdtree registration)
 
 add_library(factory_pick_behaviors SHARED src/is_bracket_pick_start_current.cpp
             src/get_joint_state_from_topic.cpp
             src/pad_planning_scene_for_motion.cpp
             src/is_lookahead_enabled.cpp
+            src/register_point_clouds_from_yaw_seeds.cpp
             src/register_pick_behaviors.cpp)
-target_link_libraries(factory_pick_behaviors moveit_robot_model::moveit_robot_model_robot_model)
+target_link_libraries(factory_pick_behaviors moveit_robot_model::moveit_robot_model_robot_model ${PCL_LIBRARIES})
+# The public register_point_clouds_from_yaw_seeds.hpp exposes PCL types.
+target_include_directories(factory_pick_behaviors SYSTEM PUBLIC ${PCL_INCLUDE_DIRS})
 target_compile_features(factory_pick_behaviors PUBLIC cxx_std_20)
 target_include_directories(
   factory_pick_behaviors
@@ -26,7 +33,7 @@ target_include_directories(
   $<INSTALL_INTERFACE:include>)
 ament_target_dependencies(factory_pick_behaviors moveit_pro_behavior_interface
                           pluginlib moveit_mtc_msgs moveit_core_msgs
-                          behaviortree_cpp_picknik sensor_msgs)
+                          behaviortree_cpp_picknik sensor_msgs geometry_msgs tf2_eigen pcl_conversions)
 pluginlib_export_plugin_description_file(moveit_pro_behavior_interface
                                         factory_pick_behaviors.xml)
 install(TARGETS factory_pick_behaviors LIBRARY DESTINATION lib)
@@ -67,6 +74,8 @@ if(BUILD_TESTING)
   find_package(pluginlib REQUIRED)
   find_package(yaml-cpp REQUIRED)
   ament_add_gtest(test_bin_configuration test/test_bin_configuration.cpp)
+  ament_add_gtest(test_register_point_clouds_from_yaw_seeds test/test_register_point_clouds_from_yaw_seeds.cpp)
+  target_link_libraries(test_register_point_clouds_from_yaw_seeds factory_pick_behaviors)
   ament_add_gtest(test_parallel_pick test/test_parallel_pick.cpp)
   target_compile_features(test_parallel_pick PRIVATE cxx_std_20)
   target_compile_definitions(test_parallel_pick PRIVATE

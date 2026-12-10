@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root
+  BTCPP_format="4"
+  main_tree_to_execute="Look for Bracket Parts with SAM3 Subtree"
+>
+  <!--//////////-->
+  <BehaviorTree
+    ID="Look for Bracket Parts with SAM3 Subtree"
+    _description="Segments every bracket in the left bin camera image with SAM3 and returns one 3D mask per bracket, with the point cloud the masks index into. bracket_count is 0 when the bin is empty."
+  >
+    <Control ID="Sequence">
+      <Action ID="ClearSnapshot" />
+      <Action
+        ID="GetPointCloud"
+        topic_name="/bin_camera_left/points"
+        message_out="{bin_cloud}"
+        message_timeout_sec="5.000000"
+        publisher_timeout_sec="5.000000"
+      />
+      <Action
+        ID="GetImage"
+        topic_name="/bin_camera_left/color"
+        message_out="{bin_image}"
+      />
+      <Action
+        ID="GetCameraInfo"
+        topic_name="/bin_camera_left/camera_info"
+        message_out="{bin_camera_info}"
+      />
+      <!--Measured on the three-bracket scene: this prompt at 0.05 returns one mask per bracket,
+          while "bracket" or "metal bracket" return none above 0.2.-->
+      <Action
+        ID="GetMasks2DFromExemplar"
+        model_package="moveit_pro_sam3"
+        model_bundle_manifest="models/model.yaml"
+        target_image="{bin_image}"
+        text_prompt="a single silver metal part"
+        confidence_threshold="0.05"
+        masks2d="{bracket_masks2d}"
+      />
+      <!--Area limits in pixels of the 1280x720 image: they drop specks and a mask spanning the
+          whole bin, and every bracket mask in the three-bracket scene passes them.-->
+      <Action
+        ID="FilterMasks2DByArea"
+        masks="{bracket_masks2d}"
+        min_area="5000"
+        max_area="60000"
+        filtered_masks="{bracket_masks2d}"
+      />
+      <Action
+        ID="PublishMask2D"
+        image="{bin_image}"
+        masks="{bracket_masks2d}"
+      />
+      <Action
+        ID="GetSizeOfVector"
+        vector_in="{bracket_masks2d}"
+        vector_size="{bracket_count}"
+      />
+      <Action
+        ID="GetMasks3DFromMasks2D"
+        masks2d="{bracket_masks2d}"
+        point_cloud="{bin_cloud}"
+        camera_info="{bin_camera_info}"
+        masks3d="{bracket_masks3d}"
+        _skipIf="bracket_count == 0"
+      />
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Look for Bracket Parts with SAM3 Subtree">
+      <MetadataFields>
+        <Metadata runnable="false" />
+        <Metadata subcategory="Perception - 3D Point Cloud" />
+      </MetadataFields>
+      <output_port name="bracket_count" default="{bracket_count}" type="int">
+        Number of brackets found. 0 when the bin is empty.
+      </output_port>
+      <output_port
+        name="bracket_masks3d"
+        default="{bracket_masks3d}"
+        type="std::vector&lt;moveit_studio_vision_msgs::msg::Mask3D_&lt;std::allocator&lt;void&gt; &gt;, std::allocator&lt;moveit_studio_vision_msgs::msg::Mask3D_&lt;std::allocator&lt;void&gt; &gt; &gt; &gt;"
+      >
+        One 3D mask per bracket, indexing into bin_cloud.
+      </output_port>
+      <output_port
+        name="bin_cloud"
+        default="{bin_cloud}"
+        type="sensor_msgs::msg::PointCloud2_&lt;std::allocator&lt;void&gt; &gt;"
+      >
+        The left bin camera point cloud the masks index into, in the camera
+        frame.
+      </output_port>
+    </SubTree>
+  </TreeNodesModel>
+</root>

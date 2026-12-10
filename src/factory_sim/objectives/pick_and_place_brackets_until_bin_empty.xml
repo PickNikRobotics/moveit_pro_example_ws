@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root
+  BTCPP_format="4"
+  main_tree_to_execute="Pick and Place Brackets until Bin Empty"
+>
+  <BehaviorTree
+    ID="Pick and Place Brackets until Bin Empty"
+    _description="Finds the brackets in the left bin with SAM3, picks one, places it on the jig, then transfers it to the right bin, and repeats until SAM3 finds no bracket. A bracket that cannot be picked is skipped and tried again on the next pass; a mispick leaves it in the bin for the next pass."
+    _favorite="false"
+  >
+    <Control ID="Sequence" name="TopLevelSequence">
+      <!--Prepare the planning scene-->
+      <Action ID="ClearSnapshot" />
+      <SubTree ID="Reset Planning Scene" _collapsed="true" />
+      <SubTree ID="Setup Initial Planning Scene" _collapsed="true" />
+      <SubTree
+        ID="Add Bins to Planning Scene"
+        _collapsed="true"
+        pick_guess_pose="{pick_guess_pose}"
+        pick_crop_pose="{pick_crop_pose}"
+        drop_pose="{drop_pose}"
+      />
+      <SubTree ID="Visualize Bins and Jig" _collapsed="true" />
+      <SubTree ID="Indicate Jig Empty" _collapsed="true" />
+      <!--Pickup vacuum gripper-->
+      <SubTree ID="Automated Return Held Tool" _collapsed="true" />
+      <SubTree
+        ID="Automated Tool Changing Example Subtree"
+        _collapsed="true"
+        pickup_tool="suction_gripper"
+        tool_1_name="suction_gripper"
+        tool_1_pickup_site="suction_gripper_attach_site"
+        tool_1_return_site="suction_gripper_holder_site"
+        tool_2_name="inspector"
+        tool_2_pickup_site="inspection_tool_attach_site"
+        tool_2_return_site="inspection_tool_holder_site"
+        tool_names="suction_gripper;inspector"
+      />
+      <Action
+        ID="Script"
+        code="bin_empty := false; failed_passes := 0; stop_run := false"
+      />
+      <!--Each pass segments the bin and tries the brackets in turn until one is placed. The loop
+          ends when a pass finds no bracket, or after three passes in a row place nothing.-->
+      <Control ID="Fallback" name="Pick until the bin is empty">
+        <Decorator ID="RepeatUnlessFailureEachTick" num_cycles="-1">
+          <Control ID="Sequence" name="One pass over the bin">
+            <Action
+              ID="ScriptCondition"
+              code="!bin_empty &amp;&amp; failed_passes &lt; 3 &amp;&amp; !stop_run"
+              name="Continue while brackets remain and picking still makes progress"
+            />
+            <Action ID="StopwatchBegin" timepoint="{t_perception}" />
+            <SubTree
+              ID="Look for Bracket Parts with SAM3 Subtree"
+              _collapsed="true"
+              bracket_count="{bracket_count}"
+              bracket_masks3d="{bracket_masks3d}"
+              bin_cloud="{bin_cloud}"
+            />
+            <Action
+              ID="StopwatchEnd"
+              timepoint="{t_perception}"
+              message="PERCEPTION: segment brackets in left bin"
+            />
+            <Action
+              ID="Script"
+              code="bin_empty := bracket_count == 0; placed := false; pass_disturbed := false"
+            />
+            <Decorator ID="ForceSuccess" _skipIf="bin_empty">
+              <!--ForEach stops at the first bracket that is placed: the inner Inverter turns that
+                  success into the failure that ends the loop, and the outer one turns it back.-->
+              <Decorator ID="Inverter">
+                <Decorator
+                  ID="ForEach"
+                  vector_in="{bracket_masks3d}"
+                  out="{bracket_mask3d}"
+                >
+                  <Decorator ID="Inverter">
+                    <Control
+                      ID="Sequence"
+                      name="Pick, check, and place one bracket"
+                    >
+                      <!--After a failed place, skip the remaining masks so the run ends.-->
+                      <!--Also skip the rest of this pass after a failed pick: the lift can shift the
+                          other brackets, so the next pass segments the bin again.-->
+                      <Action
+                        ID="ScriptCondition"
+                        code="!stop_run &amp;&amp; !pass_disturbed"
+                      />
+                      <Action ID="StopwatchBegin" timepoint="{t_cycle}" />
+                      <SubTree
+                        ID="Register Bracket Part from Mask Subtree"
+                        _collapsed="true"
+                        bracket_mask3d="{bracket_mask3d}"
+                        bin_cloud="{bin_cloud}"
+                        pick_crop_pose="{pick_crop_pose}"
+                        pick_guess_pose="{pick_guess_pose}"
+                        registered_pose="{registered_pose}"
+                      />
+                      <Control
+                        ID="Fallback"
+                        name="Pick the bracket, or recover from a failed pick"
+                      >
+                        <Control ID="Sequence">
+                          <SubTree
+                            ID="Vacuum Pick Bracket Part Subtree"
+                            _collapsed="true"
+                            bracket_part_pose="{registered_pose}"
+                            part_name="single_bracket_part"
+                          />
+                          <SubTree
+                            ID="Check Bracket Part Held Subtree"
+                            _collapsed="true"
+                          />
+                        </Control>
+                        <Control
+                          ID="Sequence"
+                          name="Release, clear the planning scene, back off to Home, and try the next bracket"
+                        >
+                          <!--If the recovery itself fails, the cup or the arm is in an unknown state, so
+                              the run ends instead of trying the next mask.-->
+                          <Control ID="Fallback">
+                            <Control ID="Sequence">
+                              <SubTree
+                                ID="Deactivate Vacuum"
+                                _collapsed="true"
+                              />
+                              <!--Removal fails when the pick failed before the part was added, with
+                                  nothing to remove. A part it failed to remove makes the next AttachURDF
+                                  fail before the arm moves with it, and this recovery runs again.-->
+                              <Decorator ID="ForceSuccess">
+                                <SubTree
+                                  ID="Detach and Remove Tool"
+                                  _collapsed="true"
+                                  tool_name="single_bracket_part"
+                                />
+                              </Decorator>
+                              <SubTree
+                                ID="Move to Named Waypoint"
+                                _collapsed="true"
+                                acceleration_scale_factor="1.0"
+                                controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
+                                controller_names="joint_trajectory_admittance_controller"
+                                joint_group_name="manipulator"
+                                seed="0"
+                                velocity_scale_factor="1.0"
+                                waypoint_name="Home"
+                              />
+                            </Control>
+                            <Control ID="Sequence">
+                              <Action ID="Script" code="stop_run := true" />
+                              <Action ID="AlwaysFailure" />
+                            </Control>
+                          </Control>
+                          <Action ID="Script" code="pass_disturbed := true" />
+                          <Action
+                            ID="LogMessage"
+                            log_level="warn"
+                            message="The bracket was not picked; it stays in the bin for the next pass. See the preceding messages for the failing step."
+                          />
+                          <Action ID="AlwaysFailure" />
+                        </Control>
+                      </Control>
+                      <!--A failure from here on can leave a bracket on the cup or on the jig, which the
+                          next pick would run into, so it ends the run instead of trying the next mask.-->
+                      <Control
+                        ID="Fallback"
+                        name="Place the bracket on the jig and transfer it, or end the run"
+                      >
+                        <Control ID="Sequence">
+                          <SubTree
+                            ID="Drop Bracket Part on Jig Subtree"
+                            _collapsed="true"
+                            part_name="single_bracket_part"
+                          />
+                          <!--The same planned move to the waiting pose as Pick and Place Brackets from Left
+                              Bin: a different path out of the jig can knock the released bracket off its posts.-->
+                          <Action
+                            ID="RetrieveWaypoint"
+                            joint_group_name="manipulator"
+                            waypoint_joint_state="{waiting_pose_joint_state}"
+                            waypoint_name="Home"
+                          />
+                          <Action
+                            ID="InitializeMTCTask"
+                            task="{mtc_task}"
+                            task_id="move_to_waiting_pose"
+                            timeout="-1.000000"
+                          />
+                          <Action ID="SetupMTCCurrentState" task="{mtc_task}" />
+                          <Action
+                            ID="SetupMTCPlanToRobotState"
+                            acceleration_scale_factor="1.0"
+                            joint_state="{waiting_pose_joint_state}"
+                            collision_check_params="[{override_scene_link_padding: true, link_padding: 0.01}]"
+                            max_iterations="5000"
+                            planning_group_name="manipulator"
+                            seed="0"
+                            task="{mtc_task}"
+                            trajectory_sampling_rate="100"
+                            velocity_scale_factor="1.0"
+                          />
+                          <Action ID="StopwatchBegin" timepoint="{t_plan}" />
+                          <Action
+                            ID="PlanMTCTask"
+                            solution="{mtc_solution}"
+                            task="{mtc_task}"
+                          />
+                          <Action
+                            ID="StopwatchEnd"
+                            timepoint="{t_plan}"
+                            message="PLANNING: move to waiting pose"
+                          />
+                          <Action ID="StopwatchBegin" timepoint="{t_exec}" />
+                          <SubTree
+                            ID="Execute MTC Solution"
+                            solution="{mtc_solution}"
+                            goal_duration_tolerance="-1.0"
+                          />
+                          <Action
+                            ID="StopwatchEnd"
+                            timepoint="{t_exec}"
+                            message="EXECUTION: move to waiting pose"
+                          />
+                          <SubTree
+                            ID="Indicate Jig Working"
+                            _collapsed="true"
+                          />
+                          <Action ID="WaitForDuration" delay_duration="2" />
+                          <SubTree ID="Indicate Part Ready" _collapsed="true" />
+                          <SubTree
+                            ID="Pick Bracket Part from Jig Subtree"
+                            _collapsed="true"
+                            part_name="single_bracket_part"
+                          />
+                          <SubTree ID="Indicate Jig Empty" _collapsed="true" />
+                          <SubTree
+                            ID="Drop Bracket Part in Right Bin Subtree"
+                            drop_pose="{drop_pose}"
+                            _collapsed="true"
+                            part_name="single_bracket_part"
+                          />
+                        </Control>
+                        <Control ID="Sequence">
+                          <Action ID="Script" code="stop_run := true" />
+                          <Action ID="AlwaysFailure" />
+                        </Control>
+                      </Control>
+                      <Action ID="Script" code="placed := true" />
+                      <Action
+                        ID="StopwatchEnd"
+                        timepoint="{t_cycle}"
+                        message="CYCLE: pick from bin, place on jig, pick from jig, drop in right bin"
+                      />
+                    </Control>
+                  </Decorator>
+                </Decorator>
+              </Decorator>
+            </Decorator>
+            <Action ID="Script" code="failed_passes := 0" _skipIf="!placed" />
+            <Action
+              ID="Script"
+              code="failed_passes := failed_passes + 1"
+              _skipIf="placed || bin_empty"
+            />
+          </Control>
+        </Decorator>
+        <Action
+          ID="ScriptCondition"
+          code="bin_empty"
+          name="Succeed only when the loop ended on an empty bin"
+        />
+        <Control
+          ID="Sequence"
+          name="Report the brackets left in the bin"
+          _skipIf="stop_run || failed_passes &lt; 3"
+        >
+          <Action
+            ID="LogMessage"
+            log_level="error"
+            message="Stopped with brackets still in the left bin: three passes in a row placed none. A bracket can be out of reach, for example one knocked upside down, or every remaining mask fits too loosely to place on the jig. Clear or reposition the remaining brackets and run again."
+          />
+          <Action ID="AlwaysFailure" />
+        </Control>
+        <Control
+          ID="Sequence"
+          name="Report a failed place or recovery"
+          _skipIf="!stop_run"
+        >
+          <Action
+            ID="LogMessage"
+            log_level="error"
+            message="Stopped after placing a bracket on the jig, transferring it to the right bin, or recovering from a failed pick failed; a bracket can still be on the suction cup or the jig, or the arm away from Home. See the preceding messages for the failing step, clear the cup and the jig, and run again."
+          />
+          <Action ID="AlwaysFailure" />
+        </Control>
+        <Control
+          ID="Sequence"
+          name="Report a failed perception or setup step"
+          _skipIf="stop_run || failed_passes &gt;= 3"
+        >
+          <Action
+            ID="LogMessage"
+            log_level="error"
+            message="Stopped because a step outside picking failed, such as capturing the bin or segmenting it with SAM3. See the preceding messages for the failing step."
+          />
+          <Action ID="AlwaysFailure" />
+        </Control>
+      </Control>
+      <SubTree ID="Visualize Bins and Jig" _collapsed="true" />
+      <!--Stow vacuum gripper-->
+      <SubTree ID="Automated Return Held Tool" _collapsed="true" />
+      <SubTree
+        ID="Move to Named Waypoint"
+        _collapsed="true"
+        acceleration_scale_factor="1.0"
+        controller_action_server="/joint_trajectory_admittance_controller/follow_joint_trajectory"
+        controller_names="joint_trajectory_admittance_controller"
+        joint_group_name="manipulator"
+        seed="0"
+        velocity_scale_factor="1.0"
+        waypoint_name="Home"
+      />
+      <!--Cleanup planning scene-->
+      <Action ID="ClearSnapshot" />
+      <SubTree ID="Reset Planning Scene" _collapsed="true" />
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Pick and Place Brackets until Bin Empty">
+      <MetadataFields>
+        <Metadata subcategory="Application - Advanced Examples" />
+        <Metadata runnable="true" />
+      </MetadataFields>
+    </SubTree>
+  </TreeNodesModel>
+</root>
