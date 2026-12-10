@@ -53,6 +53,8 @@ hardware:
 
 # This Configures moveit params that are in moveit_config.py
 moveit_params:
+  # Robot link padding for collision checks, in meters. A Behavior's collision_check_params can override it.
+  link_padding: 0.01
   joint_group_name: "manipulator"
 
   kinematics:

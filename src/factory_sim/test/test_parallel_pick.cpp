@@ -785,7 +785,8 @@ public:
                                  },
                                  { BT::InputPort<moveit_core_msgs::msg::PlanningScene>("planning_scene_msg"),
                                    BT::InputPort<std::string>("planning_group_name"),
-                                   BT::InputPort<trajectory_msgs::msg::JointTrajectory>("joint_trajectory_msg") });
+                                   BT::InputPort<trajectory_msgs::msg::JointTrajectory>("joint_trajectory_msg"),
+                                   BT::InputPort<std::string>("collision_check_params") });
     factory.registerSimpleCondition("CacheStartAccepted", [this](BT::TreeNode&) {
       return start_matches ? BT::NodeStatus::SUCCESS : BT::NodeStatus::FAILURE;
     });
@@ -1021,18 +1022,24 @@ public:
     factory.registerSimpleAction(
         "ValidateTrajectory",
         [this](BT::TreeNode& behavior) {
-          const auto validation_scene =
-              behavior.getInput<moveit_core_msgs::msg::PlanningScene>("planning_scene_msg").value();
+          // Like ValidateTrajectory, this checks with the scene's link padding only when collision_check_params sets
+          // no override, here the "[]" the two Objectives use. Otherwise it checks the links unpadded.
           double margin = 0.0;
-          const auto& link = context->robot_model->getLinkModelNamesWithCollisionGeometry().front();
-          for (const auto& padding : validation_scene.link_padding)
-            if (padding.link_name == link)
-              margin = padding.padding;
+          if (behavior.getInput<std::string>("collision_check_params").value_or("") == "[]")
+          {
+            const auto validation_scene =
+                behavior.getInput<moveit_core_msgs::msg::PlanningScene>("planning_scene_msg").value();
+            const auto& link = context->robot_model->getLinkModelNamesWithCollisionGeometry().front();
+            for (const auto& padding : validation_scene.link_padding)
+              if (padding.link_name == link)
+                margin = padding.padding;
+          }
           return clearance_m > margin ? BT::NodeStatus::SUCCESS : BT::NodeStatus::FAILURE;
         },
         { BT::InputPort<moveit_core_msgs::msg::PlanningScene>("planning_scene_msg"),
           BT::InputPort<std::string>("planning_group_name"),
-          BT::InputPort<trajectory_msgs::msg::JointTrajectory>("joint_trajectory_msg") });
+          BT::InputPort<trajectory_msgs::msg::JointTrajectory>("joint_trajectory_msg"),
+          BT::InputPort<std::string>("collision_check_params") });
     factory.registerSimpleAction("LogMessage",
                                  [this](BT::TreeNode&) {
                                    ++accepted;

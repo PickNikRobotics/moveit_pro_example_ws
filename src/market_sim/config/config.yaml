@@ -24,6 +24,8 @@ hardware:
 ros_global_params:
   use_sim_time: false
 moveit_params:
+  # Robot link padding for collision checks, in meters. A Behavior's collision_check_params can override it.
+  link_padding: 0.01
   joint_group_name: "manipulator"
   kinematics:
     package: "market_sim"
