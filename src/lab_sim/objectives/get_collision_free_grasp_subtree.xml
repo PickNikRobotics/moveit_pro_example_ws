@@ -64,16 +64,34 @@
           />
           <Action ID="SetupMTCCurrentState" task="{move_to_pose_task}" />
           <Action
-            ID="SetupMTCPlanToPose"
+            ID="ResetPoseStampedVector"
+            vector="{grasp_mtc_world_ik_targets}"
+          />
+          <Action
+            ID="PushBackVector"
+            input_vector="{grasp_mtc_world_ik_targets}"
+            element="{grasp_mtc_world}"
+            output_vector="{grasp_mtc_world_ik_targets}"
+          />
+          <Action
+            ID="SetupMTCConnectWithProRRT"
             acceleration_scale_factor="1.000000"
-            ik_frame="grasp_link"
             max_iterations="5000"
-            monitored_stage="current state"
             planning_group_name="manipulator"
-            target_pose="{grasp_mtc_world}"
             task="{move_to_pose_task}"
             trajectory_sampling_rate="100"
             velocity_scale_factor="1.000000"
+          />
+          <Action
+            ID="SetupMTCBatchPoseIK"
+            task="{move_to_pose_task}"
+            target_poses="{grasp_mtc_world_ik_targets}"
+            monitored_stage="current state"
+            ik_group="manipulator"
+            end_effector_link="grasp_link"
+            end_effector_group=""
+            ik_timeout_s="1.0"
+            max_ik_solutions="8"
           />
           <Action
             ID="PlanMTCTask"

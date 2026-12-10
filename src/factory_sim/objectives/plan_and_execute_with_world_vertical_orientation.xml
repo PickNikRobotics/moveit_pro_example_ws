@@ -23,32 +23,64 @@
         timeout="-1.000000"
       />
       <Action ID="SetupMTCCurrentState" task="{mtc_task}" />
+      <Action ID="ResetPoseStampedVector" vector="{approach_pose_ik_targets}" />
       <Action
-        ID="SetupMTCPlanToPose"
+        ID="PushBackVector"
+        input_vector="{approach_pose_ik_targets}"
+        element="{approach_pose}"
+        output_vector="{approach_pose_ik_targets}"
+      />
+      <Action
+        ID="SetupMTCConnectWithProRRT"
         acceleration_scale_factor="1.000000"
-        ik_frame="{ik_frame}"
         collision_check_params="[{override_scene_link_padding: true, link_padding: 0.01}]"
         max_iterations="50000"
-        monitored_stage="current state"
         planning_group_name="{joint_group_name}"
-        target_pose="{approach_pose}"
         trajectory_sampling_rate="100"
         velocity_scale_factor="1.000000"
         task="{mtc_task}"
       />
       <Action
-        ID="SetupMTCPlanToPose"
+        ID="SetupMTCBatchPoseIK"
+        task="{mtc_task}"
+        target_poses="{approach_pose_ik_targets}"
+        monitored_stage="current state"
+        ik_group="{joint_group_name}"
+        end_effector_link="{ik_frame}"
+        end_effector_group=""
+        ik_timeout_s="1.0"
+        max_ik_solutions="8"
+        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.01}]"
+      />
+      <Action ID="ResetPoseStampedVector" vector="{target_pose_ik_targets}" />
+      <Action
+        ID="PushBackVector"
+        input_vector="{target_pose_ik_targets}"
+        element="{target_pose}"
+        output_vector="{target_pose_ik_targets}"
+      />
+      <Action
+        ID="SetupMTCConnectWithProRRT"
         acceleration_scale_factor="1.000000"
-        ik_frame="{ik_frame}"
         orientation_constraint="{orientation_constraint}"
         collision_check_params="[{override_scene_link_padding: true, link_padding: 0.01}]"
         max_iterations="50000"
-        monitored_stage="current state"
         planning_group_name="{joint_group_name}"
-        target_pose="{target_pose}"
         trajectory_sampling_rate="100"
         velocity_scale_factor="1.000000"
         task="{mtc_task}"
+      />
+      <Action
+        ID="SetupMTCBatchPoseIK"
+        task="{mtc_task}"
+        target_poses="{target_pose_ik_targets}"
+        monitored_stage="current state"
+        ik_group="{joint_group_name}"
+        end_effector_link="{ik_frame}"
+        end_effector_group=""
+        ik_timeout_s="1.0"
+        max_ik_solutions="8"
+        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.01}]"
       />
       <Decorator
         ID="ForceSuccess"

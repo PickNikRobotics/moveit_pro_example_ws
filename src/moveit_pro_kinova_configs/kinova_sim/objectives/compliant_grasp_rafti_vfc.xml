@@ -178,17 +178,32 @@
       </Control>
       <Action ID="InitializeMTCTask" task_id="" task="{mtc_task}" />
       <Action ID="SetupMTCCurrentState" task="{mtc_task}" />
+      <Action ID="ResetPoseStampedVector" vector="{hole_object_ik_targets}" />
       <Action
-        ID="SetupMTCPlanToPose"
-        target_pose="{hole_object}"
+        ID="PushBackVector"
+        input_vector="{hole_object_ik_targets}"
+        element="{hole_object}"
+        output_vector="{hole_object_ik_targets}"
+      />
+      <Action
+        ID="SetupMTCConnectWithProRRT"
         acceleration_scale_factor="1.000000"
-        ik_frame="grasp_link"
         max_iterations="5000"
-        monitored_stage="current state"
         planning_group_name="manipulator"
         task="{mtc_task}"
         trajectory_sampling_rate="100"
         velocity_scale_factor="1.000000"
+      />
+      <Action
+        ID="SetupMTCBatchPoseIK"
+        task="{mtc_task}"
+        target_poses="{hole_object_ik_targets}"
+        monitored_stage="current state"
+        ik_group="manipulator"
+        end_effector_link="grasp_link"
+        end_effector_group=""
+        ik_timeout_s="1.0"
+        max_ik_solutions="8"
       />
       <Action ID="PlanMTCTask" task="{mtc_task}" solution="{mtc_solution}" />
       <SubTree

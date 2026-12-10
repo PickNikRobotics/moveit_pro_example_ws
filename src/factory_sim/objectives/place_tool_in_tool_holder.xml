@@ -46,18 +46,34 @@
           />
         </Control>
       </Decorator>
+      <Action ID="ResetPoseStampedVector" vector="{approach_pose_ik_targets}" />
       <Action
-        ID="SetupMTCPlanToPose"
+        ID="PushBackVector"
+        input_vector="{approach_pose_ik_targets}"
+        element="{approach_pose}"
+        output_vector="{approach_pose_ik_targets}"
+      />
+      <Action
+        ID="SetupMTCConnectWithProRRT"
         acceleration_scale_factor="0.5"
-        ik_frame="tool0"
         collision_check_params="[{override_scene_link_padding: true, link_padding: 0.02}]"
         max_iterations="5000"
-        monitored_stage="current state"
         planning_group_name="manipulator"
-        target_pose="{approach_pose}"
         trajectory_sampling_rate="100"
         velocity_scale_factor="0.5"
         task="{mtc_task}"
+      />
+      <Action
+        ID="SetupMTCBatchPoseIK"
+        task="{mtc_task}"
+        target_poses="{approach_pose_ik_targets}"
+        monitored_stage="current state"
+        ik_group="manipulator"
+        end_effector_link="tool0"
+        end_effector_group=""
+        ik_timeout_s="1.0"
+        max_ik_solutions="8"
+        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.02}]"
       />
       <Action
         ID="SetupMTCMoveAlongFrameAxis"

@@ -287,8 +287,8 @@
         Enable interactive user prompts during teleoperation mode selection
       </input_port>
       <inout_port name="max_ik_solutions" default="8" type="unsigned int">
-        Maximum number of IK solutions PlanToPose will try to produce for a
-        given pose
+        Maximum number of IK solutions to collect for the target pose, at least
+        1.
       </inout_port>
       <inout_port name="max_mtc_solutions" default="1" type="unsigned long">
         Maximum number of MTC solutions to find before returning early (0 to
