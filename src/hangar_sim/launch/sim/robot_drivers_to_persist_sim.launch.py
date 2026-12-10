@@ -447,9 +447,6 @@ def generate_launch_description():
 
     hangar_sim_pkg = FindPackageShare("hangar_sim")
 
-    # TODO(#22640): when the stereo VO stack lands (#21469), launch it here when the
-    # enable_vo urdf_param is set, so one switch brings up the cameras and VO.
-
     # The two TIM571s are DEPTH_TYPE=THREE_D_LIDAR cameras in the MJCF, so
     # picknik_mujoco_ros publishes them as organized PointCloud2 on
     # /lidar_{front,rear}/points and never as a LaserScan. This node reads the
@@ -587,19 +584,14 @@ def generate_launch_description():
         output="log",
     )
 
-    # Fuse state estimator for mobile base localization
-    fuse_state_estimator = Node(
-        package="fuse_optimizers",
-        executable="fixed_lag_smoother_node",
-        name="state_estimator",
-        respawn=LaunchConfiguration("use_respawn"),
-        respawn_delay=2.0,
-        parameters=[
-            PathJoinSubstitution([hangar_sim_pkg, "config", "fuse", "fuse.yaml"]),
-            {"use_sim_time": use_sim_time},
-        ],
-        output="screen",
-        condition=IfCondition(LaunchConfiguration("use_fuse")),
+    from picknik_accessories.visual_odometry import launch_estimator
+
+    fuse_state_estimator = OpaqueFunction(
+        function=launch_estimator,
+        kwargs={
+            "package": "hangar_sim",
+            "condition": IfCondition(LaunchConfiguration("use_fuse")),
+        },
     )
 
     # Guards the one unsupported flag combination; the docstring carries the matrix.

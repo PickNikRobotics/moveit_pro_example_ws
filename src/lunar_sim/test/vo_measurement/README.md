@@ -4,7 +4,7 @@
 
 ## Customer Workflow
 
-1. Start `lunar_sim` normally with VO enabled and your model bundle configured. Connect the MoveIt Pro Desktop App.
+1. Set `enable_vo: true` in `config/config.yaml` for stereo rendering. In `config/visual_odometry.yaml`, select `mode: observational`, configure `runtime.bundle_manifest` and `runtime.device`, and supply verified isolation CPU/memory settings (plus GPU settings for CUDA). Rebuild changed packages and restart only your own Runtime; see the [managed setup](../../docs/visual_odometry.md). Connect the MoveIt Pro Desktop App.
 2. Open an interactive terminal in the running Runtime's ROS environment, using the same ROS domain and DDS configuration. Run:
 
    ```bash

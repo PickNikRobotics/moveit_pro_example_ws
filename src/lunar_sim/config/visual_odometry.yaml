@@ -1,0 +1,47 @@
+# Separate from enable_vo, which only enables simulator stereo rendering.
+mode: disabled
+runtime:
+  bundle_manifest: ""
+  device: cpu
+  camera_frame: oakd_left_optical_frame
+  odom_frame: camera_odom
+  left_image_topic: /oakd/left/image_rect
+  right_image_topic: /oakd/right/image_rect
+  left_camera_info_topic: /oakd/left/camera_info
+  right_camera_info_topic: /oakd/right/camera_info
+  model_width: 1024
+  model_height: 576
+  queue_depth: 2
+isolation:
+  # Deployment-specific, never infer available resources from a device name.
+  cpu_affinity: ""
+  address_space_limit_mb: 0
+  maximum_process_rss_mb: 0
+  resource_budget_verified: false
+  gpu_budget_verified: false
+bounds:
+  fusion_startup_ms: 5000
+  fusion_qualification_ms: 1000
+  fusion_maximum_interval_ms: 200
+  fusion_maximum_silence_ms: 200
+  fusion_maximum_source_age_ms: 200
+  fusion_maximum_inference_ms: 200
+  fusion_recovery_ms: 500
+sensor:
+  dimensions: 2
+  base_frame: footprint
+  # Model's fixed URDF footprint point, not instantaneous terrain contact.
+  physical_base_frame: chassis_link
+  state_point_in_physical_base: [0.0, 0.0, -0.13597]
+  topic: /stereo_visual_odometry/increment
+  admission_topic: /visual_odometry/admitted
+  # Characterize full state-point speed bounds in the external profile before fusion.
+  maximum_linear_velocity: 0.0
+  maximum_angular_velocity: 0.0
+  exact_extrinsic: false
+  extrinsic_provenance: ""
+  independent_measurement_profile: false
+  attitude_topic: ""
+  attitude_world_frame: ""
+  attitude_provenance: ""
+  independent_attitude_profile: false
