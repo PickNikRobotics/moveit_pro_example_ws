@@ -64,15 +64,52 @@ def test_navigation_uses_confirmed_planar_goal(
     navigation = tree.find(f".//Action[@ID='{consumer}']")
     assert navigation is not None
     assert navigation.get(input_port) == picker.get("user_pose")
-    sequence = tree.find("./BehaviorTree/Control[@ID='Sequence']")
-    assert sequence is not None
-    children = list(sequence)
-    refinement = sequence.find("./SubTree[@ID='Refine Localization In Place']")
-    assert refinement is not None
-    assert (
-        children.index(refinement) < children.index(picker) < children.index(navigation)
+    order = list(tree.iter())
+    refinement = tree.find(
+        "./BehaviorTree/Control[@ID='Sequence']/SubTree[@ID='Refine Localization In Place']"
     )
+    assert refinement is not None
+    assert order.index(refinement) < order.index(picker) < order.index(navigation)
     assert tree.find(".//Action[@ID='GetPoseFromUser']") is None
+
+
+@pytest.mark.parametrize(
+    ("filename", "consumer"),
+    [
+        ("navigate_to_clicked_point.xml", "FollowPathAction"),
+        ("navigate_to_clicked_point_with_replanning.xml", "NavigateToPoseAction"),
+    ],
+)
+def test_clicked_point_navigation_restores_controllers_on_failure_or_stop(
+    filename: str, consumer: str
+) -> None:
+    """The arm controller is restored however navigation ends, not only on success."""
+    tree = ET.parse(OBJECTIVES / filename)
+    finally_node = tree.find(".//Control[@ID='Finally']")
+    assert (
+        finally_node is not None
+    ), f"{filename} must restore controllers in a Finally cleanup branch."
+    main, cleanup = list(finally_node)
+    # Everything from the switch to Nav2 onward runs in the main branch, so any failure there still cleans up.
+    nav2 = main.find(
+        ".//Action[@ID='SwitchController'][@activate_controllers='platform_velocity_controller_nav2']"
+    )
+    assert nav2 is not None
+    navigation = main.find(f".//Action[@ID='{consumer}']")
+    assert navigation is not None
+    order = list(main.iter())
+    assert order.index(nav2) < order.index(navigation)
+    assert cleanup.get("ID") == "SwitchController"
+    assert cleanup.get("activate_controllers") == "joint_trajectory_controller"
+    assert cleanup.get("timeout") == "5.0"
+    # Automatic (de)activation releases the wheels from Nav2's controller so the whole-body controller can take them.
+    assert cleanup.get("automatic_activation", "true") == "true"
+    assert cleanup.get("automatic_deactivation", "true") == "true"
+    # Restoring is the cleanup branch's job alone; no second restore remains on the success path.
+    restores = tree.findall(
+        ".//Action[@ID='SwitchController'][@activate_controllers='joint_trajectory_controller']"
+    )
+    assert restores == [cleanup]
 
 
 def test_localization_uses_shared_picker_and_preserves_restore_flow() -> None:
@@ -109,16 +146,14 @@ def test_localization_uses_shared_picker_and_preserves_restore_flow() -> None:
 def test_navigation_path_approval_precedes_motion() -> None:
     """The confirmed goal is planned and approved before its path is followed."""
     tree = ET.parse(OBJECTIVES / "navigate_to_clicked_point.xml")
-    sequence = tree.find("./BehaviorTree/Control[@ID='Sequence']")
-    assert sequence is not None
-    children = list(sequence)
-    plan = sequence.find("./Action[@ID='ComputePathToPoseAction']")
-    approval = sequence.find("./Action[@ID='WaitForUserPathApproval']")
-    follow = sequence.find("./Action[@ID='FollowPathAction']")
+    order = list(tree.iter())
+    plan = tree.find(".//Action[@ID='ComputePathToPoseAction']")
+    approval = tree.find(".//Action[@ID='WaitForUserPathApproval']")
+    follow = tree.find(".//Action[@ID='FollowPathAction']")
     assert plan is not None
     assert approval is not None
     assert follow is not None
-    assert children.index(plan) < children.index(approval) < children.index(follow)
+    assert order.index(plan) < order.index(approval) < order.index(follow)
     assert approval.get("path") == follow.get("path") == plan.get("path")
 
 
