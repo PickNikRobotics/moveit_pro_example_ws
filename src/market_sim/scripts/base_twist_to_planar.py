@@ -270,10 +270,10 @@ class BaseTwistToPlanar(Node):
         return response
 
     def _on_teleop(self, msg):
-        if self._outranked(TELEOP):
-            return
         # Any teleop message takes the base, so a malformed one still stops it rather than yielding to automation.
         self._received_at[TELEOP] = self._now()
+        if self._outranked(TELEOP):
+            return
         if msg.header.frame_id not in ("", "base_link"):
             self._commands[TELEOP] = (None, 0, 0)
             self.get_logger().error(
@@ -284,15 +284,15 @@ class BaseTwistToPlanar(Node):
         self._store(TELEOP, msg.twist, stamp_ns(msg.header.stamp))
 
     def _on_twist(self, msg):
+        self._received_at[NAV2] = self._now()
         if self._outranked(NAV2):
             return
-        self._received_at[NAV2] = self._now()
         self._store(NAV2, msg, self._now())
 
     def _on_stamped_twist(self, msg):
+        self._received_at[CMD_VEL] = self._now()
         if self._outranked(CMD_VEL):
             return
-        self._received_at[CMD_VEL] = self._now()
         if msg.header.frame_id != "base_link":
             self._commands[CMD_VEL] = (None, 0, 0)
             self.get_logger().error(

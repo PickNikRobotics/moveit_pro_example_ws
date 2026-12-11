@@ -164,6 +164,16 @@ def test_node_loads_the_shipped_arbitration_yaml_as_its_defaults() -> None:
         assert [p.value for p in loaded.get_parameters(names)] == [
             p.value for p in defaults.get_parameters(names)
         ]
+
+        def dotted(tree, prefix=""):
+            for key, value in tree.items():
+                if isinstance(value, dict):
+                    yield from dotted(value, f"{prefix}{key}.")
+                else:
+                    yield f"{prefix}{key}"
+
+        ignored = [name for name in dotted(params) if not loaded.has_parameter(name)]
+        assert not ignored, f"The node does not declare {ignored}"
         defaults.destroy_node()
         loaded.destroy_node()
     finally:
@@ -558,7 +568,8 @@ def test_command_callbacks_gate_reset_reject_frames_and_expire_feedback() -> Non
 
 
 ARBITRATION_LABELS = {
-    "E": [0.2, 0.0, 0.0],  # Nav2 and /cmd_vel, both sending the same command
+    "C": [0.2, 0.0, 0.0],  # /cmd_vel
+    "N": [0.15, 0.0, 0.0],  # Nav2
     "U": [-0.25, 0.0, 0.0],  # undock
     "T": [0.0, 0.1, 0.0],  # teleop
     "Z": [0.0, 0.0, 0.0],
@@ -566,7 +577,7 @@ ARBITRATION_LABELS = {
 
 
 def test_teleop_outranks_undock_and_cmd_vel_with_zero_on_every_handover() -> None:
-    """Teleop takes the base from cmd_vel and undock, and each resumes only after the hold and a zero."""
+    """Teleop takes the base from cmd_vel and undock, and each resumes ahead of Nav2 only after the hold and a zero."""
     hold = 0.8
     rclpy.init()
     node = BaseTwistToPlanar(
@@ -615,7 +626,13 @@ def test_teleop_outranks_undock_and_cmd_vel_with_zero_on_every_handover() -> Non
         output.append((time.monotonic(), label))
 
     peer.create_subscription(Float64MultiArray, "/base_jgvc/commands", record, 10)
-    state = {"teleop": False, "teleop_frame": "", "external": True, "undock": True}
+    state = {
+        "teleop": False,
+        "teleop_frame": "",
+        "external": True,
+        "undock": True,
+        "ticks": 0,
+    }
 
     def publish():
         now = peer.get_clock().now().to_msg()
@@ -624,8 +641,12 @@ def test_teleop_outranks_undock_and_cmd_vel_with_zero_on_every_handover() -> Non
         feedback.publish(encoder)
         ready.publish(Bool(data=True))
         reset_hold.publish(Bool(data=False))
+        state["ticks"] += 1
         if state["external"]:
-            nav.publish(twist(0.2))
+            nav.publish(twist(0.15))
+        # /cmd_vel publishes more slowly than Nav2, so Nav2 would drive first if cmd_vel's
+        # activity were lost while teleop or undock outranked it.
+        if state["external"] and state["ticks"] % 15 == 0:
             stamped = TwistStamped()
             stamped.header.frame_id = "base_link"
             stamped.header.stamp = now
@@ -692,12 +713,12 @@ def test_teleop_outranks_undock_and_cmd_vel_with_zero_on_every_handover() -> Non
             and nav.get_subscription_count() > 0
             and undock.get_subscription_count() > 0
         )
-        settle("E")
+        settle("C")
         assert owner_is("cmd_vel")
 
         # Teleop outranks Nav2 and other /cmd_vel clients, through a zero.
         state["teleop"] = True
-        phase("T", r"E*Z+T+")
+        phase("T", r"C*Z+T+")
         assert owner_is("teleop")
 
         # A teleop message in another frame keeps teleop's ownership but commands zero.
@@ -711,15 +732,15 @@ def test_teleop_outranks_undock_and_cmd_vel_with_zero_on_every_handover() -> Non
         # Silence: the teleop command goes stale, and the next source resumes only after the hold and a zero.
         state["teleop"] = False
         stopped = time.monotonic()
-        start = phase("E", r"T*Z+E+")
-        resumed = next(t for t, label in output[start:] if label == "E")
+        start = phase("C", r"T*Z+C+")
+        resumed = next(t for t, label in output[start:] if label == "C")
         assert hold <= resumed - stopped <= hold + 0.3
         assert owner_is("cmd_vel")
 
         # Undock still owns the base against cmd_vel and nav2.
         start = len(output)
         assert call(acquire).success
-        phase("U", r"E*Z+U+", start)
+        phase("U", r"C*Z+U+", start)
         assert owner_is("undock")
 
         # Teleop overrides the undock in progress, and the undock resumes after the hold.
@@ -738,11 +759,11 @@ def test_teleop_outranks_undock_and_cmd_vel_with_zero_on_every_handover() -> Non
         spin(0.2)
         assert output[-1][1] == "T" and owner_is("teleop")
         state["teleop"] = False
-        phase("E", r"T*Z+E+")
+        phase("C", r"T*Z+C+")
 
         labels = re.sub(r"(.)\1+", r"\1", "".join(entry[1] for entry in output))
         assert "?" not in labels
-        assert not re.search(r"[ETU][ETU]", labels), labels
+        assert not re.search(r"[CNTU][CNTU]", labels), labels
         assert owner_is("cmd_vel")
     finally:
         executor.shutdown()
