@@ -169,8 +169,51 @@ requires reverting its model and xacro additions; no external Livox driver is in
 ## Teleoperation
 
 Teleoperation jogs each arm, and the `mobile_base` group jogs the base (joint jog through
-`base_jvc`, pose jog through `base_vfc`). Nav2 drives the base through `base_jgvc`.
-The `spine` group joint-jogs the spine through `spine_jvc`.
+`base_jvc`, pose jog through `base_vfc`). The `spine` group joint-jogs the spine through `spine_jvc`.
+
+Every base velocity source meets in `scripts/base_twist_to_planar.py`, which commands `base_jgvc`.
+It gives the base to one source at a time:
+
+| Source | Message | Active |
+|---|---|---|
+| `teleop` | `TwistStamped` in `base_link` (or empty `frame_id`), for example from a joystick node | for `teleop.hold_sec` after any message |
+| `undock` | Undock From D4's `VelocityForceCommand` | from `/market_sim/acquire_undock` to `/market_sim/release_undock` |
+| `cmd_vel` | `TwistStamped` in `base_link` from any other client | for `twist_timeout_sec` after any message |
+| `nav2` | `Twist` from the Nav2 controller and recoveries | for `twist_timeout_sec` after any message |
+
+The highest-priority active source owns the base, and messages from lower sources are ignored while it is
+active; with none active, the last source in the list owns it. Each change of owner publishes one zero
+command, and the new owner moves the base only with a command it sends after the change. The current owner is
+latched on `/market_sim/base_command_owner`. The order and topics are in `config/base_command_arbitration.yaml`,
+which the driver launch file loads; the bridge refuses to start unless `source_priority` lists the four
+sources exactly once each:
+
+```yaml
+base_twist_to_planar:
+  ros__parameters:
+    # Source names, highest priority first. The highest-priority active source
+    # owns the base and lower ones are ignored. Each change of owner sends one zero.
+    # Must list every source below exactly once.
+    source_priority: [teleop, undock, cmd_vel, nav2]
+
+    teleop:                     # joystick, geometry_msgs/TwistStamped in base_link
+      topic: /market_sim/teleop_cmd_vel
+      hold_sec: 1.0             # keeps the base this long after its last message
+    undock:                     # Undock From D4, active from acquire to release
+      # Must match velocity_force_controller_command_topic in objectives/undock_from_d4.xml.
+      topic: /market_sim/undock_velocity_command
+    cmd_vel:                    # any other client, geometry_msgs/TwistStamped in base_link
+      topic: /cmd_vel
+    nav2:                       # Nav2 controller and recoveries, geometry_msgs/Twist
+      topic: /nav2_cmd_vel
+
+    # cmd_vel and nav2 count as active while their last command is newer than this.
+    twist_timeout_sec: 0.5
+```
+
+With the default order a joystick takes the base from an undock in progress, which keeps running and drives
+again once the joystick lets go, and from a Nav2 drive, which resumes the same way. A `/cmd_vel` client
+takes the base from Nav2 the same way.
 
 ## Localization and navigation Objectives
 
@@ -218,7 +261,7 @@ current robot, rather than inheriting measurements from another base.
 The D4 demonstration uses a lidar-visible simulated box dock, backs straight out for eight seconds
 at 0.25 m/s, stops, and runs 150 in-place localization updates before navigating. The dock face
 leaves 0.209 m beyond the nominal stowed footprint at `(25, 0)`; this is a simulated standoff, not a
-contact docking controller. `Undock From D4` uses the installed `PublishVelocityForceCommand` Behavior to publish velocity-only commands through the existing command bridge, not directly to a controller. The eight-second reverse and half-second zero command are bounded; cleanup also sends zero on failure or cancellation. The Objective acquires exclusive bridge command ownership before reversing and releases it only after zero-command cleanup; release also runs when acquisition fails or the Objective is stopped, so a failed acquisition clears an owner leaked by an earlier execution. Nav2 and `/cmd_vel` messages are discarded while undock owns the command, even if undock input is stale or invalid. Release publishes zero and clears stored commands; only a newly received external command can resume motion. This source priority does not cancel an old Nav2 goal. The bridge retains its localization/encoder watchdog and rejects stale input after 0.5 s.
+contact docking controller. `Undock From D4` uses the installed `PublishVelocityForceCommand` Behavior to publish velocity-only commands through the existing command bridge, not directly to a controller. The eight-second reverse and half-second zero command are bounded; cleanup also sends zero on failure or cancellation. The Objective acquires exclusive bridge command ownership before reversing and releases it only after zero-command cleanup; release also runs when acquisition fails or the Objective is stopped, so a failed acquisition clears an owner leaked by an earlier execution. With the default source order, Nav2 and `/cmd_vel` messages are discarded while undock owns the command, even if undock input is stale or invalid, and teleop still outranks it (see [Teleoperation](#teleoperation)). Release publishes zero unless a higher-priority source holds the base; only a newly received command can resume motion. This source priority does not cancel an old Nav2 goal. The bridge retains its localization/encoder watchdog and rejects stale input after 0.5 s.
 If the agent crashes mid-undock and Nav2 or `/cmd_vel` stays ignored, recover with `ros2 service call /market_sim/release_undock std_srvs/srv/Trigger`.
 
 In-place refinement samples a 10 cm / 0.1 rad standard deviation around the current estimate. A
