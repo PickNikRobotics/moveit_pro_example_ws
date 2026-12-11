@@ -7,16 +7,12 @@
     _favorite="false"
   >
     <Control ID="Sequence" name="TopLevelSequence">
+      <SubTree ID="Move to Look at Plane" _collapsed="true" />
+      <!--The planning scene holds no hangar geometry, so plan validation sees the aircraft only through this capture: put the camera's view, without the floor, into the octomap.-->
       <SubTree
-        ID="Move to Waypoint (JTC)"
+        ID="Capture Scene"
         _collapsed="true"
-        acceleration_scale_factor="1.0"
-        controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
-        controller_names="joint_trajectory_controller"
-        joint_group_name="manipulator"
-        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
-        velocity_scale_factor="1.0"
-        waypoint_name="Look at Plane"
+        point_cloud="{point_cloud}"
       />
       <Action
         ID="CreatePoseStamped"
@@ -108,6 +104,17 @@
         cartesian_constraint="[{constraint_type: position_and_orientation}]"
         tip_links="grasp_link"
         trajectory_timing="[{mode: time_optimal}]"
+      />
+      <Action
+        ID="GetCurrentPlanningScene"
+        planning_scene_msg="{planning_scene}"
+      />
+      <Action
+        ID="ValidateTrajectory"
+        planning_scene_msg="{planning_scene}"
+        planning_group_name="manipulator"
+        joint_trajectory_msg="{joint_trajectory_msg}"
+        debug_solution="{debug_solution}"
       />
       <Action ID="IsUserAvailable" />
       <Action ID="WaitForMTCSolutionApproval" solution="{debug_solution}" />
