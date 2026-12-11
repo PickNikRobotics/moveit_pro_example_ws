@@ -158,7 +158,7 @@ class BaseTwistToPlanar(Node):
             )
         # Per source: the latest usable twist, its timestamp for the watchdog, and when it arrived.
         self._commands = {source: (None, 0, 0) for source in SOURCES}
-        # When each source's last message arrived, for the time-limited activity of teleop and external.
+        # When each source's last message arrived, for the time-limited activity of teleop, cmd_vel and nav2.
         self._received_at = {TELEOP: None, CMD_VEL: None, NAV2: None}
         self._owner = self._priority[-1]
         self._handover_at = 0
