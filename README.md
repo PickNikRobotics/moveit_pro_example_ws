@@ -12,7 +12,7 @@ git lfs install
 git clone <repo-url>
 ```
 
-Robot descriptions and simulation assets are vendored under `src/external_dependencies`, along with `feetech_ros2_driver`, the hardware driver `so101_base_config` uses to command real SO-101 hardware; each vendored source has an `UPSTREAM.yaml` file recording its repository, commit, and pruned paths. No source submodules are required for simulation.
+Robot descriptions and simulation assets are vendored under `src/external_dependencies`, along with `feetech_ros2_driver`, the hardware driver `so101_base_config` uses to command real SO-101 hardware. Each vendored source has an `UPSTREAM.yaml` recording the upstream repository, the exact commit the files came from, which paths were retained, and which of them PickNik modified. No source submodules are required for simulation.
 
 The `moveit_pro_sam2` submodule contains an optional perception model used by ML demonstration Objectives. Initialize it only when those Objectives are needed:
 
@@ -113,3 +113,12 @@ If the PR is ready but `Build Status` still says `awaiting review`, convert it t
 
 > [!WARNING]
 > The hold covers `pull_request` events only. A `repository_dispatch` whose `base_branch` names a `vendored-refresh/` branch, or a `workflow_dispatch` run on that branch, still runs `integration-test` before review. Both triggers need repository write access, so do not dispatch CI against an unreviewed refresh branch.
+
+Validate the refreshed source before committing:
+
+```bash
+python3 bin/validate_workspace_dependencies.py                    # offline structural checks
+python3 bin/validate_workspace_dependencies.py --verify-upstream  # compare against pinned upstream commits
+```
+
+Run the upstream comparison manually after re-vendoring. It requires network access. The PR dependency-policy check validates structure only; upstream drift reporting is non-blocking, and the weekly refresh jobs remain separate from the PR gate.

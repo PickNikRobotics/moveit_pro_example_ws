@@ -18,7 +18,7 @@ vendored_paths:
   - src/franka_meshes/meshes/robots/fr3v2/visual
   - src/franka_meshes/script
   - src/franka_meshes/test
-pruned_paths:
+pruning_notes:
   - everything in the upstream workspace other than src/franka_meshes, which is a robot configuration workspace rather than a mesh package
 modified_paths:
   - src/franka_meshes/script/generate_collision_decomposition.py

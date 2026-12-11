@@ -8,7 +8,7 @@ vendored_paths:
   - kortex_description/package.xml
   - kortex_description/arms/gen3/7dof/meshes
   - kortex_description/arms/gen3/7dof/urdf
-pruned_paths:
+pruning_notes:
   - kortex_api
   - kortex_bringup
   - kortex_driver
