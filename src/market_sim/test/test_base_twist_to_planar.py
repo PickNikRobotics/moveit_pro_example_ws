@@ -28,6 +28,7 @@
 
 """Duo velocity conversion and fail-closed command callbacks using real ROS messages."""
 
+import importlib.util
 import math
 import re
 import sys
@@ -38,7 +39,11 @@ import yaml
 
 import pytest
 import rclpy
+from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import Twist, TwistStamped
+from launch import LaunchContext
+from launch.utilities import perform_substitutions
+from launch_ros.actions import Node as LaunchNode
 from moveit_pro_controllers_msgs.msg import VelocityForceCommand
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
@@ -163,11 +168,33 @@ def test_node_loads_the_shipped_arbitration_yaml_as_its_defaults() -> None:
         loaded.destroy_node()
     finally:
         rclpy.shutdown()
-    launch = (
-        ARBITRATION_YAML.parents[1]
-        / "launch/sim/robot_drivers_to_persist_sim.launch.py"
-    ).read_text()
-    assert '"config", "base_command_arbitration.yaml"' in launch
+
+
+def test_driver_launch_passes_the_installed_arbitration_yaml_to_the_bridge() -> None:
+    """The launched base_twist_to_planar process is handed the installed arbitration file."""
+    share = Path(get_package_share_directory("market_sim"))
+    spec = importlib.util.spec_from_file_location(
+        "robot_drivers_to_persist_sim",
+        share / "launch/sim/robot_drivers_to_persist_sim.launch.py",
+    )
+    launch_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(launch_module)
+    bridges = [
+        entity
+        for entity in launch_module.generate_launch_description().entities
+        if isinstance(entity, LaunchNode)
+        and entity.node_executable == "base_twist_to_planar.py"
+    ]
+    assert len(bridges) == 1
+    context = LaunchContext()
+    bridges[0]._perform_substitutions(context)
+    assert bridges[0].node_name.rsplit("/", 1)[-1] == "base_twist_to_planar"
+    context.extend_locals({"ros_specific_arguments": {"name": "", "ns": ""}})
+    cmd = [perform_substitutions(context, part) for part in bridges[0].cmd]
+    params_files = [
+        cmd[i + 1] for i, arg in enumerate(cmd[:-1]) if arg == "--params-file"
+    ]
+    assert str(share / "config/base_command_arbitration.yaml") in params_files
 
 
 @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
