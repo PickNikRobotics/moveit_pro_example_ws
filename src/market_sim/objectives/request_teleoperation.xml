@@ -58,7 +58,6 @@
                       <Action
                         ID="PoseJog"
                         controller_names="{controllers}"
-                        link_padding="{link_padding}"
                         collision_check_params="{collision_check_params}"
                         planning_group_names="{planning_groups}"
                         stop_safety_factor="1.500000"
@@ -177,7 +176,6 @@
                   controller_action_server="{controller_action_server}"
                   controller_names="{joint_trajectory_controller_name}"
                   joint_group_name="{default_planning_group}"
-                  link_padding="{link_padding}"
                   collision_check_params="{collision_check_params}"
                   execution_pipeline="{execution_pipeline}"
                 />
@@ -244,7 +242,6 @@
                     controller_names="{joint_trajectory_controller_name}"
                     controller_action_name="{controller_action_server}"
                     execution_pipeline="{execution_pipeline}"
-                    link_padding="{link_padding}"
                     collision_check_params="{collision_check_params}"
                     ik_frame="{tip_link}"
                     planning_group_name="{planning_group}"
@@ -331,16 +328,10 @@
         default="[]"
         type="moveit_studio_msgs::msg::CollisionCheckParams"
       >
-        Collision-validation parameters for the motion planning subtrees and for
-        PoseJog, which honors only the padding fields. Empty (default) uses the
-        planning scene's link padding. link_padding applies only while
-        override_scene_link_padding is true.
-      </input_port>
-      <input_port name="link_padding" default="{link_padding}" type="double">
-        DEPRECATED: set override_scene_link_padding: true and link_padding in
-        collision_check_params instead. While set, this value takes precedence
-        for the planning subtrees and PoseJog, and a deprecation warning is
-        logged.
+        Collision-check parameters for planned motions. Pose jogging uses only
+        its padding fields. Joint jogging ignores this port and never pads the
+        robot links. Empty (default) uses the planning scene's link padding.
+        link_padding applies only while override_scene_link_padding is true.
       </input_port>
       <input_port name="execution_pipeline" default="jtac" type="std::string" />
       <input_port name="require_user_approval" default="true" type="bool">
