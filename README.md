@@ -12,7 +12,7 @@ git lfs install
 git clone <repo-url>
 ```
 
-Robot descriptions and simulation assets are vendored under `src/external_dependencies`; each vendored source has an `UPSTREAM.yaml` file recording its repository, commit, and pruned paths. The workspace has no Git submodules.
+Robot descriptions and simulation assets are vendored under `src/external_dependencies`. Each vendored source has an `UPSTREAM.yaml` recording the upstream repository, the exact commit the files came from, which paths were retained, and which of them PickNik modified. The workspace has no Git submodules.
 
 The `moveit_pro_sam2` package contains the SAM 2.1 perception models used by ML demonstration Objectives. Its ONNX files, about 869 MB, are stored in Git LFS and check out with the rest of the workspace. To skip them, clone with `git clone --config lfs.fetchexclude='src/moveit_pro_sam2/models/**' <repo-url>`. The SAM2 Objectives need the models; to fetch them later, run `git config --unset lfs.fetchexclude; git lfs pull` and rebuild `moveit_pro_sam2`. Before updating a clone that has the old `moveit_pro_sam2` submodule checked out, run `git submodule deinit src/moveit_pro_sam2`, or the checkout aborts. `deinit` empties that directory, including ignored files such as local build output, and refuses only on tracked changes or untracked files, so first copy out any local files you need from `src/moveit_pro_sam2`. A clone that had the old submodule keeps a second copy of the models in `.git/modules/src/moveit_pro_sam2`. Before you delete that directory to reclaim the space, publish or back up any local commits and stashes in it; deleting it cannot be undone.
 
@@ -112,3 +112,12 @@ If the PR is ready but `Build Status` still says `awaiting review`, convert it t
 
 > [!WARNING]
 > The hold covers `pull_request` events only. A `repository_dispatch` whose `base_branch` names a `vendored-refresh/` branch, or a `workflow_dispatch` run on that branch, still runs `integration-test` before review. Both triggers need repository write access, so do not dispatch CI against an unreviewed refresh branch.
+
+Validate the refreshed source before committing:
+
+```bash
+python3 bin/validate_workspace_dependencies.py                    # offline structural checks
+python3 bin/validate_workspace_dependencies.py --verify-upstream  # compare against pinned upstream commits
+```
+
+Run the upstream comparison manually after re-vendoring. It requires network access. The PR dependency-policy check validates structure only; upstream drift reporting is non-blocking, and the weekly refresh jobs remain separate from the PR gate.
