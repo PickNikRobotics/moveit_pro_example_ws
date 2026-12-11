@@ -72,6 +72,8 @@ ros_global_params:
 # For more information, refer to https://moveit.picknik.ai/main/doc/how_to_guides/moveit_configuration/moveit_configuration_tutorial.html
 # [Required]
 moveit_params:
+  # Robot link padding for collision checks, in meters. A Behavior's collision_check_params can override it.
+  link_padding: 0.01
   # Used by the Waypoint Manager to save joint states from this joint group.
   joint_group_name: "manipulator"
 

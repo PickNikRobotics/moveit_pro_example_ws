@@ -41,6 +41,9 @@ hardware:
     path: "launch/sim/robot_drivers_to_persist_sim.launch.py"
 
 moveit_params:
+  # Robot link padding for collision checks, in meters. A Behavior's collision_check_params can override it.
+  # 0 here, because at 0.01 m the arm's resting pose is self-colliding.
+  link_padding: 0.0
   joint_limits:
     package: "hangar_sim"
     path: "config/moveit/joint_limits.yaml"

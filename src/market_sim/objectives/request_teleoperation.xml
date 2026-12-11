@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root BTCPP_format="4" main_tree_to_execute="Request Teleoperation">
-  <!--Copy of the core Request Teleoperation (MoveIt Pro 10.2.0), migrated to the teleoperation command action, so it requires MoveIt Pro 11.0.0 or later. Only change: the base iMarker drives with Nav2.-->
+  <!--Copy of the core Request Teleoperation (MoveIt Pro 10.2.0), migrated to the teleoperation command action and the 11.0 collision_check_params default, so it requires MoveIt Pro 11.0.0 or later. Beyond those migrations, it differs only in that the base iMarker drives with Nav2.-->
   <!--The integer value used here for teleoperation mode comes from the moveit_studio_sdk_msgs/TeleoperationMode ROS message.-->
   <BehaviorTree
     ID="Request Teleoperation"
@@ -328,13 +328,13 @@
       </input_port>
       <input_port
         name="collision_check_params"
-        default="[{override_scene_link_padding: true, link_padding: 0.01}]"
+        default="[]"
         type="moveit_studio_msgs::msg::CollisionCheckParams"
       >
-        Collision-validation parameters for the motion planning subtrees and
-        for PoseJog, which honors only the padding fields. The default
-        overrides the scene padding with 0.01 m (override_scene_link_padding
-        must be true for link_padding to apply).
+        Collision-validation parameters for the motion planning subtrees and for
+        PoseJog, which honors only the padding fields. Empty (default) uses the
+        planning scene's link padding. link_padding applies only while
+        override_scene_link_padding is true.
       </input_port>
       <input_port name="link_padding" default="{link_padding}" type="double">
         DEPRECATED: set override_scene_link_padding: true and link_padding in

@@ -65,6 +65,8 @@ ros_global_params:
 # Configuration files for MoveIt.
 # [Required]
 moveit_params:
+  # Robot link padding for collision checks, in meters. A Behavior's collision_check_params can override it.
+  link_padding: 0.01
   # Used by the Waypoint Manager to save joint states from this joint group.
   joint_group_name: "base"
 
