@@ -200,6 +200,7 @@ base_twist_to_planar:
       topic: /market_sim/teleop_cmd_vel
       hold_sec: 1.0             # keeps the base this long after its last message
     undock:                     # Undock From D4, active from acquire to release
+      # Must match velocity_force_controller_command_topic in objectives/undock_from_d4.xml.
       topic: /market_sim/undock_velocity_command
     cmd_vel:                    # any other client, geometry_msgs/TwistStamped in base_link
       topic: /cmd_vel
