@@ -574,6 +574,12 @@ ARBITRATION_LABELS = {
     "T": [0.0, 0.1, 0.0],  # teleop
     "Z": [0.0, 0.0, 0.0],
 }
+# The test peers publish every PEER_PERIOD_SEC. A slow source publishes once every SLOW_SOURCE_TICKS
+# of those, slower than the bridge's 50 Hz tick, so a lower source streaming every period would drive
+# first if the slow source's activity were lost while a higher source outranked it.
+PEER_PERIOD_SEC = 0.01
+SLOW_SOURCE_TICKS = 15
+SLOW_SOURCE_PERIOD_SEC = PEER_PERIOD_SEC * SLOW_SOURCE_TICKS
 
 
 def test_teleop_outranks_undock_and_cmd_vel_with_zero_on_every_handover() -> None:
@@ -644,9 +650,7 @@ def test_teleop_outranks_undock_and_cmd_vel_with_zero_on_every_handover() -> Non
         state["ticks"] += 1
         if state["external"]:
             nav.publish(twist(0.15))
-        # /cmd_vel publishes more slowly than Nav2, so Nav2 would drive first if cmd_vel's
-        # activity were lost while teleop or undock outranked it.
-        if state["external"] and state["ticks"] % 15 == 0:
+        if state["external"] and state["ticks"] % SLOW_SOURCE_TICKS == 0:
             stamped = TwistStamped()
             stamped.header.frame_id = "base_link"
             stamped.header.stamp = now
@@ -669,7 +673,7 @@ def test_teleop_outranks_undock_and_cmd_vel_with_zero_on_every_handover() -> Non
             jog.twist = twist(vy=0.1)
             teleop.publish(jog)
 
-    peer.create_timer(0.01, publish)
+    peer.create_timer(PEER_PERIOD_SEC, publish)
 
     def spin(seconds):
         deadline = time.monotonic() + seconds
@@ -734,7 +738,7 @@ def test_teleop_outranks_undock_and_cmd_vel_with_zero_on_every_handover() -> Non
         stopped = time.monotonic()
         start = phase("C", r"T*Z+C+")
         resumed = next(t for t, label in output[start:] if label == "C")
-        assert hold <= resumed - stopped <= hold + 0.3
+        assert hold <= resumed - stopped <= hold + SLOW_SOURCE_PERIOD_SEC + 0.3
         assert owner_is("cmd_vel")
 
         # Undock still owns the base against cmd_vel and nav2.
@@ -791,6 +795,7 @@ def test_configured_order_puts_undock_above_teleop_on_a_configured_topic() -> No
     acquire = peer.create_client(Trigger, "/market_sim/acquire_undock")
     release = peer.create_client(Trigger, "/market_sim/release_undock")
     joystick = peer.create_publisher(TwistStamped, "/joystick/cmd_vel", 10)
+    nav = peer.create_publisher(Twist, "/nav2_cmd_vel", 10)
     default_topic = peer.create_publisher(
         TwistStamped, "/market_sim/teleop_cmd_vel", 10
     )
@@ -818,7 +823,7 @@ def test_configured_order_puts_undock_above_teleop_on_a_configured_topic() -> No
         )
 
     peer.create_subscription(Float64MultiArray, "/base_jgvc/commands", record, 10)
-    state = {"joystick": True, "default_topic": False}
+    state = {"joystick": True, "default_topic": False, "nav2": False, "ticks": 0}
 
     def publish():
         now = peer.get_clock().now().to_msg()
@@ -835,15 +840,18 @@ def test_configured_order_puts_undock_above_teleop_on_a_configured_topic() -> No
         command.velocity_controlled_axes.rz = True
         command.twist = twist(-0.25)
         undock.publish(command)
+        state["ticks"] += 1
+        if state["nav2"]:
+            nav.publish(twist(0.15))
         jog = TwistStamped()
         jog.header.stamp = now
         jog.twist = twist(vy=0.1)
-        if state["joystick"]:
+        if state["joystick"] and state["ticks"] % SLOW_SOURCE_TICKS == 0:
             joystick.publish(jog)
         if state["default_topic"]:
             default_topic.publish(jog)
 
-    peer.create_timer(0.01, publish)
+    peer.create_timer(PEER_PERIOD_SEC, publish)
 
     def spin(seconds):
         deadline = time.monotonic() + seconds
@@ -873,7 +881,9 @@ def test_configured_order_puts_undock_above_teleop_on_a_configured_topic() -> No
         until(lambda: joystick.get_subscription_count() > 0)
         # The joystick on its configured topic drives the base while no undock is active.
         phase("T", r"Z*T+")
-        # The undock outranks it: the joystick keeps publishing but is discarded until release.
+        # The undock outranks it: the joystick and Nav2 keep publishing but are discarded until
+        # release, when the joystick takes the base ahead of Nav2.
+        state["nav2"] = True
         start = len(output)
         assert call(acquire).success
         phase("U", r"T*Z+U+", start)
@@ -883,12 +893,13 @@ def test_configured_order_puts_undock_above_teleop_on_a_configured_topic() -> No
         assert call(release).success
         phase("T", r"U*Z+T+", start)
         # The default topic is not subscribed once teleop.topic names another one.
+        state["nav2"] = False
         state["joystick"], state["default_topic"] = False, True
         phase("Z", r"T*Z+")
         spin(0.8)
         assert set(output[-30:]) == {"Z"}
         labels = re.sub(r"(.)\1+", r"\1", "".join(output))
-        assert "?" not in labels and not re.search(r"[TU][TU]", labels), labels
+        assert "?" not in labels and not re.search(r"[NTU][NTU]", labels), labels
     finally:
         executor.shutdown()
         node.destroy_node()
