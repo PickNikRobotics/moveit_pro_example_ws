@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root
+  BTCPP_format="4"
+  main_tree_to_execute="Stack Cubes with GR00T Until the Cube Poses Confirm"
+>
+  <!--
+    Stack Cubes Until the Cube Poses Confirm with an in-process GR00T N1.7
+    policy in place of the /get_action_chunk service. A GR00T N1.7 bundle
+    accepts only the prompt it was exported for, so set model_bundle_manifest
+    to a bundle exported for "stack the blue cube on the green cube", the
+    prompt in Stack Cubes with the VLA Policy or Fail When Time Runs Out, and
+    with real-time chunking recorded. That prompt, the check below and the
+    bundle change together. Only the check ends the run as SUCCESS. If the
+    policy run ends first, the policy Subtree logs why and fails, and the
+    ReactiveFallback fails with it. Run Reset MuJoCo Sim between attempts.
+  -->
+  <BehaviorTree
+    ID="Stack Cubes with GR00T Until the Cube Poses Confirm"
+    _description="Stack the blue cube on the green cube with an in-process GR00T N1.7 policy, and end the run once the simulator's cube poses show the blue cube on the green one and the gripper has let go. Needs a GR00T N1.7 bundle exported for this prompt. Fails if the cubes are not stacked within 30 s of policy motion."
+    _favorite="false"
+  >
+    <Control ID="Sequence" name="root">
+      <!-- Load the policy once, before any motion or task-completion control nodes. -->
+      <Action
+        ID="LoadGr00tPolicy"
+        model_bundle_manifest="{model_bundle_manifest}"
+        policy="{policy}"
+      />
+      <Action
+        ID="SwitchController"
+        activate_controllers="joint_trajectory_admittance_controller"
+        deactivate_controllers="velocity_force_controller"
+        strictness="2"
+        timeout="-1.000000"
+        controller_list_action_name="/controller_manager/list_controllers"
+        controller_switch_action_name="/controller_manager/switch_controller"
+      />
+      <Action
+        ID="MoveGripperAction"
+        gripper_command_action_name="/robotiq_gripper_controller/gripper_cmd"
+        position="0.0"
+      />
+      <SubTree ID="Move to Waypoint" _collapsed="true" waypoint_name="Home" />
+      <Control ID="ReactiveFallback">
+        <!--Runs before the policy, 100 times a second. When the check passes, the ReactiveFallback stops the policy and succeeds.-->
+        <SubTree
+          ID="Check if One Cube Is on Another"
+          _collapsed="true"
+          top_color="blue"
+          bottom_color="green"
+        />
+        <SubTree
+          ID="Stack Cubes with the VLA Policy or Fail When Time Runs Out"
+          policy="{policy}"
+          _collapsed="true"
+        />
+      </Control>
+      <Action
+        ID="LogMessage"
+        message="The blue cube is on the green cube and the gripper has let go."
+        log_level="info"
+      />
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Stack Cubes with GR00T Until the Cube Poses Confirm">
+      <MetadataFields>
+        <Metadata runnable="true" />
+        <Metadata subcategory="Application - VLA Examples" />
+      </MetadataFields>
+      <input_port name="model_bundle_manifest" default="" type="std::string">
+        Absolute path to the exported GR00T N1.7 model.yaml in the Runtime,
+        exported for the prompt "stack the blue cube on the green cube" with
+        real-time chunking. Required; supports ~ and $HOME expansion.
+      </input_port>
+    </SubTree>
+  </TreeNodesModel>
+</root>

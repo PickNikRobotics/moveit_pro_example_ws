@@ -10,7 +10,11 @@ and serving instructions live.
 
 In the Desktop App, open `Stack Cubes with the VLA Policy`, set `use_in_process_policy` to `true`, and set `model_bundle_manifest` to the absolute path of the exported pi0.5 bundle's `model.yaml` inside the Runtime. The loader accepts `~` and `$HOME` expansion. Use the bundle trained for this scene's joint and camera ordering and compiled for the Runtime's device and LibTorch version. The bundle and its weights are supplied separately.
 
-`LoadPi05Policy` loads the bundle before motion and shares its handle with `ExecutePolicy`. RTC remains enabled, using the Objective's explicit guidance width. Leave `use_in_process_policy=false` to use `/get_action_chunk`. Stop and relaunch the Objective after changing either selection input. The other cube-stacking Objectives continue to use their service-backed handles.
+`LoadPi05Policy` loads the bundle before motion and shares its handle with `ExecutePolicy`. RTC remains enabled, using the Objective's explicit guidance width. Leave `use_in_process_policy=false` to use `/get_action_chunk`. Stop and relaunch the Objective after changing either selection input. The other cube-stacking Objectives, apart from the GR00T one below, continue to use their service-backed handles.
+
+## In-process GR00T N1.7 with RTC
+
+`Stack Cubes with GR00T Until the Cube Poses Confirm` runs a GR00T N1.7 fine-tune in the Runtime through `LoadGr00tPolicy` and `ExecutePolicy`, with RTC on, and ends the run once the cube poses show the blue cube on the green one, as `Stack Cubes Until the Cube Poses Confirm` does. Set `model_bundle_manifest` to the absolute path of the exported bundle's `model.yaml` inside the Runtime. A GR00T N1.7 bundle accepts only the prompt it was exported for, so it must be exported for `stack the blue cube on the green cube`, with real-time chunking recorded, for this scene's joint and camera ordering. The bundle and its weights are supplied separately.
 
 ## Hardware requirements
 
