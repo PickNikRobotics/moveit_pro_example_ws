@@ -1,0 +1,20 @@
+base_twist_to_planar:
+  ros__parameters:
+    # Source names, highest priority first. The highest-priority active source
+    # owns the base and lower ones are ignored. Each change of owner sends one zero.
+    # Must list every source below exactly once.
+    source_priority: [teleop, undock, cmd_vel, nav2]
+
+    teleop:                     # joystick, geometry_msgs/TwistStamped in base_link
+      topic: /market_sim/teleop_cmd_vel
+      hold_sec: 1.0             # keeps the base this long after its last message
+    undock:                     # Undock From D4, active from acquire to release
+      # Must match velocity_force_controller_command_topic in objectives/undock_from_d4.xml.
+      topic: /market_sim/undock_velocity_command
+    cmd_vel:                    # any other client, geometry_msgs/TwistStamped in base_link
+      topic: /cmd_vel
+    nav2:                       # Nav2 controller and recoveries, geometry_msgs/Twist
+      topic: /nav2_cmd_vel
+
+    # cmd_vel and nav2 count as active while their last command is newer than this.
+    twist_timeout_sec: 0.5
