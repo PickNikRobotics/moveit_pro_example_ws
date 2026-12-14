@@ -6,7 +6,7 @@ For detailed documentation see: [MoveIt Pro Documentation](https://docs.picknik.
 
 ## SAM2 model bundle
 
-The auto-mask Objectives use the optional `moveit_pro_sam2` package and its shared `models/sam2_bundle.yaml` manifest. Initialize the workspace's `src/moveit_pro_sam2` submodule and build that package before running these Objectives. The runtime must support the `moveit_pro.sam2.v1` bundle ABI.
+The auto-mask Objectives use the optional `moveit_pro_sam2` package and its shared `models/sam2_bundle.yaml` manifest. Build that package before running these Objectives. The runtime must support the `moveit_pro.sam2.v1` bundle ABI.
 
 Model provenance, graph hashes, and redistribution notices are maintained in `src/moveit_pro_sam2/README.md`. This package is governed by its [BSD 3-Clause License](LICENSE).
 

@@ -16,9 +16,6 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-ALLOWED_SUBMODULES = {
-    "src/moveit_pro_sam2",
-}
 # moveit_pro_sam3 is in-tree but still optional: declining Meta's SAM License
 # makes `moveit_pro` write a COLCON_IGNORE into it.
 OPTIONAL_MODEL_PACKAGES = {"moveit_pro_sam2", "moveit_pro_sam3"}
@@ -1049,11 +1046,6 @@ def validate_optional_model_dependencies() -> list[str]:
     errors: list[str] = []
     for package_manifest in (REPOSITORY_ROOT / "src").glob("**/package.xml"):
         relative_manifest = package_manifest.relative_to(REPOSITORY_ROOT)
-        if any(
-            relative_manifest.is_relative_to(Path(submodule))
-            for submodule in ALLOWED_SUBMODULES
-        ):
-            continue
         dependencies = set(
             DEPENDENCY_TAG.findall(package_manifest.read_text(encoding="utf-8"))
         )
@@ -1187,10 +1179,11 @@ def main(*, verify_upstream: bool = False) -> int:
     )
     errors.extend(validate_retired_paths())
     errors.extend(validate_clearpath_timeout_parameters())
-    if actual_submodules != ALLOWED_SUBMODULES:
+    if actual_submodules:
         errors.append(
-            "tracked submodules differ from the optional ML allowlist: "
-            f"expected {sorted(ALLOWED_SUBMODULES)}, got {sorted(actual_submodules)}"
+            f"tracked submodules are not allowed: {sorted(actual_submodules)}; "
+            "vendor the source under src/external_dependencies or commit it "
+            "directly instead"
         )
 
     if errors:
@@ -1198,11 +1191,7 @@ def main(*, verify_upstream: bool = False) -> int:
             print(f"ERROR: {error}", file=sys.stderr)
         return 1
 
-    print(
-        f"Validated {len(vendoring_manifests)} vendored sources and "
-        f"{len(ALLOWED_SUBMODULES)} optional ML submodule"
-        f"{'' if len(ALLOWED_SUBMODULES) == 1 else 's'}."
-    )
+    print(f"Validated {len(vendoring_manifests)} vendored sources.")
     return 0
 
 

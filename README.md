@@ -14,11 +14,7 @@ git clone <repo-url>
 
 Robot descriptions and simulation assets are vendored under `src/external_dependencies`, along with `feetech_ros2_driver`, the hardware driver `so101_base_config` uses to command real SO-101 hardware; each vendored source has an `UPSTREAM.yaml` file recording its repository, commit, and pruned paths. No source submodules are required for simulation.
 
-The `moveit_pro_sam2` submodule contains an optional perception model used by ML demonstration Objectives. Initialize it only when those Objectives are needed:
-
-```bash
-git submodule update --init src/moveit_pro_sam2
-```
+The `moveit_pro_sam2` package contains the SAM 2.1 perception models used by ML demonstration Objectives. Its ONNX files are stored in Git LFS and check out with the rest of the workspace.
 
 The `moveit_pro_sam3` package is part of this repository but contains no model files. Its build downloads the SAM3 ONNX files; see `src/moveit_pro_sam3/README.md`.
 
@@ -70,7 +66,7 @@ The hardware-only `kinova_gen3_site_config` and `picknik_ur_site_config` configu
 
 ## Updating vendored dependencies
 
-Each `UPSTREAM.yaml` file under `src/external_dependencies` records the exact upstream commit and retained paths. The `moveit_pro_sam2` submodule is not vendored and can be advanced independently when its demonstration Objectives need a newer model package.
+Each `UPSTREAM.yaml` file under `src/external_dependencies` records the exact upstream commit and retained paths.
 
 ### Checking drift
 

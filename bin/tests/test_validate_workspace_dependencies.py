@@ -1489,7 +1489,7 @@ def test_tracked_submodules_returns_gitlinks(monkeypatch: MonkeyPatch) -> None:
         returncode=0,
         stdout=(
             "160000 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 0\t"
-            "src/moveit_pro_sam2\n"
+            "src/some_submodule\n"
             "100644 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 0\tREADME.md\n"
         ),
     )
@@ -1499,7 +1499,7 @@ def test_tracked_submodules_returns_gitlinks(monkeypatch: MonkeyPatch) -> None:
         return result
 
     monkeypatch.setattr(validator.subprocess, "run", bounded_ls_files)
-    assert validator.tracked_submodules() == {"src/moveit_pro_sam2"}
+    assert validator.tracked_submodules() == {"src/some_submodule"}
 
 
 def test_tracked_submodules_timeout_fails_closed(monkeypatch: MonkeyPatch) -> None:
@@ -1751,9 +1751,7 @@ def test_main_succeeds_for_valid_workspace(
     monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]
 ) -> None:
     """Report success when every dependency-policy check passes."""
-    monkeypatch.setattr(
-        validator, "tracked_submodules", lambda: validator.ALLOWED_SUBMODULES
-    )
+    monkeypatch.setattr(validator, "tracked_submodules", set)
     monkeypatch.setattr(
         validator,
         "discover_vendoring_manifests",
@@ -1766,16 +1764,13 @@ def test_main_succeeds_for_valid_workspace(
     monkeypatch.setattr(validator, "validate_retired_paths", lambda: [])
     monkeypatch.setattr(validator, "validate_clearpath_timeout_parameters", lambda: [])
     assert validator.main() == 0
-    assert (
-        "Validated 8 vendored sources and 1 optional ML submodule."
-        in capsys.readouterr().out
-    )
+    assert "Validated 8 vendored sources." in capsys.readouterr().out
 
 
 def test_main_fails_for_unexpected_submodule(
     monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]
 ) -> None:
-    """Report the exact allowlist mismatch for an unexpected gitlink."""
+    """Reject any tracked gitlink and name its path."""
     monkeypatch.setattr(validator, "tracked_submodules", lambda: {"src/unexpected"})
     monkeypatch.setattr(
         validator,
@@ -1789,4 +1784,7 @@ def test_main_fails_for_unexpected_submodule(
     monkeypatch.setattr(validator, "validate_retired_paths", lambda: [])
     monkeypatch.setattr(validator, "validate_clearpath_timeout_parameters", lambda: [])
     assert validator.main() == 1
-    assert "tracked submodules differ" in capsys.readouterr().err
+    assert (
+        "tracked submodules are not allowed: ['src/unexpected']"
+        in capsys.readouterr().err
+    )
