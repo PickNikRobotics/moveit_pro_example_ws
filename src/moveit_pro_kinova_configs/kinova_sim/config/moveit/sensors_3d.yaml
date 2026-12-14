@@ -2,7 +2,7 @@ sensors:
   - scene_scan_camera
 scene_scan_camera:
   # The name of the Octomap updater plugin that we are using.
-  sensor_plugin: "moveit_studio_plugins/PointCloudServiceOctomapUpdater"
+  sensor_plugin: "moveit_pro_plugins/PointCloudServiceOctomapUpdater"
   # Topic to use for the point cloud updater service
   point_cloud_service_name: "/point_cloud_service"    # Points further than this will not be used (in meters).
   max_range: 1.2

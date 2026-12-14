@@ -65,14 +65,6 @@ CONFIGS = (
         SOURCE_ROOT / "april_tag_sim/description/scene.xml",
     ),
     RendererConfig(
-        "dual_arm_sim",
-        SOURCE_ROOT / "dual_arm_sim",
-        SOURCE_ROOT
-        / "dual_arm_sim/description/mobile_fr3_duo_mujoco.ros2_control.xacro",
-        "description/mujoco/scene.xml",
-        SOURCE_ROOT / "dual_arm_sim/description/mujoco/scene.xml",
-    ),
-    RendererConfig(
         "factory_sim",
         SOURCE_ROOT / "factory_sim",
         SOURCE_ROOT / "factory_sim/description/fanuc_lrmate200id.ros2_control.xacro",

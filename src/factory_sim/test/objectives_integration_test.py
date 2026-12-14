@@ -28,7 +28,10 @@
 
 """Integration tests for the factory_sim objective library."""
 
+import time
+
 import pytest
+from controller_manager_msgs.srv import ListControllers
 
 from moveit_pro_test_utils.objective_helpers import DEFAULT_OBJECTIVE_WAIT_S
 from moveit_pro_test_utils.objective_test_fixture import (
@@ -48,6 +51,46 @@ objective_wait_overrides: dict[str, float] = {
     "Pick and Place Brackets from Left Bin": 240.0,
     "Pick and Place Brackets with Lookahead": 240.0,
 }
+
+# config.yaml's controllers_active_at_startup. The agent heartbeat the fixture waits on does
+# not cover the spawners, which load serially and can still be running when the first
+# Objective starts.
+STARTUP_CONTROLLERS = (
+    "joint_trajectory_admittance_controller",
+    "joint_state_broadcaster",
+    "force_torque_sensor_broadcaster",
+    "suction_cup_state_broadcaster",
+    "tool_attach_controller",
+    "suction_cup_controller",
+)
+CONTROLLERS_READY_TIMEOUT_S = 240.0
+
+
+@pytest.fixture(scope="module", autouse=True)
+def controllers_active(execute_objective_resource):
+    """Block until every startup controller is active, so the first Objective is not a race.
+
+    Without it a test can fail with "is not an existing controller" while the spawners are still loading.
+    """
+    context = execute_objective_resource
+    client = context.list_controllers_client()
+    assert client.wait_for_service(
+        timeout_sec=CONTROLLERS_READY_TIMEOUT_S
+    ), "controller_manager/list_controllers never appeared"
+    deadline = time.monotonic() + CONTROLLERS_READY_TIMEOUT_S
+    missing = set(STARTUP_CONTROLLERS)
+    while missing and time.monotonic() < deadline:
+        listed = context.spin_until_future_complete(
+            client.call_async(ListControllers.Request()), timeout_sec=10.0
+        )
+        if listed is not None:
+            missing = set(STARTUP_CONTROLLERS) - {
+                c.name for c in listed.controller if c.state == "active"
+            }
+        if missing:
+            time.sleep(2.0)
+    assert not missing, f"controllers never became active: {sorted(missing)}"
+
 
 # factory_sim is a MuJoCo-backed sim: reset the keyframe between tests with the
 # default reset hook.

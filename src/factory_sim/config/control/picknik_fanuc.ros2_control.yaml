@@ -7,6 +7,11 @@ controller_manager:
       type: joint_state_broadcaster/JointStateBroadcaster
     joint_trajectory_admittance_controller:
       type: joint_trajectory_admittance_controller/JointTrajectoryAdmittanceController
+    force_torque_sensor_broadcaster:
+      type: force_torque_sensor_broadcaster/ForceTorqueSensorBroadcaster
+    # Publishes the suction cup's seal state: 1.0 while a weld to a touching part is active, else 0.0.
+    suction_cup_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
     # A controller to enable/disable the tool attachment interface at the robot flange.
     # In sim, this is modeled as a weld constraint in Mujoco.
     # In a real robot, this controller would activate a mechanism to attach/detach the tool at the robot flange.
@@ -50,17 +55,41 @@ joint_state_broadcaster:
       - position
       - velocity
 
+suction_cup_state_broadcaster:
+  ros__parameters:
+    # Publish on /suction_cup_state_broadcaster/joint_states, not /joint_states, so the seal state does not reach
+    # the robot state.
+    use_local_topics: true
+    joints:
+      - suction_cup_tool_tip
+    interfaces:
+      - position
+
+force_torque_sensor_broadcaster:
+  ros__parameters:
+    # The hardware interface name: the MuJoCo <site> the wrist force and torque sensors are attached to.
+    sensor_name: wrist_ft_sensor
+    state_interface_names:
+      - force.x
+      - force.y
+      - force.z
+      - torque.x
+      - torque.y
+      - torque.z
+    # The frame the sensor is published in. The wrist_ft_sensor site is coincident with tool0.
+    frame_id: tool0
+
 joint_trajectory_admittance_controller:
   ros__parameters:
     # Joint group to control.
     planning_group_name: manipulator
     # Specifies the frame/link name of the force torque sensor. Must exist in the robot description.
-    sensor_frame: link_6
+    sensor_frame: tool0
     # Specifies the frame/link name of the end-effector frame. Must exist in the robot description.
     ee_frame: grasp_link
     # The name of the force/torque ros2_control hardware interface which will be used in the admittance calculation.
     # If empty, the controller will run without admittance.
-    ft_sensor_name: ""
+    ft_sensor_name: wrist_ft_sensor
     # Joint accelerations to use for immediate stops (e.g. when cancelling a running trajectory).
     # Chosen to match MoveIt configs.
     stop_accelerations: [30.0, 30.0, 30.0, 30.0, 30.0, 30.0]

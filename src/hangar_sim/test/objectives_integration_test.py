@@ -39,7 +39,6 @@ import rclpy
 import tf2_ros
 from tf2_msgs.msg import TFMessage
 from nav_msgs.msg import Odometry
-from sensor_msgs.msg import Imu
 import yaml
 from rclpy.action import ActionClient
 from rclpy.time import Time
@@ -58,24 +57,27 @@ from moveit_pro_test_utils.objective_test_fixture import (
     EndStateSpec,
     ExecuteObjectiveResource,
     JointTarget,
-    MUJOCO_RESET_HOOK,
     MUJOCO_RESET_SERVICE,
-    SIM_RESETTER,
     execute_objective_resource as execute_objective_resource,
     get_objective_pytest_params,
-    reset_simulation_before_test as reset_simulation_before_test,
     run_objective,
     wait_for_action_servers,
     wait_for_services,
 )
 
-# hangar_sim is MuJoCo-backed (declares a mujoco_model), so it advertises
-# /mujoco_system/reset_keyframe. Register it with the fixture's reset hook here
-# -- the fixture documents this module as the per-sim fan-out point -- so the
-# autouse reset_simulation_before_test fixture resets the keyframe between
-# objectives. Registering here keeps this an example_ws-only change instead of
-# editing the fixture's built-in defaults in moveit_pro.
-SIM_RESETTER.register("hangar_sim", MUJOCO_RESET_HOOK)
+
+@pytest.fixture(autouse=True)
+def reset_simulation_before_test(
+    execute_objective_resource: ExecuteObjectiveResource,
+) -> None:
+    """Reset through the config's Objective so AMCL is reseeded after the odometry jump."""
+    run_objective(
+        "Reset MuJoCo Sim",
+        False,
+        execute_objective_resource,
+        objective_wait_time=120.0,
+    )
+
 
 # Loop-style objectives cancelled mid-execution rather than waited to
 # completion. "Plan Path Along Surface - Loop" wraps the surface-following
@@ -105,9 +107,6 @@ skip_objectives = {
     "Segment Image from Point",
     "Segment Image from Text Prompt",
     "Segment Point Cloud from Clicked Point",
-    # Fails by design: ValidateTrajectory rejects the intentionally-colliding
-    # demo path and the Objective ends on that failure.
-    "Cartesian Path with Collision Checking",
     # User input required: no primary UI is attached in headless CI, so these
     # block on a pose-from-user prompt or an MTC-solution/path approval that
     # never arrives.
@@ -118,12 +117,8 @@ skip_objectives = {
     "Build Map",  # Requires operator Start, teleoperation, and Save Map/Discard input.
     # AMCL can lose track during the earlier "Plan Path Along Surface - Loop", and the scan check then rejects.
     "Refine Localization In Place",
-    "Find and Spray Plane",  # Ungated WaitForMTCSolutionApproval.
-    "Solution - Find and Spray Plane",  # Ungated WaitForMTCSolutionApproval.
-    "Solution - Spray Plane",  # Ungated WaitForMTCSolutionApproval.
     # IsUserAvailable returns FAILURE headless, so its top-level Sequence
     # fails before reaching WaitForMTCSolutionApproval.
-    "Solution - Draw Square",
     "Cartesian Plan Simple Square",
     # Core-library objectives (moveit_pro_objectives) aggregated into every
     # config. These require operator input or approval unavailable in this sweep.
@@ -133,15 +128,6 @@ skip_objectives = {
     # A 121 m drive for scoring odometry against ground truth, not a smoke test;
     # it is run by hand.
     "Navigate Hangar Loop",
-    # Intermittent Jazzy CI-runner flakes. Skipped so the suite is deterministic.
-    #
-    # "Solution - Draw Picknik" is the suite's longest objective and sits on
-    # the 90 s execute-timeout boundary on the jazzy runner. When it overruns,
-    # the mid-execution halt leaves the joint_trajectory_controller commanding
-    # the interrupted draw pose; the 5 s inter-test reset cannot recover it, so
-    # the next objectives plan from a self-colliding start. Skipping removes the
-    # timeout flake and its downstream sim-state pollution.
-    "Solution - Draw Picknik",
 }
 
 # Execute-timeout overrides for objectives that legitimately exceed the 90 s
@@ -168,16 +154,7 @@ required_action_servers: list[tuple[type, str]] = [
 def wait_for_mujoco_reset_service(
     execute_objective_resource: ExecuteObjectiveResource,
 ) -> None:
-    """Block until the MuJoCo reset service is advertised, once per module.
-
-    hangar_sim's startup is heavy (ridgeback base + nav2 + the full controller
-    set + a large scene), so ``/mujoco_system/reset_keyframe`` comes up well
-    after the agent heartbeat that gates ``execute_objective_resource``. The
-    autouse ``reset_simulation_before_test`` hook only allows a 5 s budget per
-    test, which the first reset blows in CI. This module-scoped fixture runs
-    before any per-test reset and warms the service up with a generous timeout,
-    so each per-test reset then finds it immediately.
-    """
+    """Wait for MuJoCo's reset service before per-test reset Objectives run; it can advertise after the agent heartbeat."""
     wait_for_services(
         execute_objective_resource.node, [MUJOCO_RESET_SERVICE], timeout_sec=120.0
     )
@@ -190,8 +167,7 @@ def wait_for_mujoco_reset_service(
 # first tests on a loaded CI runner, so the first controller-using objective
 # (cartesian_draw_geometry_from_file) raced them and failed SwitchController
 # with "Controller joint_trajectory_controller is not an existing controller"
-# or "command interface platform_velocity_controller/linear_x_joint/velocity
-# is not available".
+# or "command interface ... is not available".
 _CONFIG_YAML_PATH = Path(__file__).parent.parent / "config" / "config.yaml"
 
 
@@ -206,8 +182,7 @@ def _spawned_controllers_from_config() -> frozenset[str]:
 
 
 REQUIRED_CONTROLLERS = _spawned_controllers_from_config()
-# A controller in either of these states is loaded and configured; "inactive"
-# is enough for a chained controller to export its command interfaces.
+# A controller in either of these states is loaded and configured.
 CONFIGURED_CONTROLLER_STATES = ("inactive", "active")
 CONTROLLER_LOAD_TIMEOUT_S = 300.0
 LIST_CONTROLLERS_CALL_TIMEOUT_S = 10.0
@@ -221,9 +196,8 @@ def wait_for_controllers_loaded(
 
     Waits for each controller in ``REQUIRED_CONTROLLERS`` to report
     ``inactive`` or ``active`` from ``/controller_manager/list_controllers``,
-    once per module. ``inactive`` is enough: a configured chained controller
-    (platform_velocity_controller) already exports the command interfaces the
-    whole-body joint_trajectory_controller claims on activation.
+    once per module. ``inactive`` is enough: SwitchController activates a
+    configured controller on demand.
 
     Defined after ``wait_for_mujoco_reset_service`` on purpose: pytest runs
     module-scoped autouse fixtures in definition order, and the MuJoCo reset
@@ -312,13 +286,7 @@ def wait_for_robot_tf(
 # A small, deterministic set of objectives gets an end-state assertion beyond
 # SUCCESS/FAILURE. Broad population is out of scope (follow-up tied to #17769).
 #
-# "Move to Arm Upright" drives the manipulator group to the "Arm upright"
-# waypoint via the joint_trajectory_controller. We resolve the expected target
-# at runtime from /get_saved_waypoints (same source of truth the objective
-# uses), then restrict the comparison to the manipulator arm joints: the saved
-# waypoint's joint_state also carries the mecanum base joints (linear_x/y,
-# rotational_yaw), which this objective does not command, so asserting them
-# would compare against an uncommanded pose.
+# "Move to Arm Upright" drives arm_only to the saved "Arm upright" waypoint through joint_trajectory_controller. Resolve the expected arm joints from /get_saved_waypoints, the same source the Objective uses.
 JOINT_CHECK_OBJECTIVE = "Move to Arm Upright"
 JOINT_CHECK_WAYPOINT = "Arm upright"
 MANIPULATOR_ARM_JOINTS = (
@@ -343,7 +311,9 @@ def _expected_end_state_by_id(
     """
     if objective_id != JOINT_CHECK_OBJECTIVE:
         return None
-    waypoint_joints = resource.get_waypoint_target(JOINT_CHECK_WAYPOINT)
+    waypoint_joints = resource.get_waypoint_target(
+        JOINT_CHECK_WAYPOINT, joint_group_name="arm_only"
+    )
     arm_target = {joint: waypoint_joints[joint] for joint in MANIPULATOR_ARM_JOINTS}
     return {objective_id: EndStateSpec(joints=JointTarget(positions=arm_target))}
 
@@ -359,6 +329,16 @@ TF_FIRST_SIGHTING_TIMEOUT_S = 60.0
 TF_PARENT_SAMPLE_DURATION_S = 4.0
 
 
+def _mjcf_base_ride_height() -> float:
+    """z of the MJCF base body, which moves only in x, y and yaw."""
+    mjcf = Path(__file__).parent.parent / "description" / "ur5e_ridgeback.xml"
+    anchor = (
+        ET.parse(mjcf).getroot().find("worldbody/body[@name='base_platform_rotation']")
+    )
+    assert anchor is not None, f"{mjcf.name} has no base_platform_rotation body"
+    return float(anchor.get("pos", "0 0 0").split()[2])
+
+
 def test_base_link_has_single_tf_parent(
     execute_objective_resource: ExecuteObjectiveResource,
 ) -> None:
@@ -367,18 +347,15 @@ def test_base_link_has_single_tf_parent(
     Regression guard for the three-parent TF conflict (MuJoCo lidar fill-in
     chain, MuJoCo odom TF, and robot_state_publisher all claiming the frame),
     which made the robot oscillate below base_link in the web UI.
-    robot_state_publisher owns the edge via the virtual-rail chain; a second
-    parent appearing here means a MuJoCo TF publisher was re-enabled (check
-    base_link_name / odom_publish_tf in the ros2_control xacro) or fuse's
-    publish_tf was turned back on.
+    Fuse's state_estimator owns the edge, since the URDF is rooted at
+    ridgeback_base_link; a second parent appearing here means a MuJoCo TF
+    publisher was re-enabled (check odom_publish_tf and base_link_name in the
+    ros2_control xacro).
     """
     node = execute_objective_resource.node
     parents: set[str] = set()
     odom_z_samples: list[float] = []
 
-    # Watching /tf only is correct while rotational_yaw_joint (the edge into
-    # ridgeback_base_link) is a moving joint; if it ever becomes fixed the edge
-    # moves to /tf_static and this test must follow it there.
     def collect(msg: TFMessage) -> None:
         for transform in msg.transforms:
             if transform.child_frame_id == BASE_LINK_FRAME:
@@ -388,9 +365,8 @@ def test_base_link_has_single_tf_parent(
         odom_z_samples.append(msg.pose.pose.position.z)
 
     subscription = node.create_subscription(TFMessage, "/tf", collect, 100)
-    # Piggyback an odom_planar check: odom_zero_z was a silently-ignored
-    # parameter for months, so pin the real one's effect (z zeroed in /odom)
-    # rather than trusting the spelling.
+    # The odom edge is the URDF root's only placement, so /odom must carry the
+    # base's ride height rather than odom_planar's zeroed z.
     odom_subscription = node.create_subscription(
         Odometry, "/odom", collect_odom, qos_profile_sensor_data
     )
@@ -418,85 +394,50 @@ def test_base_link_has_single_tf_parent(
         rclpy.spin_once(node, timeout_sec=0.1)
     node.destroy_subscription(subscription)
     node.destroy_subscription(odom_subscription)
-    assert parents == {"virtual_rail_link_2"}, (
-        f"Expected robot_state_publisher's virtual_rail_link_2 as the sole TF "
-        f"parent of {BASE_LINK_FRAME}, saw parents: {sorted(parents)}"
+    assert parents == {"odom"}, (
+        f"Expected Fuse's odom as the sole TF parent of {BASE_LINK_FRAME}, "
+        f"saw parents: {sorted(parents)}"
     )
     assert (
         odom_z_samples
-    ), "No /odom messages observed; MuJoCo odom publisher may be off."
-    assert all(abs(z) < 1e-6 for z in odom_z_samples), (
-        f"odom_planar should zero /odom pose z for this planar base; "
-        f"saw max |z| = {max(abs(z) for z in odom_z_samples):.4f}"
+    ), "No /odom messages observed; the wheel_odometry node may be off."
+    ride_height = _mjcf_base_ride_height()
+    assert all(abs(z - ride_height) < 1e-6 for z in odom_z_samples), (
+        f"/odom pose z should stay at the MJCF base's {ride_height:.6f} m ride "
+        f"height; saw {min(odom_z_samples):.6f}..{max(odom_z_samples):.6f} m. "
+        f"Check odom_planar in the ros2_control xacro."
     )
 
 
-FUSE_INPUT_TIMEOUT_S = 60.0
-
-
-def test_fuse_inputs_reach_a_reliable_subscriber(
-    execute_objective_resource: ExecuteObjectiveResource,
-) -> None:
-    """fuse subscribes RELIABLE, which silently receives nothing from a BEST_EFFORT publisher."""
-    node = execute_objective_resource.node
-    topics = {
-        "/imu_sensor_broadcaster/imu": Imu,
-        "/platform_velocity_controller/odom": Odometry,
-        "/platform_velocity_controller_nav2/odom": Odometry,
-    }
-    received = dict.fromkeys(topics, 0)
-
-    def count(topic):
-        return lambda _msg: received.__setitem__(topic, received[topic] + 1)
-
-    def satisfied():
-        # Only the active base controller publishes odom, so either odom topic counts.
-        odom = [n for topic, n in received.items() if topic.endswith("/odom")]
-        return received["/imu_sensor_broadcaster/imu"] > 0 and any(odom)
-
-    # Default QoS is RELIABLE, as in fuse.
-    subscriptions = [
-        node.create_subscription(msg_type, topic, count(topic), 10)
-        for topic, msg_type in topics.items()
-    ]
-    deadline = time.monotonic() + FUSE_INPUT_TIMEOUT_S
-    while time.monotonic() < deadline and not satisfied():
-        rclpy.spin_once(node, timeout_sec=0.1)
-    for subscription in subscriptions:
-        node.destroy_subscription(subscription)
-    assert satisfied(), f"fuse input silent to a RELIABLE subscriber: {received}"
-
-
-# --- Box drop footprint reservation ---
+# --- Placed-box obstacles ---
 #
-# "Move Boxes to Loading Zone Start from Waypoint" reserves each drop spot as a
-# placed_box_N collision object before its whole-body hover move, so the base
-# cannot park under it. The ML Objectives that run it are skipped above, so
-# these tests run its real post-lift steps against the live planning scene,
-# with only the hover move and the gripper release swapped for stand-ins.
+# Register released boxes after retreat or retreat failure. Exercise the real placement bookkeeping against the live planning scene, replacing motion and release with checked stand-ins.
 OBJECTIVES_DIR = Path(__file__).parent.parent / "objectives"
 SUCCEED = '<Action ID="AlwaysSuccess" />'
 FAIL = '<Action ID="AlwaysFailure" />'
-# Hover stand-in that succeeds only if the planner would see this drop's reservation.
-SEES_RESERVATION = (
+# Hover, release and lift must not see the current box's obstacle yet.
+NO_CURRENT_BOX = (
     '<Control ID="Sequence">'
     '<Action ID="GetCurrentPlanningScene" planning_scene_msg="{scene}" />'
+    '<Decorator ID="Inverter">'
     '<Action ID="IsCollisionObjectInPlanningScene" planning_scene="{scene}"'
     ' collision_object_name="{placed_box_id}" />'
+    "</Decorator>"
     "</Control>"
 )
 PLACED_BOXES = ("placed_box_0", "placed_box_1")
 HOVER_MARKER = "drop_hover_checked"
 RELEASE_MARKER = "drop_release_checked"
-TEST_OBJECTS = PLACED_BOXES + (HOVER_MARKER, RELEASE_MARKER)
+LIFT_MARKER = "drop_lift_checked"
+TEST_OBJECTS = PLACED_BOXES + (HOVER_MARKER, RELEASE_MARKER, LIFT_MARKER)
 # box.stl is a 0.25 m cube; one resting on the hangar floor is centered here.
 RESTING_BOX_CENTER_Z = 0.125
 OBJECTIVE_XML_TIMEOUT_S = 60.0
 
 
 def _checked_stand_in(marker: str, outcome: str) -> str:
-    """Leave a scene marker only after observing this drop's reservation."""
-    sequence = ET.fromstring(SEES_RESERVATION)
+    """Leave a marker only after checking that the current box is not registered yet."""
+    sequence = ET.fromstring(NO_CURRENT_BOX)
     sequence.append(
         ET.Element(
             "Action",
@@ -519,33 +460,59 @@ def _objective_xml(*steps: ET.Element) -> str:
     return ET.tostring(root, encoding="unicode")
 
 
-def _place_two_boxes_xml(hover: str, release: str) -> str:
-    """Place two boxes at the real loading-zone hover pose; the second uses these stand-ins."""
+def _place_two_boxes_xml(hover: str, release: str, lift: str) -> str:
+    """Exercise placement bookkeeping for two boxes, replacing only motion and release."""
     place_pose = ET.parse(OBJECTIVES_DIR / "ml_move_boxes_to_loading_zone.xml").find(
         ".//Action[@ID='CreatePoseStamped'][@pose_stamped='{place_pose}']"
     )
     pick_and_place = ET.parse(
         OBJECTIVES_DIR / "move_boxes_to_loading_zone_from_waypoint.xml"
     )
-    lift = pick_and_place.find(".//Action[@ID='ExecuteTrajectory']")
+    pick_lift = pick_and_place.find(".//Action[@ID='ExecuteTrajectory']")
     steps = list(pick_and_place.find(".//Action[@ID='ExecuteTrajectory']/.."))
-    after_lift = steps[steps.index(lift) + 1 :]
+    after_lift = steps[steps.index(pick_lift) + 1 :]
 
-    def placement(hover: str, release: str) -> ET.Element:
+    def placement(hover: str, release: str, lift: str) -> ET.Element:
         sequence = ET.Element("Control", ID="Sequence")
         sequence.extend(copy.deepcopy(after_lift))
-        stand_ins = {"Move to Pose No Preview": hover, "MoveGripperAction": release}
+        executions = iter((hover, NO_CURRENT_BOX, lift))
         for node in list(sequence.iter()):
             for index, step in enumerate(node):
-                if step.get("ID") in stand_ins:
-                    node[index] = ET.fromstring(stand_ins[step.get("ID")])
+                node_id = step.get("ID")
+                replacement = None
+                if node_id == "ExecuteTrajectory":
+                    replacement = next(executions)
+                elif node_id == "MoveGripperAction":
+                    replacement = release
+                elif (
+                    node_id == "CreatePoseStamped"
+                    and step.get("reference_frame") == "grasp_link"
+                ):
+                    replacement = SUCCEED
+                elif node_id in (
+                    "Navigate Base to Pose",
+                    "Move to Named Waypoint (JTC)",
+                    "ResetPoseStampedVector",
+                    "PushBackVector",
+                    "PlanCartesianPath",
+                    "GetCurrentPlanningScene",
+                    "ValidateTrajectory",
+                ):
+                    replacement = SUCCEED
+                if replacement is not None:
+                    node[index] = ET.fromstring(replacement)
+        assert (
+            next(executions, None) is None
+        ), "Expected hover, descent and lift executions"
         return sequence
 
     return _objective_xml(
         place_pose,
-        ET.Element("Action", ID="Script", code="placed_count := 0"),
-        placement(SEES_RESERVATION, SUCCEED),
-        placement(hover, release),
+        ET.Element(
+            "Action", ID="Script", code="placed_count := 0; released_box := false"
+        ),
+        placement(NO_CURRENT_BOX, NO_CURRENT_BOX, NO_CURRENT_BOX),
+        placement(hover, release, lift),
     )
 
 
@@ -603,40 +570,51 @@ def _test_scene_objects(
 
 
 @pytest.mark.parametrize(
-    "hover, release, expected_boxes, expected_markers",
+    "hover, release, lift, expected_boxes, expected_markers",
     [
         (
             _checked_stand_in(HOVER_MARKER, SUCCEED),
             _checked_stand_in(RELEASE_MARKER, SUCCEED),
+            _checked_stand_in(LIFT_MARKER, SUCCEED),
             PLACED_BOXES,
-            (HOVER_MARKER, RELEASE_MARKER),
+            (HOVER_MARKER, RELEASE_MARKER, LIFT_MARKER),
         ),
         (
             _checked_stand_in(HOVER_MARKER, FAIL),
             _checked_stand_in(RELEASE_MARKER, SUCCEED),
+            _checked_stand_in(LIFT_MARKER, SUCCEED),
             PLACED_BOXES[:1],
             (HOVER_MARKER,),
         ),
         (
             _checked_stand_in(HOVER_MARKER, SUCCEED),
             _checked_stand_in(RELEASE_MARKER, FAIL),
+            _checked_stand_in(LIFT_MARKER, SUCCEED),
             PLACED_BOXES[:1],
             (HOVER_MARKER, RELEASE_MARKER),
         ),
+        (
+            _checked_stand_in(HOVER_MARKER, SUCCEED),
+            _checked_stand_in(RELEASE_MARKER, SUCCEED),
+            _checked_stand_in(LIFT_MARKER, FAIL),
+            PLACED_BOXES,
+            (HOVER_MARKER, RELEASE_MARKER, LIFT_MARKER),
+        ),
     ],
-    ids=["placed", "hover_fails", "release_fails"],
+    ids=["placed", "hover_fails", "release_fails", "lift_fails"],
 )
-def test_box_drop_footprint_is_reserved_before_hover(
+def test_box_obstacle_is_retained_after_release(
     hover: str,
     release: str,
+    lift: str,
     expected_boxes: tuple[str, ...],
     expected_markers: tuple[str, ...],
     execute_objective_resource: ExecuteObjectiveResource,
 ) -> None:
-    """Hover plans around the reserved drop; a failed drop removes only its own reservation."""
+    """Preserve prior boxes on failure and register a released box even if its retreat fails."""
     try:
         result = _run_objective_xml(
-            execute_objective_resource, _place_two_boxes_xml(hover, release)
+            execute_objective_resource, _place_two_boxes_xml(hover, release, lift)
         )
         objects = _test_scene_objects(execute_objective_resource)
     finally:
@@ -658,7 +636,9 @@ def test_box_drop_footprint_is_reserved_before_hover(
             if primary_error is None:
                 raise
             print(f"placed_box cleanup failed: {cleanup_error}")
-    placed = expected_boxes == PLACED_BOXES
+    placed = expected_boxes == PLACED_BOXES and lift == _checked_stand_in(
+        LIFT_MARKER, SUCCEED
+    )
     assert (
         result.error_code.val == MoveItErrorCodes.SUCCESS
     ) == placed, result.error_message
@@ -704,3 +684,260 @@ def test_all_objectives(
             f"Objective '{objective_id}' hit an unexpected error during {mode}: "
             f"{type(e).__name__}: {e}"
         )
+
+
+@pytest.mark.parametrize("fail_after_release", [True, False])
+def test_detection_loop_stops_after_release(
+    fail_after_release: bool,
+    execute_objective_resource: ExecuteObjectiveResource,
+) -> None:
+    """A failed post-release retreat records the placement and never enters a second pick."""
+    root = ET.parse(OBJECTIVES_DIR / "move_boxes_to_loading_zone_from_waypoint.xml")
+    # The real pick-loop Fallback decides whether a failed attempt fails the SubTree.
+    loop_path = "./Decorator[@ID='Inverter']/Decorator[@ID='ForEach'][@vector_in='{graspable_objects}']"
+    pick_loop = next(
+        (
+            node
+            for node in root.iter("Control")
+            if node.get("ID") == "Fallback" and node.find(loop_path) is not None
+        ),
+        None,
+    )
+    assert (
+        pick_loop is not None
+    ), "Move Boxes has no Fallback around the graspable_objects ForEach"
+    pick_loop = copy.deepcopy(pick_loop)
+    loop = pick_loop.find(loop_path)
+    assert loop is not None
+    attempt = loop.find("./Decorator/Control")
+    assert attempt is not None
+    # Keep the real retry controls, release guard and placement bookkeeping; no robot motion is performed.
+    replacements = {
+        "PlanCartesianPath",
+        "ExecuteTrajectory",
+        "GetCurrentPlanningScene",
+        "GenerateVacuumGraspPoses",
+        "ResetPoseStampedVector",
+        "ResetVector",
+        "PushBackVector",
+        "OverridePoseOrientation",
+        "CropPosesInBox",
+        "GetSizeOfVector",
+        "AveragePoseStampedVector",
+        "TransformPose",
+        "InitializeMTCTask",
+        "SetupMTCCurrentState",
+        "SetupMTCSetCollisionRule",
+        "SetupMTCBatchPathIK",
+        "ValidateTrajectory",
+    }
+    for parent in list(loop.iter()):
+        for index, child in enumerate(list(parent)):
+            node_id = child.get("ID")
+            if (
+                node_id == "Parallel"
+                or child.tag == "SubTree"
+                or node_id in replacements
+            ):
+                parent[index] = ET.fromstring(SUCCEED)
+            elif node_id == "CreatePoseStamped":
+                parent[index] = ET.fromstring(SUCCEED)
+            elif node_id == "MoveGripperAction":
+                parent[index] = ET.fromstring(SUCCEED)
+            elif node_id == "ForEach":
+                parent[index] = ET.fromstring(SUCCEED)
+            elif node_id == "ScriptCondition" and child.get("code") != "!released_box":
+                parent[index] = ET.fromstring(SUCCEED)
+    # The count is placed after the actual guard, so a prevented second attempt cannot increment it.
+    insertion = 1 if len(attempt) and attempt[0].get("code") == "!released_box" else 0
+    attempt.insert(
+        insertion,
+        ET.Element("Action", ID="Script", code="attempt_count := attempt_count + 1"),
+    )
+    retreat = loop.find(".//Control[@name='Retreat before adding the obstacle']")
+    assert retreat is not None
+    retreat.clear()
+    retreat.set("ID", "Sequence")
+    retreat.append(ET.fromstring(FAIL if fail_after_release else SUCCEED))
+    setup = [
+        ET.Element(
+            "Action",
+            ID="Script",
+            code="placed_count := 0; picked_box := false; released_box := false; graspable_candidate_count := 0; attempt_count := 0; candidate := 1",
+        ),
+        ET.Element("Action", ID="ResetVector", vector="{graspable_objects}"),
+        ET.Element(
+            "Action",
+            ID="PushBackVector",
+            input_vector="{graspable_objects}",
+            element="{candidate}",
+            output_vector="{graspable_objects}",
+        ),
+        ET.Element(
+            "Action",
+            ID="PushBackVector",
+            input_vector="{graspable_objects}",
+            element="{candidate}",
+            output_vector="{graspable_objects}",
+        ),
+        ET.Element(
+            "Action",
+            ID="CreatePoseStamped",
+            reference_frame="world",
+            position_xyz="-4.5;8.4;0.125",
+            pose_stamped="{placed_box_pose}",
+        ),
+    ]
+    outcome = (
+        ET.Element("Decorator", ID="Inverter")
+        if fail_after_release
+        else ET.Element("Control", ID="Sequence")
+    )
+    outcome.append(pick_loop)
+    check = ET.Element(
+        "Action",
+        ID="ScriptCondition",
+        code="attempt_count == 1 && placed_count == 1 && picked_box && released_box",
+    )
+    try:
+        assert "placed_box_0" not in _test_scene_objects(execute_objective_resource)
+        result = _run_objective_xml(
+            execute_objective_resource, _objective_xml(*setup, outcome, check)
+        )
+        assert result.error_code.val == MoveItErrorCodes.SUCCESS, result.error_message
+        # Both the clean and the failed retreat must leave the released box in the scene.
+        assert "placed_box_0" in _test_scene_objects(execute_objective_resource)
+    finally:
+        primary_error = sys.exc_info()[1]
+        try:
+            cleanup = _run_objective_xml(
+                execute_objective_resource,
+                _objective_xml(
+                    ET.Element(
+                        "Action", ID="RemoveCollisionObject", object_id="placed_box_0"
+                    )
+                ),
+            )
+            assert (
+                cleanup.error_code.val == MoveItErrorCodes.SUCCESS
+            ), cleanup.error_message
+        except Exception as cleanup_error:
+            if primary_error is None:
+                raise
+            print(f"placed_box cleanup failed: {cleanup_error}")
+
+
+def test_rejected_whole_body_trajectory_never_executes(
+    execute_objective_resource: ExecuteObjectiveResource,
+) -> None:
+    """An obstacle intersecting the chassis prevents the post-validation execution marker."""
+    root = ET.parse(OBJECTIVES_DIR / "move_tip_forward_-_whole_body.xml")
+    sequence = root.find("./BehaviorTree/Control")
+    assert sequence is not None
+    steps = list(sequence)
+    plan = next(node for node in steps if node.get("ID") == "PlanCartesianPath")
+    plan_index = steps.index(plan)
+    # Use the real plan, scene fetch and validation, omitting perception and replacing execution with a marker.
+    tested = copy.deepcopy(steps[plan_index:])
+    for index, node in enumerate(tested):
+        if node.get("ID") == "ExecuteTrajectory":
+            tested[index] = ET.Element("Action", ID="Script", code="executed := true")
+    scene_index = next(
+        (
+            index
+            for index, node in enumerate(tested)
+            if node.get("ID") == "GetCurrentPlanningScene"
+        ),
+        None,
+    )
+    assert (
+        scene_index is not None
+    ), "Move Tip Forward - Whole Body fetches no planning scene after planning"
+    # Planning and the scene fetch must succeed, so only validation can stop the marker.
+    plan_and_scene, validate_and_execute = (
+        tested[: scene_index + 1],
+        tested[scene_index + 1 :],
+    )
+    obstacle = "validation_test_chassis"
+    start = [
+        ET.Element("Action", ID="ResetPlanningSceneObjects"),
+        ET.Element("Action", ID="Script", code="executed := false"),
+        ET.Element(
+            "Action",
+            ID="CreatePoseStamped",
+            reference_frame="grasp_link",
+            position_xyz="0;0;0.03",
+            pose_stamped="{target_pose}",
+        ),
+        ET.Element(
+            "Action",
+            ID="TransformPoseFrame",
+            input_pose="{target_pose}",
+            target_frame_id="world",
+            output_pose="{target_pose}",
+        ),
+        ET.Element("Action", ID="ResetVector", vector="{path}"),
+        ET.Element(
+            "Action",
+            ID="PushBackVector",
+            input_vector="{path}",
+            element="{target_pose}",
+            output_vector="{path}",
+        ),
+    ]
+    add_obstacle = [
+        ET.Element(
+            "Action",
+            ID="CreatePoseStamped",
+            reference_frame="chassis_link",
+            pose_stamped="{obstacle_pose}",
+        ),
+        ET.Element(
+            "Action",
+            ID="AddCollisionMesh",
+            object_id=obstacle,
+            mesh_file_path="package://hangar_sim/objectives/box.stl",
+            pose="{obstacle_pose}",
+            scale="1;1;1",
+            overwrite="true",
+        ),
+    ]
+    # Control: the same trajectory validates and reaches the marker before the obstacle exists.
+    control = copy.deepcopy(validate_and_execute) + [
+        ET.Element("Action", ID="ScriptCondition", code="executed"),
+        ET.Element("Action", ID="Script", code="executed := false"),
+    ]
+    attempt = ET.Element("Control", ID="Sequence")
+    attempt.extend(validate_and_execute)
+    expect_failure = ET.Element("Decorator", ID="Inverter")
+    expect_failure.append(attempt)
+    try:
+        result = _run_objective_xml(
+            execute_objective_resource,
+            _objective_xml(
+                *start,
+                *plan_and_scene,
+                *control,
+                *add_obstacle,
+                *copy.deepcopy(plan_and_scene[1:]),
+                expect_failure,
+                ET.Element("Action", ID="ScriptCondition", code="!executed"),
+            ),
+        )
+        assert result.error_code.val == MoveItErrorCodes.SUCCESS, result.error_message
+    finally:
+        primary_error = sys.exc_info()[1]
+        try:
+            cleanup = _run_objective_xml(
+                execute_objective_resource,
+                _objective_xml(
+                    ET.Element("Action", ID="RemoveCollisionObject", object_id=obstacle)
+                ),
+            )
+            assert (
+                cleanup.error_code.val == MoveItErrorCodes.SUCCESS
+            ), cleanup.error_message
+        except Exception as cleanup_error:
+            if primary_error is None:
+                raise
+            print(f"{obstacle} cleanup failed: {cleanup_error}")

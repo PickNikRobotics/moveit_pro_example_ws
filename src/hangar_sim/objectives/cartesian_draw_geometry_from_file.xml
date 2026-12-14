@@ -11,6 +11,12 @@
         ID="SwitchController"
         activate_controllers="joint_trajectory_controller"
       />
+      <!--The planning scene holds no hangar geometry, so plan validation sees the aircraft only through this capture: put the camera's view, without the floor, into the octomap.-->
+      <SubTree
+        ID="Capture Scene"
+        _collapsed="true"
+        point_cloud="{point_cloud}"
+      />
       <Action
         ID="LoadPoseStampedVectorFromYaml"
         output="{pose_stamped_msgs}"
@@ -75,6 +81,17 @@
               </Decorator>
             </Decorator>
           </Decorator>
+          <Action
+            ID="GetCurrentPlanningScene"
+            planning_scene_msg="{planning_scene}"
+          />
+          <Action
+            ID="ValidateTrajectory"
+            planning_scene_msg="{planning_scene}"
+            planning_group_name="manipulator"
+            joint_trajectory_msg="{joint_trajectory_msg}"
+            debug_solution="{debug_solution}"
+          />
           <Action
             ID="ExecuteTrajectory"
             execution_pipeline="jtc"

@@ -1121,7 +1121,7 @@ TEST_F(PickObjectiveLibrary, InstantiatesCompletePrototypeWithInstalledPlugins)
       "moveit_pro_behavior_interface", "moveit_pro::behaviors::SharedResourcesNodeLoaderBase");
   std::vector<std::shared_ptr<moveit_pro::behaviors::SharedResourcesNodeLoaderBase>> plugins;
   for (const auto* name :
-       { "moveit_pro::behaviors::ConverterBehaviorsLoader", "moveit_pro::behaviors::CoreBehaviorsLoader",
+       { "moveit_pro::converter_behavior::ConverterBehaviorsLoader", "moveit_pro::behaviors::CoreBehaviorsLoader",
          "moveit_pro::behaviors::MTCCoreBehaviorsLoader", "moveit_pro::behaviors::VisionBehaviorsLoader",
          "moveit_pro::behaviors::MujocoBehaviorsLoader", "factory_sim::PickBehaviorsLoader" })
   {

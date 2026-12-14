@@ -552,6 +552,13 @@
   <!-- Add welds for suction gripping of parts -->
   <include file="box-welds.xml" />
 
+  <!-- Wrist force/torque sensor at tool0. MujocoSystem exposes it to ros2_control as the
+       wrist_ft_sensor/{force,torque}.{x,y,z} state interfaces. -->
+  <sensor>
+    <force site="wrist_ft_sensor" />
+    <torque site="wrist_ft_sensor" />
+  </sensor>
+
   <keyframe>
     <!-- qpos layout, in compile order: -->
     <!-- robot [joint_1..joint_6] (6) -->

@@ -90,6 +90,8 @@ ros2_control:
   controllers_active_at_startup:
     - "joint_trajectory_admittance_controller"
     - "joint_state_broadcaster"
+    - "force_torque_sensor_broadcaster"
+    - "suction_cup_state_broadcaster"
     - "tool_attach_controller"
     - "suction_cup_controller"
   # Load but do not start these controllers so they can be activated later if needed.
@@ -113,11 +115,11 @@ objectives:
     # This plugin will load the core MoveIt Pro Behaviors.
     # Add additional plugin loaders as needed.
     core:
-      - "moveit_pro::behaviors::ConverterBehaviorsLoader"
+      - "moveit_pro::converter_behavior::ConverterBehaviorsLoader"
       - "moveit_pro::behaviors::CoreBehaviorsLoader"
       - "moveit_pro::behaviors::MTCCoreBehaviorsLoader"
       - "moveit_pro::behaviors::VisionBehaviorsLoader"
-      - "moveit_pro::behaviors::ConverterBehaviorsLoader"
+      - "moveit_pro::converter_behavior::ConverterBehaviorsLoader"
       - "moveit_pro::behaviors::MujocoBehaviorsLoader"
     factory:
       - "factory_sim::PickBehaviorsLoader"

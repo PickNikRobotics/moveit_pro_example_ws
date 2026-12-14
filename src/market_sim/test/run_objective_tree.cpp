@@ -39,7 +39,7 @@ int main(int argc, char** argv)
   BT::BehaviorTreeFactory factory;
   for (const std::string plugin_name :
        { "moveit_pro::behaviors::CoreBehaviorsLoader", "moveit_pro::behaviors::VisionBehaviorsLoader",
-         "moveit_pro::behaviors::MujocoBehaviorsLoader", "moveit_pro::behaviors::ConverterBehaviorsLoader" })
+         "moveit_pro::behaviors::MujocoBehaviorsLoader", "moveit_pro::converter_behavior::ConverterBehaviorsLoader" })
   {
     auto plugin = loader.createUniqueInstance(plugin_name);
     plugin->registerBehaviors(factory, context);

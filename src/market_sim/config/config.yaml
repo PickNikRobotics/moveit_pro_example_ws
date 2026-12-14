@@ -76,7 +76,7 @@ objectives:
       - "moveit_pro::behaviors::MTCCoreBehaviorsLoader"
       - "moveit_pro::behaviors::VisionBehaviorsLoader"
       - "moveit_pro::behaviors::MPCBehaviorsLoader"
-      - "moveit_pro::behaviors::ConverterBehaviorsLoader"
+      - "moveit_pro::converter_behavior::ConverterBehaviorsLoader"
       - "moveit_pro::behaviors::MujocoBehaviorsLoader"
       - "moveit_pro::behaviors::NavBehaviorsLoader"
   objective_library_paths:

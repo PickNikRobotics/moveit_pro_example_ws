@@ -2,7 +2,7 @@
 <root BTCPP_format="4" main_tree_to_execute="Undock From D4">
   <BehaviorTree
     ID="Undock From D4"
-    _description="Back straight away from the simulated dock before navigation. Requires stowed arms and active base_jgvc. Undock owns the base command through cleanup; competing sources are ignored. Commands pass through localization and encoder watchdogs, with zero velocity on every exit."
+    _description="Back straight away from the simulated dock before navigation. Requires stowed arms and active base_jgvc. Undock owns the base command through cleanup; with the default source order Nav2 and /cmd_vel are ignored, and teleop still takes precedence. Commands pass through localization and encoder watchdogs, with zero velocity on every exit."
     _favorite="false"
   >
     <Control ID="Sequence" name="Scripted straight undock">

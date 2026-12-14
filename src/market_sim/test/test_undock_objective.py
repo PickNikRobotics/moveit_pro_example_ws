@@ -51,7 +51,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from base_twist_to_planar import BaseTwistToPlanar  # noqa: E402
 
 OBJECTIVE = Path(__file__).resolve().parents[1] / "objectives/undock_from_d4.xml"
-LABELS = {"R": [-0.25, 0.0, 0.0], "Z": [0.0, 0.0, 0.0], "E": [0.2, 0.0, 0.0]}
+LABELS = {
+    "R": [-0.25, 0.0, 0.0],
+    "Z": [0.0, 0.0, 0.0],
+    "E": [0.2, 0.0, 0.0],
+    "T": [0.0, 0.1, 0.0],
+}
 
 
 class UndockHarness:
@@ -69,6 +74,7 @@ class UndockHarness:
         self.executor.add_node(self.bridge)
         self.executor.add_node(self.peer)
         self.compete = True
+        self.teleop_active = False
         self.labels = []
         self.feedback = self.peer.create_publisher(
             JointState, "/base_state_broadcaster/joint_states", qos_profile_sensor_data
@@ -83,6 +89,9 @@ class UndockHarness:
         )
         self.nav = self.peer.create_publisher(Twist, "/nav2_cmd_vel", 10)
         self.stamped = self.peer.create_publisher(TwistStamped, "/cmd_vel", 10)
+        self.teleop = self.peer.create_publisher(
+            TwistStamped, "/market_sim/teleop_cmd_vel", 10
+        )
         self.peer.create_subscription(
             Float64MultiArray, "/base_jgvc/commands", self._record, 10
         )
@@ -111,6 +120,11 @@ class UndockHarness:
             stamped.header.stamp = now
             stamped.twist = command
             self.stamped.publish(stamped)
+        if self.teleop_active:
+            jog = TwistStamped()
+            jog.header.stamp = now
+            jog.twist.linear.y = 0.1
+            self.teleop.publish(jog)
 
     def spin(self, seconds=None, until=None):
         """Spin both nodes for a duration or until a predicate holds."""
@@ -262,5 +276,30 @@ def test_failed_acquisition_releases_a_leaked_owner(undock) -> None:
     assert result == "FAILURE", commands
     assert "R" not in commands, segments(commands)
     assert re.fullmatch(r"Z+E*", commands), segments(commands)
+    undock.settle("E")
+    assert undock.owner_released()
+
+
+def test_teleop_takes_over_mid_undock_then_the_undock_resumes(undock) -> None:
+    """Teleop overrides a running undock through zeros; the undock reverses again after the teleop hold."""
+    reversing_since = []
+    teleop_window = []
+
+    def take_over_while_reversing():
+        now = time.monotonic()
+        if not reversing_since and undock.labels[-1:] == ["R"]:
+            reversing_since.append(now)
+        if reversing_since and not teleop_window and now - reversing_since[0] > 1.0:
+            teleop_window.append(now)
+            undock.teleop_active = True
+        if teleop_window and now - teleop_window[0] > 1.5:
+            undock.teleop_active = False
+
+    result, commands = undock.run(during=take_over_while_reversing)
+    assert result == "SUCCESS", commands
+    assert teleop_window and not undock.teleop_active
+    assert re.fullmatch(r"E*Z*R+Z+T+Z+R+Z+E*", commands), segments(commands)
+    assert commands.count("T") * 0.02 >= 1.0, segments(commands)
+    assert re.search(r"RZ{10,}E*$", commands), segments(commands)
     undock.settle("E")
     assert undock.owner_released()

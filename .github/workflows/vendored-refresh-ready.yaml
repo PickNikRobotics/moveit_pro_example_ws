@@ -4,10 +4,16 @@ name: Vendored refresh review
 # build holds secrets and the upstream code in it is unread. Marking the PR
 # ready for review is the sign-off. A re-run would replay the draft event and
 # skip again, so this pushes an empty commit; its synchronize event runs CI
-# with the PR no longer a draft. pull_request_target keeps this workflow on
-# the base branch's copy, and nothing here checks out or runs the PR's code.
+# with the PR no longer a draft. Nothing here checks out or runs the PR's
+# code.
+#
+# The trigger is pull_request. GitHub blocks pull_request_target on public
+# repositories by default, and every run ended in startup_failure once GitHub
+# started enforcing that policy. On pull_request, GitHub runs the PR's copy
+# of this file and passes secrets only to same-repository PRs. The job's condition below already requires a same-repository
+# vendored-refresh/ branch, and only people with write access can push one.
 on:
-  pull_request_target:
+  pull_request:
     types: [ready_for_review]
 
 permissions: {}

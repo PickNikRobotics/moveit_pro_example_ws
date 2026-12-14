@@ -92,7 +92,7 @@ public:
     factory.registerNodeType<LogMessage>("LogMessage", context);
     converter_loader = std::make_unique<pluginlib::ClassLoader<SharedResourcesNodeLoaderBase>>(
         "moveit_pro_behavior_interface", "moveit_pro::behaviors::SharedResourcesNodeLoaderBase");
-    converters = converter_loader->createSharedInstance("moveit_pro::behaviors::ConverterBehaviorsLoader");
+    converters = converter_loader->createSharedInstance("moveit_pro::converter_behavior::ConverterBehaviorsLoader");
     converters->registerBehaviors(factory, context);
     for (const auto* name : { "validate_bin_pose_values.xml", "load_bin_configuration.xml", "add_bin_rim.xml",
                               "add_bins_to_planning_scene.xml" })

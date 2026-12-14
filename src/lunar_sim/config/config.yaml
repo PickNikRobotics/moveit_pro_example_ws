@@ -122,7 +122,7 @@ objectives:
     core:
       - "moveit_pro::behaviors::CoreBehaviorsLoader"
       - "moveit_pro::behaviors::MTCCoreBehaviorsLoader"
-      - "moveit_pro::behaviors::ConverterBehaviorsLoader"
+      - "moveit_pro::converter_behavior::ConverterBehaviorsLoader"
       - "moveit_pro::behaviors::NavBehaviorsLoader"
       - "moveit_pro::behaviors::VisionBehaviorsLoader"
       - "moveit_pro::behaviors::MujocoBehaviorsLoader"

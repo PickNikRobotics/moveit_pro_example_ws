@@ -43,7 +43,6 @@ This directory is gitignored. The configuration's `runtime.launch.xml` starts Ny
 ## Robot Configs
 
 - `april_tag_sim`
-- `dual_arm_sim`
 - `factory_sim`
 - `grinding_sim`
 - `hand_eye_calibration_sim`
@@ -64,6 +63,8 @@ This directory is gitignored. The configuration's `runtime.launch.xml` starts Ny
 - `moveit_pro_ur_configs/picknik_ur_base_config`
 
 `rebot_bench_sim` is a standalone MuJoCo configuration with local, driver-free description assets, planning config, waypoints and pick/stack Objectives. It does not include motor or camera drivers; see its [README](src/rebot_bench_sim/README.md).
+
+`dual_arm_sim` has been retired. Use [`market_sim`](src/market_sim/README.md) for the Mobile Duo simulation. The retired configuration and its demos remain available in Git history.
 
 The hardware-only `kinova_gen3_site_config` and `picknik_ur_site_config` configurations are not included. They bring up physical Kinova and Universal Robots hardware, respectively, while the retained base and simulation configurations provide the descriptions and interfaces needed by this workspace.
 
