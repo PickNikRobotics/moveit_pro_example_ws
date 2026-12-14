@@ -1,3 +1,0 @@
-[submodule "src/moveit_pro_sam2"]
-	path = src/moveit_pro_sam2
-	url = https://github.com/PickNikRobotics/moveit_pro_sam2.git

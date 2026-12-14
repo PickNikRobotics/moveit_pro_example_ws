@@ -1024,8 +1024,10 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # bin/validate_workspace_dependencies.py rejects submodules, so .gitmodules is
+      # normally absent; the main ruleset still requires this job by name.
       - name: Check .gitmodules file for Git-over-SSH URLs
-        run: "! grep 'git@' .gitmodules"
+        run: "test ! -e .gitmodules || ! grep 'git@' .gitmodules"
 
   validate-workspace-dependencies:
     name: Validate workspace dependencies
@@ -1036,6 +1038,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: true
+      # The checkout's lfs: true fetches every LFS object the checked-out commit
+      # references, the SAM2 models included; the fsck then verifies each one.
       - name: Verify Git LFS object integrity
         run: git lfs fsck --objects
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -1135,8 +1139,9 @@ jobs:
       SOURCE_PATH: ${{ matrix.source.path }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          lfs: true
+      # Re-vendoring never reads the SAM2 models, so skip their 869 MB of LFS objects.
+      - name: Fetch Git LFS objects except the SAM2 models
+        run: git lfs install --local && git config lfs.fetchexclude 'src/moveit_pro_sam2/models/**' && git lfs pull
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"

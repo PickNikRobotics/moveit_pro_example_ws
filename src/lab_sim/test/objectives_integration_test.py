@@ -279,10 +279,10 @@ skip_objectives = {
     "Grasp Planning",
     "Joint Diagnostic",
     "ML Find Bottles on Table from Image Exemplar",  # Skipped because it looks for a file on a home path
-    # These objectives require the optional moveit_pro_sam3 model submodule.
+    # These objectives require the optional moveit_pro_sam3 model package.
     # The dependency-policy validator deliberately prevents lab_sim from making
     # that package mandatory, so it is outside the config package's CI build
-    # closure unless a user explicitly initializes and builds the ML models.
+    # closure unless a user explicitly builds the moveit_pro_sam3 package.
     "ML Segment Bottles from File",
     "ML Segment Image",
     "ML Segment Image Loop",
