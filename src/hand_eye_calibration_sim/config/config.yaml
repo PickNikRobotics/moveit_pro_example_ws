@@ -24,13 +24,22 @@ hardware:
 # Configuration for loading behaviors and objectives.
 # [Required]
 objectives:
+  # Adds the calibration Behaviors on top of lab_sim's loaders.
+  behavior_loader_plugins:
+    calibration:
+      - "moveit_pro::behaviors::CalibrationBehaviorsLoader"
   # Specify source folder for objectives
   # [Required]
   objective_library_paths:
     mujoco_objectives:
       package_name: "moveit_pro_objectives"
       relative_path: "objectives/mujoco"
+    # Replaces lab_sim's own Objectives with the calibration Objectives, keeping their place in the inherited order.
     sim_objectives:
+      package_name: "moveit_pro_calibration_behaviors"
+      relative_path: "objectives"
+    # A key lab_sim does not have lands last, where the Desktop App saves new Objectives.
+    hand_eye_calibration_sim_objectives:
       package_name: "hand_eye_calibration_sim"
       relative_path: "objectives"
   # Specify the location of the saved waypoints file.
