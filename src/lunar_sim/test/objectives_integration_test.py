@@ -71,8 +71,6 @@ skip_objectives = {
     "Teleoperate",  # DoTeleoperateAction rejects the goal with no UI subscribed.
     "Marker Visualization Example",  # GetTextFromUser server unavailable headless.
     "Vector Subtrees Example",  # Looks up the `world` frame, which lunar_sim's TF tree does not have.
-    # Hand-eye calibration detects a ChArUco board, which only hand_eye_calibration_sim provides.
-    "Calibrate Multiple Cameras",
 }
 
 TF_FIRST_SIGHTING_TIMEOUT_S = 120.0
