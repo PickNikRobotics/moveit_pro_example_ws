@@ -4,7 +4,7 @@ ROS package containing SAM2.1 ONNX models for image segmentation.
 
 ## Usage
 
-Submodule this repository into a user workspace to make the models available in the `moveit_pro_sam2` package for use by MoveIt Pro Behaviors.
+Build this package in the workspace to make the models available to MoveIt Pro Behaviors through its `share/moveit_pro_sam2` directory.
 
 ## SAM2.1 normal bundle
 
@@ -24,4 +24,4 @@ The ONNX model files in [`models/`](models/) are exports of Meta's SAM 2 model a
 
 ## Package licensing
 
-The ONNX model files in `models/`, and derivative works of those models, are governed by the [Apache License 2.0](LICENSE) with the attribution in [NOTICE](NOTICE). All other files in this repository are governed by the [BSD 3-Clause License](LICENSE.build), unless a file states otherwise.
+The ONNX model files in `models/`, and derivative works of those models, are governed by the [Apache License 2.0](LICENSE) with the attribution in [NOTICE](NOTICE). All other files in this package are governed by the [BSD 3-Clause License](LICENSE.build), unless a file states otherwise.

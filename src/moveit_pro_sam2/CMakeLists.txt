@@ -6,6 +6,20 @@ set(CMAKE_INSTALL_MODE ABS_SYMLINK)
 
 find_package(ament_cmake REQUIRED)
 
+# A clone without the LFS objects, for example one that set lfs.fetchexclude,
+# holds Git LFS pointer files, which build fine but fail to load at run time.
+# Each model is a configure dependency, so the check reruns when it changes.
+file(GLOB SAM2_MODEL_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/models/*.onnx")
+foreach(model_file IN LISTS SAM2_MODEL_FILES)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${model_file}")
+  file(READ "${model_file}" model_header LIMIT 32)
+  if(model_header MATCHES "^version https://git-lfs")
+    message(WARNING "${model_file} is a Git LFS pointer, so the SAM2 Objectives "
+      "cannot load it. Run `git config --unset lfs.fetchexclude; git lfs pull` "
+      "in the workspace, then rebuild moveit_pro_sam2.")
+  endif()
+endforeach()
+
 install(
   DIRECTORY
     models

@@ -35,6 +35,8 @@ repos:
     rev: 25.9.0
     hooks:
       - id: black
+        # The package's ament_flake8 test requires single quotes, which black rewrites.
+        exclude: ^src/moveit_pro_sam2/
 
   - repo: https://github.com/codespell-project/codespell
     rev: v2.4.1

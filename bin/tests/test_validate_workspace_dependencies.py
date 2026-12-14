@@ -1533,6 +1533,23 @@ def test_optional_model_dependency_fails(
     assert any("makes optional model packages mandatory" in error for error in errors)
 
 
+def test_optional_model_dependency_inside_model_package_fails(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    """Check the in-tree moveit_pro_sam2 manifest like any other package."""
+    package = tmp_path / "src" / "moveit_pro_sam2"
+    package.mkdir(parents=True)
+    (package / "package.xml").write_text(
+        "<package><exec_depend>moveit_pro_sam3</exec_depend></package>",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(validator, "REPOSITORY_ROOT", tmp_path)
+    assert validator.validate_optional_model_dependencies() == [
+        "src/moveit_pro_sam2/package.xml makes optional model packages mandatory: "
+        "['moveit_pro_sam3']"
+    ]
+
+
 def test_unaccounted_vendored_root_fails(
     tmp_path: Path, monkeypatch: MonkeyPatch
 ) -> None:

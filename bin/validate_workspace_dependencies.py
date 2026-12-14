@@ -16,8 +16,9 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-# moveit_pro_sam3 is in-tree but still optional: declining Meta's SAM License
-# makes `moveit_pro` write a COLCON_IGNORE into it.
+# Both SAM model packages are in-tree but optional: no package may depend on
+# them, and declining Meta's SAM License makes `moveit_pro` write a
+# COLCON_IGNORE into moveit_pro_sam3.
 OPTIONAL_MODEL_PACKAGES = {"moveit_pro_sam2", "moveit_pro_sam3"}
 EXTERNAL_DEPENDENCIES_ROOT = Path("src/external_dependencies")
 RETIRED_PATHS = {
