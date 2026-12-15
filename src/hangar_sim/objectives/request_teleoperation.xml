@@ -197,6 +197,7 @@
                   joint_group_name="{default_planning_group}"
                   link_padding="{link_padding}"
                   collision_check_params="{collision_check_params}"
+                  sampling_params="{sampling_params}"
                   execution_pipeline="{execution_pipeline}"
                 />
                 <Action
@@ -244,6 +245,7 @@
                   execution_pipeline="{execution_pipeline}"
                   link_padding="{link_padding}"
                   collision_check_params="{collision_check_params}"
+                  sampling_params="{sampling_params}"
                   ik_frame="{tip_link}"
                   planning_group_name="{planning_group}"
                   max_mtc_solutions="{max_mtc_solutions}"
@@ -333,6 +335,15 @@
         default overrides the scene padding with the 0 m this Objective has
         always used (override_scene_link_padding must be true for link_padding
         to apply).
+      </input_port>
+      <input_port
+        name="sampling_params"
+        default=""
+        type="moveit_studio_msgs::msg::ProRRTSamplingParams"
+      >
+        Planner step sizes. Empty uses the defaults. configuration_space_step is
+        the joint-space step of the search. workspace_step is how far, in
+        meters, any point of the robot can move between collision checks.
       </input_port>
       <input_port name="link_padding" default="{link_padding}" type="double">
         DEPRECATED: set override_scene_link_padding: true and link_padding in

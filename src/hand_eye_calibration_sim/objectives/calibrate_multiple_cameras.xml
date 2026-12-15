@@ -45,6 +45,7 @@
             waypoint_name="{current_waypoint}"
             joint_group_name="{joint_group_name}"
             collision_check_params="{collision_check_params}"
+            sampling_params="{sampling_params}"
           />
           <Action ID="WaitForDuration" delay_duration="{settle_seconds}" />
           <SubTree
@@ -280,6 +281,15 @@
         defaults to 0.01 m. Lower it for an arm whose links sit closer than
         that in its normal poses. It is also the robot's planning clearance to
         world objects. Use the value that Generate Calibration Waypoints used.
+      </input_port>
+      <input_port
+        name="sampling_params"
+        default=""
+        type="moveit_studio_msgs::msg::ProRRTSamplingParams"
+      >
+        Planner step sizes. Empty uses the defaults. configuration_space_step is
+        the joint-space step of the search. workspace_step is how far, in
+        meters, any point of the robot can move between collision checks.
       </input_port>
       <input_port
         name="end_effector_frame"
