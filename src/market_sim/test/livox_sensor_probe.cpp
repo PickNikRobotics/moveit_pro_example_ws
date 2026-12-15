@@ -40,9 +40,6 @@ int main(int argc, char** argv)
   const auto plugin = ament_index_cpp::get_package_prefix("mujoco_package_uri") +
                       "/bin/mujoco_plugin/libmujoco_package_uri_resource_provider.so";
   mj_loadPluginLibrary(plugin.c_str());
-  const auto decoders = ament_index_cpp::get_package_prefix("picknik_mujoco") + "/bin/mujoco_plugin/";
-  mj_loadPluginLibrary((decoders + "libobj_decoder.so").c_str());
-  mj_loadPluginLibrary((decoders + "libstl_decoder.so").c_str());
   char error[1024] = {};
   std::unique_ptr<mjModel, decltype(&mj_deleteModel)> model(mj_loadXML(argv[1], nullptr, error, sizeof(error)),
                                                             mj_deleteModel);
