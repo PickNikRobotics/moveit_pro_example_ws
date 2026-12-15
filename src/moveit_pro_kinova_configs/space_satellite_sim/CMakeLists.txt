@@ -16,6 +16,13 @@ install(
     share/${PROJECT_NAME}
 )
 
+install(
+  PROGRAMS
+    scripts/satellite_motion_estimator.py
+  DESTINATION
+    lib/${PROJECT_NAME}
+)
+
 # Install AR Markers from picknik_accessories into this project's description directory.
 set(PICKNIK_ACCESSORIES_SHARE_DIR
 "${CMAKE_INSTALL_PREFIX}/../picknik_accessories/share/picknik_accessories/mujoco_assets/"
