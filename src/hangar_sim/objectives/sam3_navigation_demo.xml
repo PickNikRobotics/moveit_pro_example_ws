@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root BTCPP_format="4" main_tree_to_execute="SAM3 Navigation Demo">
+  <BehaviorTree
+    ID="SAM3 Navigation Demo"
+    _description="Approve navigation to the demo viewing area and a collision-checked arm move to aim the wrist. Place and scan a low obstacle, approve outbound and return paths, then remove it and rescan its former location. Confirm camera coverage before each scan. On failure or cancellation, attempts to park the obstacle without recovery motion."
+    _favorite="false"
+  >
+    <Control ID="Finally" name="DemonstrateAndParkObstacle">
+      <Control ID="Sequence" name="ScanNavigateReturnAndClear">
+        <SubTree ID="Remove SAM3 Demo Obstacle" _collapsed="true" />
+        <SubTree ID="Refine Localization In Place" _collapsed="true" />
+        <Action
+          ID="CreatePoseStamped"
+          reference_frame="mj_world"
+          position_xyz="-7.5;5.5;0"
+          orientation_xyzw="0;0;-0.9757233578266591;0.2190066870930415"
+          pose_stamped="{view_pose_world}"
+        />
+        <Action
+          ID="TransformPoseFrame"
+          input_pose="{view_pose_world}"
+          target_frame_id="map"
+          output_pose="{view_pose_map}"
+        />
+        <SubTree
+          ID="Navigate SAM3 Demo Leg"
+          _collapsed="true"
+          goal="{view_pose_map}"
+        />
+        <SubTree
+          ID="Move to Named Waypoint (JTC)"
+          _collapsed="true"
+          waypoint_name="SAM3 demo camera view"
+          joint_group_name="arm_only"
+          controller_names="joint_trajectory_controller"
+          controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
+          require_user_approval="true"
+        />
+        <Action
+          ID="GetLatestTransform"
+          target_frame_id="map"
+          source_frame_id="ridgeback_base_link"
+          transform="{scan_transform}"
+        />
+        <Action
+          ID="ConvertTransformStampedToPoseStamped"
+          transform_stamped="{scan_transform}"
+          pose_stamped="{scan_pose}"
+        />
+        <SubTree
+          ID="Set Up SAM3 Navigation Demo"
+          _collapsed="true"
+          obstacle_position="{obstacle_position}"
+        />
+        <Action
+          ID="WaitForUserDecision"
+          prompt="Confirm the low orange obstacle is visible in the wrist camera and the arm and base are stopped."
+          approve_label="Scan obstacle"
+          reject_label="Cancel demo"
+        />
+        <SubTree
+          ID="Mark SAM3 Navigation Obstacles"
+          _collapsed="true"
+          text_prompt="{text_prompt}"
+          confidence_threshold="{confidence_threshold}"
+        />
+        <Action
+          ID="GetPlanarPoseFromUser"
+          reference_frame="map"
+          pose_prompt="Choose a goal beyond the low obstacle. The demo will return to its saved scan pose afterward; approve each path before motion."
+          user_pose="{outbound_goal}"
+          view_name="Visualization"
+        />
+        <SubTree
+          ID="Navigate SAM3 Demo Leg"
+          _collapsed="true"
+          goal="{outbound_goal}"
+        />
+        <SubTree
+          ID="Navigate SAM3 Demo Leg"
+          _collapsed="true"
+          goal="{scan_pose}"
+        />
+        <SubTree ID="Remove SAM3 Demo Obstacle" _collapsed="true" />
+        <Action
+          ID="WaitForUserDecision"
+          prompt="The robot has returned and the obstacle is removed. Confirm its former floor location is visible in the wrist camera and the arm and base are stopped. Reject if coverage is insufficient."
+          approve_label="Scan cleared floor"
+          reject_label="Cancel clearing"
+        />
+        <SubTree
+          ID="Mark SAM3 Navigation Obstacles"
+          _collapsed="true"
+          text_prompt="{text_prompt}"
+          confidence_threshold="{confidence_threshold}"
+        />
+      </Control>
+      <SubTree ID="Remove SAM3 Demo Obstacle" _collapsed="true" />
+    </Control>
+  </BehaviorTree>
+  <BehaviorTree ID="Navigate SAM3 Demo Leg">
+    <Control ID="Sequence" name="PlanApproveExecute">
+      <Action
+        ID="ComputePathToPoseAction"
+        action_name="/compute_path_to_pose"
+        planner_id="GridBased"
+        goal="{goal}"
+        use_start="false"
+        ignore_stamp_time="true"
+        timeout_sec="60.0"
+        fail_on_cancel="true"
+        path="{planned_path}"
+      />
+      <Action ID="WaitForUserPathApproval" path="{planned_path}" />
+      <Action
+        ID="WaitForUserDecision"
+        prompt="The approved path checks only the base footprint. Confirm clearance for the whole robot in its current arm pose."
+        approve_label="Confirm clearance"
+        reject_label="Cancel demo"
+      />
+      <Control ID="Finally" name="ExecuteAndRestoreHolding">
+        <Control ID="Sequence" name="ActivateAndFollow">
+          <Action
+            ID="SwitchController"
+            activate_controllers="platform_velocity_controller_nav2"
+            deactivate_controllers="velocity_force_controller;joint_trajectory_controller"
+            timeout="5.0"
+          />
+          <Action
+            ID="FollowPathAction"
+            action_name="/follow_path"
+            controller_id="FollowPath"
+            goal_checker_id="general_goal_checker"
+            path="{planned_path}"
+            timeout_sec="120.0"
+            fail_on_cancel="true"
+            max_pose_age_sec="1.0"
+          />
+        </Control>
+        <Action
+          ID="SwitchController"
+          activate_controllers="joint_trajectory_controller"
+          timeout="5.0"
+        />
+      </Control>
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="SAM3 Navigation Demo">
+      <MetadataFields>
+        <Metadata runnable="true" />
+        <Metadata subcategory="Application - Navigation" />
+      </MetadataFields>
+      <input_port name="obstacle_position" default="-8.75;6.15;0.05">
+        Obstacle center in MuJoCo world coordinates, in meters. The automatic
+        viewing pose targets the default location; keep z at 0.05 and confirm
+        camera coverage if changing this position.
+      </input_port>
+      <input_port name="text_prompt" default="orange rectangular box" />
+      <input_port name="confidence_threshold" default="0.1" />
+    </SubTree>
+    <SubTree ID="Navigate SAM3 Demo Leg">
+      <MetadataFields>
+        <Metadata runnable="false" />
+        <Metadata subcategory="Application - Navigation" />
+      </MetadataFields>
+      <input_port name="goal" />
+    </SubTree>
+  </TreeNodesModel>
+</root>

@@ -420,3 +420,40 @@
     twist: []
     wrench: []
   name: View Plane
+- description: ''
+  favorite: false
+  joint_group_names:
+    - arm_only
+  joint_state:
+    effort: []
+    header:
+      frame_id: ''
+      stamp:
+        nanosec: 0
+        sec: 0
+    name:
+      - shoulder_pan_joint
+      - shoulder_lift_joint
+      - elbow_joint
+      - wrist_1_joint
+      - wrist_2_joint
+      - wrist_3_joint
+    position:
+      - -0.916
+      - -1.19
+      - 1.0
+      - 1.4
+      - 1.570606160931757
+      - 3.1399796315659443
+    velocity: []
+  multi_dof_joint_state:
+    header:
+      frame_id: ''
+      stamp:
+        nanosec: 0
+        sec: 0
+    joint_names: []
+    transforms: []
+    twist: []
+    wrench: []
+  name: SAM3 demo camera view
