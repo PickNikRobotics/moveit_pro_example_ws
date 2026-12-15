@@ -41,8 +41,9 @@ body. The filter tracks exactly that, in two parts:
 Measurements whose Mahalanobis distance exceeds `gate` are dropped (AprilTag orientation flips). After
 `max_rejections` drops in a row the filter restarts from the next measurement, since the satellite was moved (e.g. by a
 keyframe reset); a detection stamped more than `max_stamp_regression` seconds before the filter's own stamp (sim time
-reset, bag replay) counts as a drop too, while smaller regressions from two interleaved cameras are just discarded. The estimate is predicted to the current time and published at `publish_rate` as nav_msgs/Odometry,
-with the twist in the target frame.
+reset, bag replay) counts as a drop too, while smaller regressions from two interleaved cameras are just discarded.
+The estimate is predicted to the current time and published at `publish_rate` as nav_msgs/Odometry, with the twist
+in the target frame.
 """
 
 import os
@@ -52,6 +53,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import numpy as np  # noqa: E402
+from scipy.spatial.transform import Rotation  # noqa: E402
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from nav_msgs.msg import Odometry
@@ -61,54 +63,8 @@ from tf2_msgs.msg import TFMessage
 from tf2_ros import Buffer, TransformException, TransformListener
 
 
-def quat_multiply(a, b):
-    ax, ay, az, aw = a
-    bx, by, bz, bw = b
-    return np.array(
-        [
-            aw * bx + ax * bw + ay * bz - az * by,
-            aw * by - ax * bz + ay * bw + az * bx,
-            aw * bz + ax * by - ay * bx + az * bw,
-            aw * bw - ax * bx - ay * by - az * bz,
-        ]
-    )
-
-
-def quat_conjugate(q):
-    return np.array([-q[0], -q[1], -q[2], q[3]])
-
-
-def quat_exp(rotation_vector):
-    angle = np.linalg.norm(rotation_vector)
-    if angle < 1e-12:
-        return np.array([*(0.5 * rotation_vector), 1.0]) / np.sqrt(
-            1.0 + 0.25 * angle * angle
-        )
-    axis = rotation_vector / angle
-    return np.array([*(np.sin(angle / 2) * axis), np.cos(angle / 2)])
-
-
-def quat_log(q):
-    q = q if q[3] >= 0 else -q  # shortest rotation
-    sin_half = np.linalg.norm(q[:3])
-    if sin_half < 1e-12:
-        return 2.0 * q[:3]
-    return 2.0 * np.arctan2(sin_half, q[3]) * q[:3] / sin_half
-
-
-def quat_to_matrix(q):
-    x, y, z, w = q
-    return np.array(
-        [
-            [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
-            [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-            [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
-        ]
-    )
-
-
 class ConstantVelocityFilter:
-    """Free-body constant-velocity filter: world position/velocity plus quaternion/body angular velocity."""
+    """Free-body constant-velocity filter: world position/velocity plus orientation/body angular velocity."""
 
     def __init__(
         self,
@@ -132,7 +88,7 @@ class ConstantVelocityFilter:
         self.stamp = stamp
         self.position = np.array(position)
         self.velocity = np.zeros(3)
-        self.orientation = np.array(orientation)
+        self.orientation = orientation
         self.angular_velocity = np.zeros(3)
         # Velocities start unknown; large variance lets the first few measurements set them.
         self.translation_covariance = np.diag([position_variance] * 3 + [1.0] * 3)
@@ -144,7 +100,7 @@ class ConstantVelocityFilter:
         return (
             self.position + self.velocity * dt,
             self.velocity,
-            quat_multiply(self.orientation, quat_exp(self.angular_velocity * dt)),
+            self.orientation * Rotation.from_rotvec(self.angular_velocity * dt),
             self.angular_velocity,
         )
 
@@ -162,7 +118,10 @@ class ConstantVelocityFilter:
         # Error-state rotation: the body-frame attitude error rotates by -omega*dt and integrates the rate error.
         f_rot = np.block(
             [
-                [quat_to_matrix(quat_exp(-self.angular_velocity * dt)), dt * np.eye(3)],
+                [
+                    Rotation.from_rotvec(-self.angular_velocity * dt).as_matrix(),
+                    dt * np.eye(3),
+                ],
                 [np.zeros((3, 3)), np.eye(3)],
             ]
         )
@@ -210,9 +169,7 @@ class ConstantVelocityFilter:
         )
         self._predict(dt)
         position_residual = np.array(position) - self.position
-        rotation_residual = quat_log(
-            quat_multiply(quat_conjugate(self.orientation), orientation)
-        )
+        rotation_residual = (self.orientation.inv() * orientation).as_rotvec()
         s_translation = (
             h @ self.translation_covariance @ h.T + position_variance * np.eye(3)
         )
@@ -246,8 +203,7 @@ class ConstantVelocityFilter:
         )
         k = self.rotation_covariance @ h.T @ np.linalg.inv(s_rotation)
         correction = k @ rotation_residual
-        self.orientation = quat_multiply(self.orientation, quat_exp(correction[:3]))
-        self.orientation /= np.linalg.norm(self.orientation)
+        self.orientation = self.orientation * Rotation.from_rotvec(correction[:3])
         self.angular_velocity = self.angular_velocity + correction[3:]
         self.rotation_covariance = (np.eye(6) - k @ h) @ self.rotation_covariance
         self.rotation_covariance = 0.5 * (
@@ -334,7 +290,7 @@ class SatelliteMotionEstimator(Node):
             result = self.filter.update(
                 Time.from_msg(detection.header.stamp).nanoseconds * 1e-9,
                 [t.x, t.y, t.z],
-                np.array([r.x, r.y, r.z, r.w]),
+                Rotation.from_quat([r.x, r.y, r.z, r.w]),
                 *variances,
             )
             if result in ("rejected", "reset"):
@@ -351,7 +307,7 @@ class SatelliteMotionEstimator(Node):
         position, velocity, orientation, angular_velocity = self.filter.predicted(
             max(0.0, now.nanoseconds * 1e-9 - self.filter.stamp)
         )
-        body_velocity = quat_to_matrix(orientation).T @ velocity
+        body_velocity = orientation.inv().apply(velocity)
         out = Odometry()
         out.header.stamp = now.to_msg()
         out.header.frame_id = self.world_frame
@@ -364,7 +320,7 @@ class SatelliteMotionEstimator(Node):
             out.pose.pose.orientation.y,
             out.pose.pose.orientation.z,
             out.pose.pose.orientation.w,
-        ) = orientation.tolist()
+        ) = orientation.as_quat().tolist()
         out.twist.twist.linear.x, out.twist.twist.linear.y, out.twist.twist.linear.z = (
             body_velocity.tolist()
         )
