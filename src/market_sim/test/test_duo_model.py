@@ -98,7 +98,7 @@ def robot_geoms(model):
 
 def geom_points(model, data, geom):
     """World vertices for meshes or a conservative bounding box for analytic geometry."""
-    kind = model.geom_type[geom]
+    kind = int(model.geom_type[geom])
     if kind == mujoco.mjtGeom.mjGEOM_MESH:
         mesh = model.geom_dataid[geom]
         start, count = model.mesh_vertadr[mesh], model.mesh_vertnum[mesh]
