@@ -30,8 +30,7 @@ All coordinates are metres in MuJoCo world space. The habitat, lander, solar mas
 | Cargo | -5, 8.4 | 0.3 | 0.004985 | -0.035015 |
 
 These are offline samples of the committed `assets/lunar_hfield.png`, using the
-row reversal and nearest-cell convention in `test_husky_mujoco_geometry.py`'s
-`_hfield_elevation`. PNG values map to `value / 255 * 0.2171 - 0.1406` metres.
+row reversal and nearest-cell sampling. PNG values map to `value / 255 * 0.2171 - 0.1406` metres.
 Each datum is 4 cm below its centre sample. Supports, cabinets, the antenna foundation, the cargo, and the pad slab extend below the lowest terrain in their footprints.
 The lander's legs drop vertically from a knee at local z = 0.6 m, above the front scan plane, and their feet meet the pad top at local z = 0.04 m. The habitat's door sill sits under the door frame. Parts the front lidar cannot see that reach past the parts it can (the landing pad, the lander's feet, the antenna foundation, the solar array's feet and the power unit's pad) stand at most 0.10 m above the surface beside them, so the rover rolls over them instead of driving onto them unseen.
 

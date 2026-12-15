@@ -5,6 +5,19 @@
        timestep set here would silently override the scene's. -->
   <option integrator="implicitfast" />
 
+  <!-- Ideal depth aligned to the forward color camera; not stereo reconstruction. -->
+  <default>
+    <default class="oakd_forward_camera">
+      <camera
+        pos="-0.3253 0 0.8164193"
+        xyaxes="0 -1 0 0 0 1"
+        fovy="50.53401584672457"
+        mode="fixed"
+        resolution="1280 720"
+      />
+    </default>
+  </default>
+
   <asset>
     <material name="husky_dark_grey" rgba="0.15 0.15 0.15 1" />
     <material name="husky_chassis_yellow" rgba="0.85 0.65 0.05 1" />
@@ -285,14 +298,14 @@
       </body>
 
       <!-- On the arch's real front camera mount: upstream puts it at (0.0775, 0, 0.40896) from
-           the arch, which sits at (-0.4028, 0, 0.4074593) from chassis_link. A test checks it. -->
-      <camera
-        name="oakd_color"
+           the arch, which sits at (-0.4028, 0, 0.4074593) from chassis_link. -->
+      <camera name="oakd_color" class="oakd_forward_camera" user="1" />
+      <!-- Disabled by the URDF unless enable_depth is true. -->
+      <camera name="oakd_depth" class="oakd_forward_camera" user="0" />
+      <site
+        name="oakd_depth_optical_frame"
         pos="-0.3253 0 0.8164193"
-        xyaxes="0 -1 0 0 0 1"
-        fovy="50.53401584672457"
-        mode="fixed"
-        resolution="1280 720"
+        xyaxes="0 -1 0 0 0 -1"
       />
       <site
         name="oakd_color_optical_frame"

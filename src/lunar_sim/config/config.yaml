@@ -35,6 +35,8 @@ hardware:
       - mujoco_keyframe: "default"  # the MoveIt Pro UI's built-in "Reset Simulation" control needs this
       # Publishes the OAK-D stereo pair and /ground_truth/odom, and loads native VO. Rebuild after changing.
       - enable_vo: false
+      # Ideal forward depth and point cloud, independent of VO and navigation. Rebuild after changing.
+      - enable_depth: false
       # Map -> odom source; with neither, a static identity and nothing corrects odometry drift. Restart the Runtime after changing.
       - slam: false  # true runs slam_toolbox at launch with no localization; leave false and use the Build Map Objective
       - localization: true  # beluga_amcl against the shipped maps/lunar_map.yaml

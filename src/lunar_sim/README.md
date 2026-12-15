@@ -272,7 +272,7 @@ are preserved.
 
 Lunar rocks are impact ejecta: angular, flat-faced blocks, mostly small, partly buried. `description/generate_landmarks.py` builds seven such meshes (convex hulls of fractured point clouds, two of them weathered to sub-rounded) and scatters 40 of them at random over the cratered centre, with power-law sizes and a short blocky rim around a fresh 1.2 m crater south-east of the start. It also places a large fractured block in the south of the band, standing in for a small mesa, and seven blocks around the band: a differently shaped pair in each of the north-west and south-west corners, single blocks in the north-east and on the east side, and a wide slab in the north band. Everything is committed, like the terrain; nothing is generated at runtime.
 
-The rocks double as lidar landmarks, and each is one of two kinds. Rocks up to 0.10 m above the ground under them are low enough for the A300 to roll over (its belly is 0.136 m up); the lidars do not see them, as with most real rocks. Every taller rock reaches the front lidar plane (0.457 m) by at least 0.1 m and keeps its top at least 0.1 m from the rear one (0.786 m), so pitch does not make it flicker in and out of a scan, and nothing stands where the rover would stall on it unseen: 18 of the scattered rocks are of this kind. The generator scales each mesh so the height it chooses is what stands above the ground under its centre, checks that height from every side of the rock so a slope does not tip it into a scan plane's margin, and seats the base below the ground all round so no edge floats. The hand-placed blocks stay inside the edge berm, reaching at most its foot. `test_husky_mujoco_geometry.py` checks every committed rock against both rules and for a buried base. Rocks too tall to roll over stay at least 1.2 m from each other and from the base, so the field stays drivable, and the Dead Reckon Square, the spawn and the integration test's Nav2 goal are kept clear. See `description/landmarks_assets_generated.xml`, `description/landmarks_geoms_generated.xml` and [`landmarks_provenance.txt`](description/assets/landmarks_provenance.txt) for scales, placements and how the assets were made.
+The rocks double as lidar landmarks, and each is one of two kinds. Rocks up to 0.10 m above the ground under them are low enough for the A300 to roll over (its belly is 0.136 m up); the lidars do not see them, as with most real rocks. Every taller rock reaches the front lidar plane (0.457 m) by at least 0.1 m and keeps its top at least 0.1 m from the rear one (0.786 m), so pitch does not make it flicker in and out of a scan, and nothing stands where the rover would stall on it unseen: 18 of the scattered rocks are of this kind. The generator scales each mesh so the height it chooses is what stands above the ground under its centre, checks that height from every side of the rock so a slope does not tip it into a scan plane's margin, and seats the base below the ground all round so no edge floats. The hand-placed blocks stay inside the edge berm, reaching at most its foot. Rocks too tall to roll over stay at least 1.2 m from each other and from the base, so the field stays drivable, and the Dead Reckon Square, the spawn and the integration test's Nav2 goal are kept clear. See `description/landmarks_assets_generated.xml`, `description/landmarks_geoms_generated.xml` and [`landmarks_provenance.txt`](description/assets/landmarks_provenance.txt) for scales, placements and how the assets were made.
 
 `description/validate_and_render.py` checks the compiled camera/site transforms, the
 lidar tiling derived from the compiled camera parameters, and the front central render's
@@ -289,7 +289,7 @@ terrain. These are an open-loop baseline, not a claim of accurate square trackin
 
 The cratered centre is 20x20 m. Around it, a 5 m band takes the drivable area to 30x30 m while the centre keeps its layout, so the keyframe spawn point and the rock keep-out box stay where they were. `description/generate_band_terrain.py` builds the band with `generate_terrain.py`'s own recipe (its noise octaves, crater profile and size-frequency distribution, at the same density) and commits it as four 2 cm collision strips (`assets/lunar_band_<side>.png`, group 3) and eight visual strips (`assets/lunar_band_<side>_visual.png`) drawn at the centre visual twin's 5.7 cm pitch, plus a pair for the access road below.
 
-- **At 10 m** the band's edge rows are resampled from the centre's and it hands over to its own terrain over 0.6 m, with the rim low-passed first so a crater cut by the edge is not extruded outward. The eight centre craters the edge cuts are finished on the band side: the script replays `generate_terrain.py`'s seed through that script's own crater stamping, and refuses to run if the replay no longer reproduces `lunar_hfield.png` exactly. The visual strips share the centre visual mesh's vertices and heights along the edge and are built from the same low-passed data. Across each edge, 2 cm steps measure a median 0.05-0.06 cm drawn and driven, and `test_husky_mujoco_geometry.py` checks each strip's edge row against the centre's rim.
+- **At 10 m** the band's edge rows are resampled from the centre's and it hands over to its own terrain over 0.6 m, with the rim low-passed first so a crater cut by the edge is not extruded outward. The eight centre craters the edge cuts are finished on the band side: the script replays `generate_terrain.py`'s seed through that script's own crater stamping, and refuses to run if the replay no longer reproduces `lunar_hfield.png` exactly. The visual strips share the centre visual mesh's vertices and heights along the edge and are built from the same low-passed data. Across each edge, 2 cm steps measure a median 0.05-0.06 cm drawn and driven.
 - **At 15 m** the band rises into a regolith berm over its last 2 m and falls back to the far horizon's height at the edge. Its crest stands 0.62 m above the ground at its foot, the rocks' rule applied to the edge: the front lidar plane sees it with 0.1 m to spare and the rear one clears it by 0.1 m, so the costmaps see where the drivable ground ends and the rover cannot climb over it. Its inner face climbs to the crest within 0.4 m, so the front lidar sees it 0.28 m past its foot: a gentler face leaves a strip beside blocks near the edge that the costmaps call free, and the rover wedges in it. Where nothing stands within a lane of it, the foot wanders up to 0.6 m outward over 3-8 m wavelengths, so each 30 m side gives scan matching distinct segments to lock onto rather than one straight wall; beside blocks and buildings near the edge it stays put, so their narrow gaps stay closed. `generate_band_terrain.py` derives that height from the lidar mounts in `husky_a300.xml` and refuses to write a berm outside it. `generate_far_terrain.py` keeps the far horizon hidden under the band and has it meet the berm's foot.
 - **A way out.** A man-made berm would not be a closed ring, so it has a 3 m opening on the north edge at world x = -4.5, by the habitat. Through it an access road runs out to 19 m between side walls built to the berm's rule (`assets/lunar_band_road.png` and its visual strip). At 19 m each wall ends in a face as steep as the berm's inner face, so the front lidar sees the end, and over its last metre the road meets the far horizon's ground, which collides, so the rover can drive on out. Nothing in the scene stops the rover past the road's end; the far horizon runs to ±300 m. `ROAD_X_M`, `ROAD_HALF_M` and `ROAD_END_M` in `generate_far_terrain.py` set the road, because the far horizon has to hide under it too.
 
@@ -444,7 +444,8 @@ matters more to VO evaluation.
 
 | Camera | Mode | Streamed | Purpose |
 | --- | --- | --- | --- |
-| `oakd_color` | fixed | yes | Robot's forward view from the sensor arch - the operator-facing shot |
+| `oakd_color` | fixed | yes | Robot's forward RGB view from the sensor arch - the operator-facing shot |
+| `oakd_depth` | fixed | only with `enable_depth: true` | Ideal forward depth and point cloud; no separate color stream |
 | `oakd_left` / `oakd_right` | fixed | only with `enable_vo: true` in `config/config.yaml` | Mono stereo pair for visual odometry; images only (`user="1"`), no depth or points |
 | `sensor_arch_rear_camera_mount` | fixed | yes | Rear view from the arch, pitched down at the terrain just crossed - see [Rover rear camera](#rover-rear-camera) |
 | `scene_camera` | fixed | yes | World-fixed overview of the Dead Reckon Square |
@@ -463,20 +464,27 @@ vantage point: `clearpath_platform_description`'s `amp_sensor_arch.urdf.xacro` d
 `(0.0775, 0, 0.40896)` from the arch link, and the arch sits at `(-0.4028, 0, 0.4074593)` from
 `chassis_link`. Composing the two puts the optical plane at `x=-0.3253, z=0.8164193` - behind the
 deck, looking forward across it, with a horizontal optical axis because the upstream mount is
-`rpy=0`. `test_husky_mujoco_geometry.py` cross-checks that composition against the vendored xacro,
-so if Clearpath moves the mount the test fails rather than leaving the config quietly describing a
-camera the real robot does not have there.
+`rpy=0`.
 
 `fovy` and the 0.075 m stereo baseline are the OAK-D Pro profile hangar_sim's forward stereo pair
 also uses, reused verbatim so captures from the two configs stay comparable for visual-odometry
 work. The housing is primitive geoms rather than upstream's `oakd_pro.dae`: it is
 visual only, and every geom stays at or behind the optical plane because group 2 is what MuJoCo's
 offscreen pass renders, so anything in front of the optical centres would occlude all three camera
-images. A regression test pins that margin.
+images.
 
 The stereo pair is gated behind `enable_vo` (default off), matching hangar_sim, because leaving it on puts image topics nobody can use in the operator's camera picker. `oakd_color` is never gated.
 
 With `enable_vo` on, `picknik_mujoco_ros` publishes the pair as rectified stereo for visual odometry: mono8 `/oakd/{left,right}/image_rect` and `/oakd/{left,right}/camera_info`, sharing one stamp per frame pair, with the baseline in the right `camera_info`'s `P[3]`. The `oakd_stereo` `<sensor>` block in `description/husky_a300_mujoco.xacro` declares the pair.
+
+### Opt-in forward depth
+
+Set `enable_depth: true` under `hardware.robot_description.urdf_params` in `config/config.yaml`, rebuild, and restart the Runtime. Depth is off by default and does not require VO or navigation.
+
+- `/oakd_color/depth`: metric depth, configured at 30 Hz.
+- `/oakd_color/points`: colored point cloud, configured at 10 Hz.
+
+Both use `oakd_depth_optical_frame`, colocated with the RGB optical frame, and share `/oakd_color/camera_info` intrinsics. Depth is ideal simulated geometry, not reconstructed stereo depth or a model of low-light sensor failures.
 
 ### Native stereo visual odometry observer
 

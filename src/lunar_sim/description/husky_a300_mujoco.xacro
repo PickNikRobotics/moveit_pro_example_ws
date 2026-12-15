@@ -87,7 +87,14 @@
     name="vo_enabled"
     value="${('$(arg enable_vo)' if '$(optenv LUNAR_SIM_ENABLE_VO __unset__)' == '__unset__' else '$(optenv LUNAR_SIM_ENABLE_VO __unset__)').strip().lower() in ['true', '1']}"
   />
+  <xacro:arg name="enable_depth" default="false" />
   <ros2_control name="husky_a300_hardware" type="system">
+    <sensor name="oakd_depth">
+      <param name="camera_enabled">${'$(arg enable_depth)'.strip().lower() in ['true', '1']}</param>
+      <param name="color_enabled">false</param>
+      <param name="depth_topic">/oakd_color/depth</param>
+      <param name="points_topic">/oakd_color/points</param>
+    </sensor>
     <!-- The stereo pair is for visual odometry and has no consumer yet; MuJoCo would render it
          every tick regardless. camera_enabled drops it. oakd_color is never gated. -->
     <xacro:unless value="${vo_enabled}">

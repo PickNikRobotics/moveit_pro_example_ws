@@ -332,8 +332,6 @@ def sensor_sheet(scene_path, out_prefix):
         f" in-range central axial-depth samples={returns}"
     )
     # Each view is also saved on its own at full resolution.
-    # test_rear_camera_mount_matches_vendored_urdf pins the camera resolution
-    # against the same <global> buffer this renderer uses.
     renderer.update_scene(data, camera=REAR_CAMERA)
     image = Image.fromarray(renderer.render())
     image.save(f"{out_prefix}_{REAR_CAMERA}.png")

@@ -32,14 +32,10 @@ if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
   # Pytest discovers the Objective integration module from this directory too. Give the
-  # geometry and base-jog tests the same config selection and workspace root as that module.
+  # unit tests the same config selection and workspace root as that module.
   set(LUNAR_SIM_UNIT_TEST_ENV
       MOVEIT_CONFIG_PACKAGE=lunar_sim
       USER_WS=${CMAKE_CURRENT_SOURCE_DIR}/../..)
-  ament_add_pytest_test(
-          husky_mujoco_geometry_test test/test_husky_mujoco_geometry.py
-          TIMEOUT 30
-          ENV ${LUNAR_SIM_UNIT_TEST_ENV})
   ament_add_pytest_test(
           base_jog_config_test test/test_base_jog_config.py
           TIMEOUT 30

@@ -20,9 +20,7 @@ Each joint type contributes to qpos:
 After adding or removing bodies with joints, either widen the keyframe's `qpos` to match or
 **remove the keyframe** and let MuJoCo use body `pos=` attributes for initial positions. A
 keyframe that has to stay (one a `ResetMujocoKeyframe` Objective or a `mujoco_keyframe`
-hardware param targets) is worth guarding with a parse-the-MJCF length check - see
-`test_keyframe_qpos_matches_model_dof_count` in
-`src/lunar_sim/test/test_husky_mujoco_geometry.py`.
+hardware param targets) is worth guarding with a parse-the-MJCF length check.
 
 ### `<include>` inside a `<body>` discards the included file's own wrapping element
 
@@ -198,9 +196,7 @@ load - for any non-lidar camera whose `resolution` differs from the scene's
 `<visual><global offwidth offheight>`; a 3D-lidar camera (`user=` depth type 2) is exempt, since
 it is rendered as rotated tiles and merged. Camera resolutions in a scene are therefore not
 independently tunable: a new camera either matches the offscreen buffer or `<global>` changes for
-every camera at once. `test_rear_camera_mount_matches_vendored_urdf` in
-`src/lunar_sim/test/test_husky_mujoco_geometry.py` asserts the pair against each other so they
-cannot drift apart.
+every camera at once.
 
 ### MuJoCo documentation
 
