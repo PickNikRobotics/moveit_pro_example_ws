@@ -30,7 +30,7 @@ install(
 
 install(PROGRAMS
   script/lidar_flattener.py
-  script/reset_fuse_odometry.py
+  script/reset_odometry.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

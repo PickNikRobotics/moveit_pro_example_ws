@@ -28,7 +28,7 @@
           <Decorator ID="Delay" delay_msec="200">
             <Action
               ID="CallTriggerService"
-              service_name="/reset_fuse_odometry/reset"
+              service_name="/reset_odometry/reset"
               response_timeout="12.0"
               wait_for_server_available_timeout="5.0"
             />

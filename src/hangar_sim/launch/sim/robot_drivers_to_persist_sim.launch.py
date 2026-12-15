@@ -70,11 +70,11 @@ def _slam_from_config():
 
 
 def _warn_uncorrected_odometry(context, *args, **kwargs):
-    """Warn when neither SLAM nor AMCL corrects Fuse's odometry drift.
+    """Warn when neither SLAM nor AMCL corrects the EKF's odometry drift.
 
-    Fuse always owns odom -> ridgeback_base_link; there is no ground-truth fallback. With slam and
-    localization both off, map -> odom is a static identity, so the robot's map pose drifts with
-    Fuse while every node reports healthy. launch has no LogWarn action, so log at WARNING here.
+    The robot_localization EKF always owns odom -> ridgeback_base_link; there is no ground-truth fallback. With
+    slam and localization both off, map -> odom is a static identity, so the robot's map pose drifts with the
+    EKF while every node reports healthy. launch has no LogWarn action, so log at WARNING here.
     """
     if (
         LaunchConfiguration("slam").perform(context).lower() == "false"
@@ -82,7 +82,7 @@ def _warn_uncorrected_odometry(context, *args, **kwargs):
     ):
         launch.logging.get_logger("hangar_sim").warning(
             "localization:=false and slam:=false leave map -> odom a static identity, so nothing "
-            "corrects Fuse's wheel-odometry drift and the robot's pose in the map drifts from the "
+            "corrects the EKF's wheel-odometry drift and the robot's pose in the map drifts from the "
             "simulated truth. Use localization:=true (default) to let beluga_amcl correct it, or "
             "slam:=true to let slam_toolbox correct it."
         )
@@ -99,14 +99,14 @@ def generate_launch_description():
     anchor = model.find(".//body[@name='base_platform_rotation']")
     if anchor is None:
         raise RuntimeError(
-            "Cannot initialize Fuse: MJCF base_platform_rotation is missing. Check ur5e_ridgeback.xml."
+            "Cannot initialize the EKF: MJCF base_platform_rotation is missing. Check ur5e_ridgeback.xml."
         )
     height = float(anchor.get("pos", "0 0 0").split()[2])
-    fuse_path = os.path.join(config_dir, "config", "fuse", "fuse.yaml")
-    with open(fuse_path, encoding="utf-8") as stream:
+    ekf_path = os.path.join(config_dir, "config", "robot_localization", "ekf.yaml")
+    with open(ekf_path, encoding="utf-8") as stream:
         initial_state = yaml.safe_load(stream)["state_estimator"]["ros__parameters"][
-            "initial_localization_sensor"
-        ]["initial_state"]
+            "initial_state"
+        ]
     initial_state[2] = height
 
     # The following is adapted from: https://github.com/ros-navigation/navigation2/blob/humble/nav2_bringup/launch/bringup_launch.py
@@ -191,7 +191,7 @@ def generate_launch_description():
     declare_localization_cmd = DeclareLaunchArgument(
         "localization",
         default_value="True",
-        description="Run beluga_amcl for map-based localization. Set False to use a static map->odom TF instead, which leaves Fuse's drift uncorrected unless slam is on.",
+        description="Run beluga_amcl for map-based localization. Set False to use a static map->odom TF instead, which leaves the EKF's drift uncorrected unless slam is on.",
     )
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
@@ -374,7 +374,7 @@ def generate_launch_description():
         arguments=["0.0", "0.0", "0.0", "0.0", "0.0", "0.0", "mj_world", "map"],
     )
 
-    # Static map->odom TF fallback: only used when neither SLAM nor AMCL is publishing it. Fuse's
+    # Static map->odom TF fallback: only used when neither SLAM nor AMCL is publishing it. The EKF's
     # drift then goes uncorrected; _warn_uncorrected_odometry logs that at launch.
     static_tf_map_to_odom = Node(
         condition=IfCondition(
@@ -396,7 +396,7 @@ def generate_launch_description():
     )
 
     # Static TF keeping 'world' as an alias of 'odom', MoveIt's planning frame. The
-    # robot is placed by Fuse's odom -> ridgeback_base_link edge, and Objectives
+    # robot is placed by the EKF's odom -> ridgeback_base_link edge, and Objectives
     # and the UI (pose-utils.ts) still name 'world' for poses, which this link keeps
     # transformable to 'odom' and 'map'.
     static_tf_odom_to_world = Node(
@@ -600,25 +600,34 @@ def generate_launch_description():
     )
     ld.add_action(
         Node(
-            package="fuse_optimizers",
-            executable="fixed_lag_smoother_node",
+            package="robot_localization",
+            executable="ekf_node",
             name="state_estimator",
             respawn=use_respawn,
             respawn_delay=2.0,
             output="screen",
             parameters=[
-                fuse_path,
+                ekf_path,
                 {
                     "use_sim_time": use_sim_time,
-                    "initial_localization_sensor.initial_state": initial_state,
+                    "initial_state": initial_state,
                 },
+            ],
+            # robot_localization advertises its services in the node's namespace (/set_pose, /reset, ...), so
+            # keep them under the node name, where reset_odometry.py calls set_pose, and clear of generic names.
+            remappings=[
+                ("odometry/filtered", "/odom_filtered"),
+                ("/set_pose", "/state_estimator/set_pose"),
+                ("/reset", "/state_estimator/reset"),
+                ("/enable", "/state_estimator/enable"),
+                ("/toggle", "/state_estimator/toggle"),
             ],
         )
     )
     ld.add_action(
         Node(
             package="hangar_sim",
-            executable="reset_fuse_odometry.py",
+            executable="reset_odometry.py",
             output="screen",
             parameters=[{"use_sim_time": use_sim_time}],
         )

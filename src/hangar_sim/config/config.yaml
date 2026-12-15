@@ -25,7 +25,7 @@ hardware:
       - mujoco_model: "description/hangar_scene.xml"
       - mujoco_viewer: false  # set to true locally to open the MuJoCo viewer window
       # Publishes MuJoCo's ground-truth base pose on /ground_truth/odom, without TF, which
-      # wheel_odometry starts from and Reset MuJoCo Sim re-seeds Fuse from.
+      # wheel_odometry starts from and Reset MuJoCo Sim re-seeds the EKF from.
       # Rebuild hangar_sim after changing this value.
       - publish_odom: true
       # Publishes the forward stereo pair for visual odometry. Off because it adds two unusable entries to the
