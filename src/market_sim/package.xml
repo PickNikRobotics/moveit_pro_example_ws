@@ -20,10 +20,6 @@
   <exec_depend>controller_manager_msgs</exec_depend>
   <exec_depend>franka_description</exec_depend>
   <exec_depend>franka_meshes</exec_depend>
-  <exec_depend>fuse_loss</exec_depend>
-  <exec_depend>fuse_models</exec_depend>
-  <exec_depend>fuse_msgs</exec_depend>
-  <exec_depend>fuse_optimizers</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>imu_sensor_broadcaster</exec_depend>
   <exec_depend>laser_filters</exec_depend>
@@ -55,6 +51,7 @@
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>rclpy</exec_depend>
+  <exec_depend>robot_localization</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>slam_toolbox</exec_depend>
   <exec_depend>std_msgs</exec_depend>

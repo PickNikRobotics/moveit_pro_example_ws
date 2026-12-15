@@ -28,14 +28,14 @@ Frames: `world -> map` (static), `map -> odom` (Beluga AMCL), then the URDF plan
 `base_link` (robot_state_publisher). A private `/base_state_broadcaster/joint_states` stream supplies
 actuator positions. `odometry_joint_state_publisher.py` differences their stamped positions into
 body-frame `/odom` velocity, so a slow simulation does not inflate distance by integrating simulated
-velocity against wall time. Fuse combines this velocity with the body-aligned simulated IMU
+velocity against wall time. A robot_localization EKF combines this velocity with the body-aligned simulated IMU
 orientation and yaw rate and publishes `/odom_filtered`, with TF disabled. The bridge publishes only
 the fused planar joint state on `/joint_states`; raw planar joints cannot race it. Nav2 reads
 `/odom_filtered`, and AMCL uses the fused TF chain.
 
 The IMU uses MuJoCo `framequat`, `gyro`, `accelerometer` and `IMUSensorBroadcaster`. The ideal
 simulated orientation constrains heading but does not resolve repetitive aisle geometry. Ordinary
-fusion consumes neither ground-truth odometry nor AMCL poses. `config/fuse/fuse.yaml` selects the
+fusion consumes neither ground-truth odometry nor AMCL poses. `config/robot_localization/ekf.yaml` selects the
 sensor models; simulation reset seeding is the explicit exception described below. This planar
 actuator model does not establish hardware wheel-odometry accuracy.
 
@@ -308,12 +308,12 @@ The store is empty: every gondola is a static pair of shelf units that collides 
 the scene has one keyframe, `default`, with the robot at the start pose.
 
 `Reset MuJoCo Sim` returns to `default`. `reset_controller_guard.py` snapshots active command controllers through `/market_sim/prepare_reset_controllers` and verifies deactivation before the keyframe reset. The snapshot survives failed Objective instances and partial manual reactivation; empty controller switches are skipped. The Objective calls `/market_sim/synchronize_localization`, then `/market_sim/restore_reset_controllers` verifies restoration of the original set and clears the snapshot only on success. No controller set is guessed if all command controllers were intentionally inactive. Do not restart the guard to recover a failed reset: its snapshot is process-local. `reset_relocalizer.py` uses the
-explicit reset truth pose to reset Fuse, waits for fresh fused odometry and planar TF, then seeds
+explicit reset truth pose to reset the EKF, waits for fresh fused odometry and planar TF, then seeds
 AMCL and waits for a matching pose and TF. The encoder bridge discards the teleport interval. A
 failed or timed-out reset leaves command controllers inactive and the Nav2 command bridge at zero.
 With the Mid-360 slice, AMCL can converge incorrectly after a teleport and trigger an
 `amcl_pose_and_tf` timeout. A fresh stationary known-pose seed alone does not release the failed
-reset's controller hold; do not bypass it. Check the `reset_relocalizer`, Fuse and AMCL logs,
+reset's controller hold; do not bypass it. Check the `reset_relocalizer`, EKF and AMCL logs,
 restore localization inputs and retry **Reset MuJoCo Sim**, or restart the simulation at its
 known default pose. Reset/odometry discontinuity handling is unchanged. Teleports from the
 MuJoCo viewer also trigger synchronization; they do not restore controllers themselves.
@@ -322,7 +322,7 @@ The command bridge requires fresh `/market_sim/localization_ready` and `/market_
 readiness returns once fresh ground truth has been continuous for 0.5 s; this recovery neither
 reseeds the estimators nor restarts an aborted navigation goal. Outside reset/dock seeding,
 ground-truth odometry is reserved for measurement and detecting simulation discontinuities, not
-correcting the navigation estimate. In mapping mode reset synchronizes Fuse and planar TF but
+correcting the navigation estimate. In mapping mode reset synchronizes the EKF and planar TF but
 leaves SLAM's map state under slam_toolbox control; restart mapping after a reset that invalidates
 its trajectory.
 
@@ -369,7 +369,7 @@ streams under `opengl/` and `nyx/` for comparison; consumers of their usual `col
 Set `MARKET_SIM_SLAM=true` before starting the Runtime, or pass `slam:=true` directly to the
 additional driver launch file. The workspace Compose file forwards this flag to the drivers.
 Mapping replaces both map servers and AMCL with slam_toolbox and a map saver; only
-slam_toolbox publishes `map -> odom`. Fuse remains the planar-encoder/IMU odometry source and
+slam_toolbox publishes `map -> odom`. The EKF remains the planar-encoder/IMU odometry source and
 receives no live truth corrections. slam_toolbox consumes the same `/livox/scan` h170 projection as
 AMCL; unobserved bins are infinity, not fabricated free-space endpoints. Scan matching and
 loop closure are enabled. The local search and odometry penalties constrain matching in repetitive

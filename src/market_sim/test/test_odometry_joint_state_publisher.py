@@ -68,7 +68,7 @@ def test_encoder_rejects_nonincreasing_time(time) -> None:
 
 @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
 def test_encoder_rejects_nonfinite_positions(value) -> None:
-    """A bad encoder must not inject invalid state into Fuse."""
+    """A bad encoder must not inject invalid state into the EKF."""
     with pytest.raises(ValueError, match="finite positions"):
         encoder_odometry(sample(0.0, (0.0, 0.0, 0.0)), sample(1.0, (value, 0.0, 0.0)))
 
@@ -112,7 +112,7 @@ def test_fused_state_rejects_nonfinite_velocity() -> None:
     "position", [(0.500001, 0.0, 0.0), (0.0, 0.500001, 0.0), (0.0, 0.0, 0.500001)]
 )
 def test_encoder_teleport_interval_is_rejected(position) -> None:
-    """A reset must not inject teleport velocity into Fuse."""
+    """A reset must not inject teleport velocity into the EKF."""
     with pytest.raises(ValueError, match="teleport interval discarded"):
         encoder_odometry(sample(0.0, (0.0, 0.0, 0.0)), sample(0.02, position))
 

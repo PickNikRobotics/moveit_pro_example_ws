@@ -28,7 +28,7 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-"""Bridge the Duo's planar actuator feedback to Fuse and its fused pose to MoveIt.
+"""Bridge the Duo's planar actuator feedback to the EKF and its fused pose to MoveIt.
 
 The synchro drive is simulated as three planar actuators, not driven wheels. Their private joint-state topic supplies encoder odometry; no ground-truth pose topic is read. Position differences use message time so a slow simulation does not inflate travel. Only /odom_filtered supplies the planar joints on /joint_states, where robot_state_publisher owns odom -> base_link.
 """
@@ -115,7 +115,7 @@ def fused_joint_state(odom):
     """Represent fused planar pose and world-axis velocity as MoveIt joint state."""
     if odom.header.frame_id != "odom" or odom.child_frame_id != "base_link":
         raise ValueError(
-            "Fused odometry must describe odom -> base_link; check Fuse publisher frame parameters."
+            "Fused odometry must describe odom -> base_link; check the EKF's odom_frame and base_link_frame parameters."
         )
     yaw = yaw_from_quaternion(odom.pose.pose.orientation)
     c, s = math.cos(yaw), math.sin(yaw)

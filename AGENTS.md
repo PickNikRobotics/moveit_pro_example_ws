@@ -264,7 +264,7 @@ leaving drivers healthy, `/do_objective` absent, and no obvious error.
 live stack, `platform_velocity_controller_nav2/odom` arrives at ~390 Hz and
 `imu_sensor_broadcaster/imu` at ~410 Hz — the controller manager's 600 Hz update rate, minus
 overruns. Anything that accumulates per-message state from those topics has to throttle for itself.
-`market_sim`'s fuse config (`config/fuse/fuse.yaml`) does this with `throttle_period` on both sensor models; without it the fixed-lag smoother takes ~200 stamps per 0.5 s window, falls progressively behind (overrun grows from ms to minutes), and keeps publishing a frozen `odom_filtered` rather than failing. robot_localization's EKF (`hangar_sim`, `lunar_sim`) queues its inputs and processes them on its own `frequency` timer, so it needs no throttle.
+robot_localization's EKF (`hangar_sim`, `lunar_sim`, `market_sim`) queues its inputs and processes them on its own `frequency` timer, so it needs no throttle.
 
 ### An empty YAML list aborts a ROS 2 node — omit the key instead
 
@@ -320,7 +320,7 @@ Two consequences:
   `docker pull picknikciuser/moveit-pro:main-jazzy` moving underneath you changes nothing. Do not
   treat the rolling tag's drift as a confound without first checking which tag was actually used.
 - Conversely, **upgrading the `moveit_pro` CLI silently changes the base image**, and with it the
-  simulator, controllers and the `fuse`/`beluga`/`nav2` debs. That, not the repo's own history, is
+  simulator, controllers and the `robot_localization`/`beluga`/`nav2` debs. That, not the repo's own history, is
   what makes two runs incomparable.
 
 Read the resolved base out of the build log rather than inferring it from the Dockerfile — the
