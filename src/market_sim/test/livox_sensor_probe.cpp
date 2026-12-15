@@ -111,6 +111,11 @@ int main(int argc, char** argv)
   auto noise_params = lidar.noise;
   noise_params.seed = 360;
   noise_params.dropout_probability = 0.0f;  // Check geometric coverage before intentional missing returns.
+  auto clean_params = noise_params;
+  clean_params.range_stddev = 0.0f;
+  picknik_mujoco_ros::LidarNoiseGenerator clean_noise(clean_params);
+  sensor_msgs::msg::PointCloud2 clean_cloud;
+  picknik_mujoco_ros::construct_point_cloud_from_lidar_sweep(config, sweep, clean_noise, clean_cloud);
   picknik_mujoco_ros::LidarNoiseGenerator noise(noise_params);
   sensor_msgs::msg::PointCloud2 cloud;
   picknik_mujoco_ros::construct_point_cloud_from_lidar_sweep(config, sweep, noise, cloud);
@@ -119,12 +124,14 @@ int main(int argc, char** argv)
   std::size_t finite = 0;
   double sum = 0.0;
   double sum_sq = 0.0;
+  double noise_sum = 0.0;
+  double noise_sum_sq = 0.0;
   double min_elevation = 90.0;
   double max_elevation = -90.0;
-  for (std::size_t point = first_row * cloud.width; point < last_row * cloud.width; ++point)
+  for (std::size_t point = first_row * clean_cloud.width; point < last_row * clean_cloud.width; ++point)
   {
     float xyz[3];
-    std::memcpy(xyz, cloud.data.data() + point * cloud.point_step, sizeof(xyz));
+    std::memcpy(xyz, clean_cloud.data.data() + point * clean_cloud.point_step, sizeof(xyz));
     const double range = std::sqrt(xyz[0] * xyz[0] + xyz[1] * xyz[1] + xyz[2] * xyz[2]);
     if (!std::isfinite(range))
       continue;
@@ -132,6 +139,11 @@ int main(int argc, char** argv)
     const double residual = range - 3.0;
     sum += residual;
     sum_sq += residual * residual;
+    float noisy[3];
+    std::memcpy(noisy, cloud.data.data() + point * cloud.point_step, sizeof(noisy));
+    const double sample = std::sqrt(noisy[0] * noisy[0] + noisy[1] * noisy[1] + noisy[2] * noisy[2]) - range;
+    noise_sum += sample;
+    noise_sum_sq += sample * sample;
     const double elevation = std::atan2(-xyz[1], std::hypot(xyz[0], xyz[2])) * 180.0 / mjPI;
     min_elevation = std::min(min_elevation, elevation);
     max_elevation = std::max(max_elevation, elevation);
@@ -139,6 +151,9 @@ int main(int argc, char** argv)
   const double mean = sum / static_cast<double>(finite);
   std::cout << "shell " << finite << ' ' << mean << ' ' << std::sqrt(sum_sq / static_cast<double>(finite) - mean * mean)
             << ' ' << min_elevation << ' ' << max_elevation << '\n';
+  const double noise_mean = noise_sum / static_cast<double>(finite);
+  std::cout << "noise " << noise_mean << ' '
+            << std::sqrt(noise_sum_sq / static_cast<double>(finite) - noise_mean * noise_mean) << '\n';
   noise_params.dropout_probability = lidar.noise.dropout_probability;
   picknik_mujoco_ros::LidarNoiseGenerator dropout_noise(noise_params);
   picknik_mujoco_ros::construct_point_cloud_from_lidar_sweep(config, sweep, dropout_noise, cloud);

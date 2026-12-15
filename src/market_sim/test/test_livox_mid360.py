@@ -410,7 +410,7 @@ def test_installed_native_consumer_applies_lidar_config_and_range_noise(
     rows = {
         line.split()[0]: [float(v) for v in line.split()[1:]]
         for line in output.splitlines()
-        if line.startswith(("config ", "shell ", "dropouts "))
+        if line.startswith(("config ", "shell ", "noise ", "dropouts "))
     }
     assert rows["config"] == pytest.approx([333, 141, 140, 360, 0.1, 40, 0.007, 0.35])
     groups = {
@@ -421,9 +421,17 @@ def test_installed_native_consumer_applies_lidar_config_and_range_noise(
     assert groups == {"livox_mid360": [1, 1, 1, 0, 0, 0]}
     finite, mean_error, stddev, low, high = rows["shell"]
     assert finite == 333 * 60
-    # MuJoCo 3.17's seeded depth conversion measures 6.32 mm mean, 12.26 mm stddev.
-    assert abs(mean_error) < 0.007
-    assert 0.006 < stddev < 0.013
+    # Noise-free, the shell error is single-pixel render quantization: each beam reads the one
+    # z-buffer pixel it lands on. The synthetic shell decodes no mesh and its float z-buffer resolves
+    # depth to 0.01 mm, so the error scales with the tile pixel pitch alone. The tiles resolve at
+    # least one pixel per 360/333-deg column and 1-deg ring, which bounds the error RMS by a uniform
+    # offset across one column pitch at the 3 m shell.
+    quantization = 3.0 * np.radians(360 / 333) / np.sqrt(12)
+    assert np.hypot(mean_error, stddev) < quantization
+    # The configured range noise is zero-mean with a 7 mm stddev, independent of quantization.
+    noise_mean, noise_stddev = rows["noise"]
+    assert abs(noise_mean) < 3 * 0.007 / np.sqrt(finite)
+    assert noise_stddev == pytest.approx(0.007, rel=3 / np.sqrt(2 * finite))
     assert low == pytest.approx(-7, abs=0.001)
     assert high == pytest.approx(52, abs=0.001)
     assert 0.62 < rows["dropouts"][0] / (333 * 60) < 0.68
