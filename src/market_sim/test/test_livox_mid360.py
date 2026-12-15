@@ -410,7 +410,7 @@ def test_installed_native_consumer_applies_lidar_config_and_range_noise(
     rows = {
         line.split()[0]: [float(v) for v in line.split()[1:]]
         for line in output.splitlines()
-        if line.startswith(("config ", "shell ", "noise ", "dropouts "))
+        if line.startswith(("config ", "render_f ", "shell ", "noise ", "dropouts "))
     }
     assert rows["config"] == pytest.approx([333, 141, 140, 360, 0.1, 40, 0.007, 0.35])
     groups = {
@@ -419,15 +419,20 @@ def test_installed_native_consumer_applies_lidar_config_and_range_noise(
         if line.startswith("groups ")
     }
     assert groups == {"livox_mid360": [1, 1, 1, 0, 0, 0]}
-    finite, mean_error, stddev, low, high = rows["shell"]
+    finite, mean_error, max_error, low, high = rows["shell"]
     assert finite == 333 * 60
-    # Noise-free, the shell error is single-pixel render quantization: each beam reads the one
-    # z-buffer pixel it lands on. The synthetic shell decodes no mesh and its float z-buffer resolves
-    # depth to 0.01 mm, so the error scales with the tile pixel pitch alone. The tiles resolve at
-    # least one pixel per 360/333-deg column and 1-deg ring, which bounds the error RMS by a uniform
-    # offset across one column pitch at the 3 m shell.
-    quantization = 3.0 * np.radians(360 / 333) / np.sqrt(12)
-    assert np.hypot(mean_error, stddev) < quantization
+    # Noise-free, the shell error is single-pixel render quantization: each beam reads the axial
+    # depth of the one z-buffer pixel it lands on, at most half a pixel per axis from the beam, so
+    # a tangent-plane offset of up to sqrt(2) * 0.5 / render_f. Converting that depth along a beam
+    # theta off the tile axis scales the range by sin(theta) * cos(theta) <= 1/2 of the offset,
+    # plus a second-order offset**2. The synthetic shell decodes no mesh, so mesh decoding cannot
+    # enter. Registering the shell at pixel corners instead of centres biased the mean by half a
+    # pixel, 2.8 mm at the former 131 px/rad tiles and 6.3 mm at the 65 px/rad tiles of the
+    # MuJoCo 3.17 image.
+    offset = np.sqrt(2) * 0.5 / rows["render_f"][0]
+    assert max_error < 3.0 * (offset / 2 + offset**2)
+    # Single-pixel render quantization is independent of sensor noise.
+    assert abs(mean_error) < 0.006
     # The configured range noise is zero-mean with a 7 mm stddev, independent of quantization.
     noise_mean, noise_stddev = rows["noise"]
     assert abs(noise_mean) < 3 * 0.007 / np.sqrt(finite)

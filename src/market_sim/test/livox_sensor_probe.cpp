@@ -86,6 +86,7 @@ int main(int argc, char** argv)
 
   // A synthetic spherical depth shell at r=3 m. Exercise the installed sweep stitcher
   // and radial noise implementation, rather than looking for parameter strings in XML.
+  // Like a rasterized z-buffer, each pixel holds the depth at its centre.
   picknik_mujoco_ros::LidarSweep sweep;
   const int width = model->vis.global.offwidth;
   const int height = model->vis.global.offheight;
@@ -99,8 +100,8 @@ int main(int argc, char** argv)
     {
       for (int col = 0; col < width; ++col)
       {
-        const double x = (col - width * 0.5) / lidar.render_f;
-        const double y = (row - height * 0.5) / lidar.render_f;
+        const double x = (col + 0.5 - width * 0.5) / lidar.render_f;
+        const double y = (row + 0.5 - height * 0.5) / lidar.render_f;
         const double depth = 3.0 / std::sqrt(1.0 + x * x + y * y);
         const double z_buffer = (1.0 - config.z_near / depth) / (1.0 - config.z_near / config.z_far);
         tile.z_buffer[static_cast<std::size_t>(row) * width + col] = static_cast<float>(z_buffer);
@@ -123,7 +124,7 @@ int main(int argc, char** argv)
   constexpr std::size_t last_row = 123;
   std::size_t finite = 0;
   double sum = 0.0;
-  double sum_sq = 0.0;
+  double max_error = 0.0;
   double noise_sum = 0.0;
   double noise_sum_sq = 0.0;
   double min_elevation = 90.0;
@@ -138,7 +139,7 @@ int main(int argc, char** argv)
     ++finite;
     const double residual = range - 3.0;
     sum += residual;
-    sum_sq += residual * residual;
+    max_error = std::max(max_error, std::abs(residual));
     float noisy[3];
     std::memcpy(noisy, cloud.data.data() + point * cloud.point_step, sizeof(noisy));
     const double sample = std::sqrt(noisy[0] * noisy[0] + noisy[1] * noisy[1] + noisy[2] * noisy[2]) - range;
@@ -149,8 +150,9 @@ int main(int argc, char** argv)
     max_elevation = std::max(max_elevation, elevation);
   }
   const double mean = sum / static_cast<double>(finite);
-  std::cout << "shell " << finite << ' ' << mean << ' ' << std::sqrt(sum_sq / static_cast<double>(finite) - mean * mean)
-            << ' ' << min_elevation << ' ' << max_elevation << '\n';
+  std::cout << "render_f " << lidar.render_f << '\n';
+  std::cout << "shell " << finite << ' ' << mean << ' ' << max_error << ' ' << min_elevation << ' ' << max_elevation
+            << '\n';
   const double noise_mean = noise_sum / static_cast<double>(finite);
   std::cout << "noise " << noise_mean << ' '
             << std::sqrt(noise_sum_sq / static_cast<double>(finite) - noise_mean * noise_mean) << '\n';
