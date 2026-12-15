@@ -108,7 +108,7 @@ def _tf_parents(
 def test_odom_and_footprint_each_have_one_tf_parent(
     execute_objective_resource: ExecuteObjectiveResource,
 ) -> None:
-    """map alone parents odom, fuse alone publishes odom -> footprint, MujocoSystem publishes no mj_world -> odom, and only the URDF places imu_link."""
+    """map alone parents odom, the EKF alone publishes odom -> footprint, MujocoSystem publishes no mj_world -> odom, and only the URDF places imu_link."""
     node = execute_objective_resource.node
     client = node.create_client(
         GetParameters, "/platform_velocity_controller/get_parameters"
@@ -122,10 +122,10 @@ def test_odom_and_footprint_each_have_one_tf_parent(
         assert (
             future.done()
         ), "platform_velocity_controller did not return its parameters."
-        # Its odom -> footprint would duplicate fuse's edge, so the parent check below cannot see it.
+        # Its odom -> footprint would duplicate the EKF's edge, so the parent check below cannot see it.
         assert (
             future.result().values[0].bool_value is False
-        ), "platform_velocity_controller publishes odom -> footprint alongside fuse."
+        ), "platform_velocity_controller publishes odom -> footprint alongside the EKF."
     finally:
         node.destroy_client(client)
 
@@ -151,7 +151,7 @@ def test_navigate_to_pose_reaches_goal_in_ground_truth(
     """Nav2 drives the rover to a goal, and MuJoCo ground truth, not the estimate, confirms it arrived.
 
     pytest runs tests in file order, so this runs before the objective sweep, while the rover is at
-    the spawn: a keyframe reset elsewhere moves the rover without resetting fuse.
+    the spawn: a keyframe reset elsewhere moves the rover without resetting the EKF.
     """
     resource = execute_objective_resource
     node = resource.node

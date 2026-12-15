@@ -1,0 +1,38 @@
+# Husky A300 state estimation with robot_localization's EKF: wheel odometry + IMU yaw rate and forward acceleration.
+# Publishes the fused estimate on /odom_filtered (remapped in the launch file) and owns odom -> footprint.
+state_estimator:
+  ros__parameters:
+    frequency: 30.0
+    sensor_timeout: 0.1
+    # Planar estimate, like the rest of the navigation stack: odom -> footprint carries x, y and yaw only.
+    two_d_mode: true
+    publish_tf: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: footprint
+    world_frame: odom
+
+    # platform_velocity_controller's odometry: the skid-steer base's forward velocity, and its lateral velocity, which
+    # the controller's nonholonomic model reports as zero, so fusing it acts as a no-slip constraint.
+    odom0: /odom
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true, true, false,
+                   false, false, false,
+                   false, false, false]
+    odom0_differential: false
+    odom0_queue_size: 10
+
+    # IMU yaw rate and forward acceleration, the IMU inputs togo's own estimator uses. Wheel yaw is left out:
+    # skid steering slips through turns. The IMU's orientation is not fused (a real IMU's heading drifts); it is read
+    # only to remove gravity from the acceleration.
+    imu0: /imu_sensor_broadcaster/imu
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,
+                  true, false, false]
+    imu0_differential: false
+    imu0_remove_gravitational_acceleration: true
+    imu0_queue_size: 10

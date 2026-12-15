@@ -19,7 +19,7 @@ amcl:
     global_frame_id: "map"
     lambda_short: 0.1
     laser_likelihood_max_dist: 2.0
-    # Fuse is 2D, so on slopes the scan planes strike the ground; past 5 m those strikes smeared slam_toolbox's map over two laps.
+    # The EKF is 2D, so on slopes the scan planes strike the ground; past 5 m those strikes smeared slam_toolbox's map over two laps.
     laser_max_range: 5.0
     laser_min_range: 0.0
     laser_model_type: "likelihood_field"
