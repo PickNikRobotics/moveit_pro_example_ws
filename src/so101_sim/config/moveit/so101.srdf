@@ -1,0 +1,63 @@
+<?xml version="1.0" ?>
+<robot name="so101">
+  <group name="manipulator">
+    <chain base_link="base_link" tip_link="gripper_frame_link" />
+  </group>
+  <group name="gripper">
+    <!-- `gripper` is a single revolute jaw on the stock SO-101; there is no
+         mimic joint and no second jaw. -->
+    <link name="moving_jaw_so101_v1_link" />
+    <link name="gripper_frame_link" />
+    <joint name="gripper" />
+  </group>
+  <end_effector
+    name="so101_gripper"
+    parent_link="gripper_link"
+    parent_group="manipulator"
+    group="gripper"
+  />
+  <group_state name="home" group="manipulator">
+    <joint name="shoulder_pan" value="0.0" />
+    <joint name="shoulder_lift" value="-0.5" />
+    <joint name="elbow_flex" value="0.6" />
+    <joint name="wrist_flex" value="1.3" />
+    <joint name="wrist_roll" value="0.0" />
+  </group_state>
+  <group_state name="open" group="gripper">
+    <joint name="gripper" value="1.0" />
+  </group_state>
+  <group_state name="closed" group="gripper">
+    <joint name="gripper" value="-0.1" />
+  </group_state>
+  <!--
+    Derived by checking 3000 random configurations against the URDF collision
+    meshes with no padding: "Adjacent" pairs are in contact in every sample.
+    "Never" pairs are in contact in none, but the shoulder over the bench and the
+    moving jaw beside the wrist sit within the planner's default 10 mm link
+    padding of each other, which would put every start state in collision.
+    Every other pair is left enabled.
+  -->
+  <disable_collisions link1="bench" link2="base_link" reason="Adjacent" />
+  <disable_collisions link1="base_link" link2="shoulder_link" reason="Adjacent" />
+  <disable_collisions link1="shoulder_link" link2="upper_arm_link" reason="Adjacent" />
+  <disable_collisions link1="upper_arm_link" link2="lower_arm_link" reason="Adjacent" />
+  <disable_collisions link1="lower_arm_link" link2="wrist_link" reason="Adjacent" />
+  <disable_collisions link1="wrist_link" link2="gripper_link" reason="Adjacent" />
+  <disable_collisions
+    link1="gripper_link"
+    link2="moving_jaw_so101_v1_link"
+    reason="Adjacent"
+  />
+  <disable_collisions link1="bench" link2="shoulder_link" reason="Never" />
+  <disable_collisions link1="lower_arm_link" link2="gripper_link" reason="Never" />
+  <disable_collisions
+    link1="moving_jaw_so101_v1_link"
+    link2="wrist_link"
+    reason="Never"
+  />
+  <disable_collisions
+    link1="lower_arm_link"
+    link2="moving_jaw_so101_v1_link"
+    reason="Never"
+  />
+</robot>
