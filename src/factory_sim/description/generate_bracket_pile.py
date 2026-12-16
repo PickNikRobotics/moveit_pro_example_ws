@@ -36,9 +36,9 @@ geometry, and commit its outputs:
   - bracket_welds_generated.xml          one inactive suction weld per bracket
   - bracket_pile_keyframes_generated.xml keyframe "default" plus pile_0..pile_3
 
-Each pile drops the brackets into the bin from random poses, simulates until they come to
-rest, and stores the result, so a reset loads a pile that is already settled. "default" is
-pile_0. Brackets are explicit bodies rather than <replicate>, which corrupts keyframe qpos
+Each pile drops the brackets from random poses into the near half of the bin, where the arm
+can plan the vacuum pick, simulates until they come to rest, and stores the result, so a reset
+loads a pile that is already settled. "default" is pile_0. Brackets are explicit bodies rather than <replicate>, which corrupts keyframe qpos
 (see the comment in scene.xml).
 
 The scene includes the robot model from picknik_accessories at install time, so pass that
@@ -85,6 +85,16 @@ REST_SPEED = 0.005  # m/s and rad/s: every bracket slower than this counts as at
 # Reset Left Bin to a Random Bracket Pile chooses among exactly this many piles.
 PILE_COUNT = 4
 EDGE_MARGIN = 0.07  # m between a sampled bracket center and a bin wall.
+
+# Vacuum Pick Bracket Part Subtree's pick point, in the bracket body frame.
+PICK_OFFSET = np.array([0.164, -0.080, 0.01])
+# The arm plans the vacuum pick only for pick points this close to the robot: a planning sweep
+# on the bin floor found every approach yaw planned up to y = 0.60 m and none from 0.70 m, and
+# the far corner by the -x wall failed at 0.60 m. Brackets are dropped and kept only there.
+REACH_MAX_Y = 0.58
+FAR_CORNER_X = -0.32  # with y above FAR_CORNER_Y, the wrist meets the -x bin rim
+FAR_CORNER_Y = 0.54
+DROP_MAX_Y = 0.52  # sampled bracket centers stay this near, so settled pick points rarely pass REACH_MAX_Y
 
 
 def bracket_name(index):
@@ -216,7 +226,7 @@ def sample_drop(rng, count, offset):
         center = np.array(
             [
                 rng.uniform(BIN_X[0] + EDGE_MARGIN, BIN_X[1] - EDGE_MARGIN),
-                rng.uniform(BIN_Y[0] + EDGE_MARGIN, BIN_Y[1] - EDGE_MARGIN),
+                rng.uniform(BIN_Y[0] + EDGE_MARGIN, DROP_MAX_Y),
                 BIN_FLOOR_Z + 0.05 + 0.045 * i,
             ]
         )
@@ -246,10 +256,20 @@ def settle_until_at_rest(model, data, count):
     return False
 
 
+def pick_point(body):
+    return body.xpos + body.xmat.reshape(3, 3) @ PICK_OFFSET
+
+
+def reachable(point):
+    return point[1] <= REACH_MAX_Y and not (
+        point[0] < FAR_CORNER_X and point[1] > FAR_CORNER_Y
+    )
+
+
 def settled_pile(model, count, rng, offset):
-    """Drop brackets until a drop settles with every bracket in the bin, face up and at rest."""
+    """Drop brackets until a drop settles with every bracket in the bin, face up, at rest and in reach."""
     data = mujoco.MjData(model)
-    for attempt in range(50):
+    for attempt in range(200):
         mujoco.mj_resetData(model, data)
         data.qpos[:] = base_qpos(model, count, sample_drop(rng, count, offset))
         data.ctrl[:] = 0.0
@@ -270,7 +290,12 @@ def settled_pile(model, count, rng, offset):
             )
             at_rest = np.max(np.abs(data.qvel[dof : dof + 6])) < REST_SPEED
             if (
-                not (inside and at_rest and tilt_angle(qpos[3:]) < MAX_TILT_RAD)
+                not (
+                    inside
+                    and at_rest
+                    and tilt_angle(qpos[3:]) < MAX_TILT_RAD
+                    and reachable(pick_point(body))
+                )
                 or site.xpos[2] < BIN_FLOOR_Z - 0.01
             ):
                 break
@@ -279,7 +304,7 @@ def settled_pile(model, count, rng, offset):
         else:
             return pile, attempt + 1
     raise RuntimeError(
-        "No drop settled with every bracket face up in the bin after 50 attempts."
+        "No drop settled with every bracket face up and in reach after 200 attempts."
     )
 
 

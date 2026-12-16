@@ -113,7 +113,7 @@ def test_default_keyframe_is_pile_0(model):
 
 
 @pytest.mark.parametrize("key", PILE_KEYS)
-def test_pile_is_settled_face_up_in_the_bin(model, brackets, key):
+def test_pile_is_settled_face_up_and_in_reach(model, brackets, key):
     data = mujoco.MjData(model)
     mujoco.mj_resetDataKeyframe(model, data, key_id(model, key))
     mujoco.mj_forward(model, data)
@@ -124,6 +124,9 @@ def test_pile_is_settled_face_up_in_the_bin(model, brackets, key):
         assert pile.BIN_Y[0] < center[1] < pile.BIN_Y[1], name
         assert pile.BIN_FLOOR_Z < center[2] < pile.BIN_TOP_Z, name
         assert pile.tilt_angle(data.body(name).xquat) < pile.MAX_TILT_RAD, name
+        assert pile.reachable(
+            pile.pick_point(data.body(name))
+        ), f"{name}'s pick point is out of reach"
     # A reset must load a pile that stays put; one that slides would move under the camera.
     for _ in range(int(1.0 / model.opt.timestep)):
         mujoco.mj_step(model, data)
