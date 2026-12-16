@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root
+  BTCPP_format="4"
+  main_tree_to_execute="Register Bracket Part from Mask Subtree"
+>
+  <!--//////////-->
+  <BehaviorTree
+    ID="Register Bracket Part from Mask Subtree"
+    _description="Registers the bracket CAD point cloud to the points of one SAM3 mask and returns the bracket's pose in the world frame."
+  >
+    <Control ID="Sequence">
+      <Action
+        ID="GetPointCloudFromMask3D"
+        mask3d="{bracket_mask3d}"
+        point_cloud="{bin_cloud}"
+        point_cloud_fragment="{bracket_cloud}"
+      />
+      <!--The cloud was captured before segmentation, older than the TF buffer keeps; the bin
+          camera is fixed in the world, so the latest transform is the one it was captured with.-->
+      <Action
+        ID="TransformPointCloudFrame"
+        input_cloud="{bracket_cloud}"
+        output_cloud="{bracket_cloud}"
+        target_frame="world"
+        use_latest_transform="true"
+      />
+      <Action
+        ID="SendPointCloudToUI"
+        point_cloud="{bracket_cloud}"
+        pcd_topic="/pcd_pointcloud_captures"
+        name="Visualize the segmented bracket points"
+      />
+      <SubTree
+        ID="Load Bracket Part Pointcloud Subtree"
+        _collapsed="true"
+        color="0;0;255"
+        initial_pose="{pick_guess_pose}"
+        bracket_part_cloud="{cad_bracket_cloud}"
+      />
+      <!--A bracket can lie at any rotation once others have been picked around it, so ICP starts
+          from eight yaws about the vertical and the best fit wins.-->
+      <Action
+        ID="RegisterPointCloudsFromYawSeeds"
+        base_point_cloud="{cad_bracket_cloud}"
+        target_point_cloud="{bracket_cloud}"
+        yaw_seed_count="8"
+        max_iterations="50"
+        max_correspondence_distance="0.05"
+        target_pose_in_base_frame="{registered_to_guess_pose}"
+        fitness_score="{registration_fitness}"
+        runner_up_score="{registration_runner_up}"
+      />
+      <!--Overlapped brackets give partial masks whose best fit is often a flipped yaw or a
+          bracket still lying across another; lifting one of those can drag the one under it over.
+          In the scenes measured, fully visible brackets fit at 13-16 mm^2 with a clearly worse
+          alternative, and partly covered ones at 39 mm^2 or more. Skip a mask that is not fully
+          seen; it is tried again once the parts on it are picked.-->
+      <Control
+        ID="Fallback"
+        name="Use this mask only for a tight, unambiguous fit"
+      >
+        <Action
+          ID="ScriptCondition"
+          code="registration_fitness &lt; 0.000025 &amp;&amp; registration_runner_up &gt; 1.5 * registration_fitness"
+          name="The fit is tight and its yaw unambiguous"
+        />
+        <Control ID="Sequence">
+          <Action
+            ID="LogMessage"
+            log_level="warn"
+            message="Skipping a bracket mask for now: its fit is above 25 mm^2 or within 1.5 times its best alternative yaw (see the preceding RegisterPointCloudsFromYawSeeds message). It is tried again once the parts on it are picked."
+          />
+          <Action ID="AlwaysFailure" />
+        </Control>
+      </Control>
+      <Action
+        ID="TransformPoseWithPose"
+        input_pose="{pick_guess_pose}"
+        transform_pose="{registered_to_guess_pose}"
+        output_pose="{coarse_pose}"
+        name="Registration is relative to the guess pose; add it back for the pose in the world frame"
+      />
+      <!--Segmentation takes long enough for a bracket resting on another to creep about a
+          centimeter, and the mask boundary trims the edges that pin the pose to the jig posts.
+          Refine against a fresh capture of the whole bin, from this bracket's pose; the 5 cm
+          correspondence distance covers that creep without reaching a neighboring bracket.-->
+      <Action
+        ID="GetPointCloud"
+        topic_name="/bin_camera_left/points"
+        message_out="{fresh_bin_cloud}"
+        message_timeout_sec="5.000000"
+        publisher_timeout_sec="5.000000"
+      />
+      <Action
+        ID="TransformPointCloudFrame"
+        input_cloud="{fresh_bin_cloud}"
+        output_cloud="{fresh_bin_cloud}"
+        target_frame="world"
+      />
+      <Action
+        ID="CropPointsInBox"
+        crop_box_centroid_pose="{pick_crop_pose}"
+        point_cloud="{fresh_bin_cloud}"
+        point_cloud_cropped="{fresh_bin_interior_cloud}"
+        crop_box_size="0.55;0.32;0.28"
+      />
+      <SubTree
+        ID="Load Bracket Part Pointcloud Subtree"
+        _collapsed="true"
+        color="0;0;255"
+        initial_pose="{coarse_pose}"
+        bracket_part_cloud="{coarse_bracket_cloud}"
+      />
+      <Action
+        ID="RegisterPointClouds"
+        target_point_cloud="{fresh_bin_interior_cloud}"
+        base_point_cloud="{coarse_bracket_cloud}"
+        max_iterations="100"
+        max_correspondence_distance="0.05"
+        target_pose_in_base_frame="{refinement}"
+      />
+      <Action
+        ID="TransformPoseWithPose"
+        input_pose="{coarse_pose}"
+        transform_pose="{refinement}"
+        output_pose="{registered_pose}"
+      />
+      <Action
+        ID="VisualizePose"
+        marker_lifetime="0.000000"
+        marker_name="registered_pose"
+        marker_size="0.100000"
+        pose="{registered_pose}"
+        marker_text="registered bracket pose"
+      />
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Register Bracket Part from Mask Subtree">
+      <MetadataFields>
+        <Metadata runnable="false" />
+        <Metadata subcategory="Perception - 3D Point Cloud" />
+      </MetadataFields>
+      <input_port
+        name="bracket_mask3d"
+        default="{bracket_mask3d}"
+        type="moveit_studio_vision_msgs::msg::Mask3D_&lt;std::allocator&lt;void&gt; &gt;"
+      >
+        The 3D mask of the bracket to register.
+      </input_port>
+      <input_port
+        name="bin_cloud"
+        default="{bin_cloud}"
+        type="sensor_msgs::msg::PointCloud2_&lt;std::allocator&lt;void&gt; &gt;"
+      >
+        The point cloud the mask indexes into.
+      </input_port>
+      <input_port
+        name="pick_crop_pose"
+        default="{pick_crop_pose}"
+        type="geometry_msgs::msg::PoseStamped_&lt;std::allocator&lt;void&gt; &gt;"
+      >
+        Center of the box that crops the bin interior, from Add Bins to Planning
+        Scene.
+      </input_port>
+      <input_port
+        name="pick_guess_pose"
+        default="{pick_guess_pose}"
+        type="geometry_msgs::msg::PoseStamped_&lt;std::allocator&lt;void&gt; &gt;"
+      >
+        Starting pose for the registration, from Add Bins to Planning Scene.
+      </input_port>
+      <output_port
+        name="registered_pose"
+        default="{registered_pose}"
+        type="geometry_msgs::msg::PoseStamped_&lt;std::allocator&lt;void&gt; &gt;"
+      >
+        The bracket's pose in the world frame.
+      </output_port>
+    </SubTree>
+  </TreeNodesModel>
+</root>
