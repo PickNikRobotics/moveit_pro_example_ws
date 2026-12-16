@@ -196,18 +196,21 @@
       xyaxes="-0.607 -0.795 0.000 -0.555 0.424 -0.715"
     />
 
+    <!-- Above the pick bin's center, with the image's long side along the bin's long side. The 37°
+         vertical field of view covers the pick bin's floor and stops short of the place bin beside it,
+         so brackets already placed there are not segmented as still in the pick bin. -->
     <camera
       name="bin_camera_left"
-      pos="-0.25 0.6 0.85"
-      fovy="58"
+      pos="0 0.47 0.85"
+      fovy="37"
       mode="fixed"
       resolution="1280 720"
-      xyaxes="0 -1 0 1 0 0"
+      xyaxes="1 0 0 0 1 0"
     />
     <site
       name="bin_camera_left_optical_frame"
-      pos="-0.25 0.6 0.85"
-      xyaxes="0 -1 0 -1 0 0"
+      pos="0 0.47 0.85"
+      xyaxes="1 0 0 0 -1 0"
     />
 
     <body name="arm_pedestal" pos="0.0 0.0 0.15">
@@ -258,10 +261,13 @@
     <!-- BIN PICKING SCENARIO -->
     <!--  -->
     <!-- Define the table for bin picking scenario -->
+    <!-- The pick bin sits square in front of the robot, long side along x, so its whole floor is in
+         the arm's reach (pick points up to about 0.62 m from the base); the place bin is to its +x side.
+         config/bin_poses.yaml holds the same two poses for the planning scene. -->
     <body name="bin_table" pos="0 0.6 0.2">
-      <geom type="box" size="0.6 0.4 0.025" material="table_steel" />
+      <geom type="box" size="0.8 0.4 0.025" material="table_steel" />
 
-      <body name="left_bin" pos="-0.25 0 0.025" quat="0.707 0 0 0.707">
+      <body name="left_bin" pos="0 -0.13 0.025">
         <!-- <geom type="box" size="1 1 .01" pos="0.5 0.5 0" rgba=".5 .5 .5 1"/>
         <geom type="box" size="1 1 .01" pos="0 0 0" rgba=".5 0 0 1"/> -->
         <!-- Bottom -->
@@ -325,7 +331,7 @@
         />
       </body>
 
-      <body name="right_bin" pos="0.25 0 0.025" quat="0.707 0 0 0.707">
+      <body name="right_bin" pos="0.55 -0.08 0.025" quat="0.707 0 0 0.707">
         <geom
           margin="0.005"
           friction="2 0.1 0.1"
@@ -570,9 +576,9 @@
       name="default"
       qpos="
         0 0 0 0 0 0
-        -0.42 0.5 0.35 1 0 0 0
-        -0.42 0.56 0.40 1 0 0 0
-        -0.42 0.62 0.45 1 0 0 0
+        -0.1 0.58 0.35 0.7071068 0 0 -0.7071068
+        -0.04 0.58 0.40 0.7071068 0 0 -0.7071068
+        0.02 0.58 0.45 0.7071068 0 0 -0.7071068
         0.25 -0.4 0.2301 1 0 0 0
         0.25 0.08 0.3 0 1 0 0
         0.25 -0.08 0.3 0 1 0 0"

@@ -13,7 +13,11 @@
   <!-- 5 Box collision primitives -->
   <!-- starting from the left (pointy end) -->
   <!-- top cheek -->
-  <body name="bracket-0-1" pos="-0.42 0.56 0.40">
+  <body
+    name="bracket-0-1"
+    pos="-0.04 0.58 0.40"
+    quat="0.7071068 0 0 -0.7071068"
+  >
     <joint type="free" damping="0.0001" />
     <geom
       type="box"

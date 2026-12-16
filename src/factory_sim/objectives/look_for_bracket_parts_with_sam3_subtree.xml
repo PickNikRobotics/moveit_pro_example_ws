@@ -39,13 +39,14 @@
         masks2d="{bracket_masks2d}"
         mask_count="{detection_count}"
       />
-      <!--Area limits in pixels of the 1280x720 image: they drop specks and a mask spanning the
-          whole bin, and every bracket mask in the three-bracket scene passes them.-->
+      <!--Area limits in pixels of the 1280x720 image from the 37-degree bin camera: they drop specks
+          and a mask spanning the whole bin floor (about 600,000 px), and every bracket mask in the
+          three-bracket scene passes them.-->
       <Action
         ID="FilterMasks2DByArea"
         masks="{bracket_masks2d}"
-        min_area="5000"
-        max_area="60000"
+        min_area="14000"
+        max_area="168000"
         filtered_masks="{bracket_masks2d}"
       />
       <Action

@@ -195,6 +195,51 @@
                         name="Place the bracket on the jig and transfer it, or end the run"
                       >
                         <Control ID="Sequence">
+                          <!--The held check lifts 60 mm, which leaves the bracket below the bin rims; from there the
+                              planned move to the jig must thread the bracket out between the rims and can fail. A
+                              further 150 mm straight lift clears the rims first.-->
+                          <Action
+                            ID="CreatePoseStamped"
+                            reference_frame="tool0"
+                            position_xyz="0;0;-0.15"
+                            pose_stamped="{clear_target_pose}"
+                          />
+                          <Action ID="ResetVector" vector="{clear_path}" />
+                          <Action
+                            ID="PushBackVector"
+                            input_vector="{clear_path}"
+                            element="{clear_target_pose}"
+                            output_vector="{clear_path}"
+                          />
+                          <Action
+                            ID="PlanCartesianPath"
+                            path="{clear_path}"
+                            planning_group_name="manipulator"
+                            tip_links="tool0"
+                            joint_trajectory_msg="{clear_trajectory}"
+                            debug_solution="{clear_debug_solution}"
+                            trajectory_timing="[{mode: time_optimal, velocity_scale_factor: 0.5, acceleration_scale_factor: 0.5}]"
+                            name="Plan a straight lift clear of the bin rims"
+                          />
+                          <Action
+                            ID="GetCurrentPlanningScene"
+                            planning_scene_msg="{clear_planning_scene}"
+                          />
+                          <Action
+                            ID="ValidateTrajectory"
+                            joint_trajectory_msg="{clear_trajectory}"
+                            planning_group_name="manipulator"
+                            planning_scene_msg="{clear_planning_scene}"
+                            debug_solution="{clear_debug_solution}"
+                            name="Check the lift for collisions"
+                          />
+                          <Action
+                            ID="ExecuteTrajectory"
+                            execution_pipeline="jtac"
+                            controller_action_name="/joint_trajectory_admittance_controller/follow_joint_trajectory"
+                            joint_trajectory_msg="{clear_trajectory}"
+                            name="Lift the bracket clear of the bin rims"
+                          />
                           <SubTree
                             ID="Drop Bracket Part on Jig Subtree"
                             _collapsed="true"

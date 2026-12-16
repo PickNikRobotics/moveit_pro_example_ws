@@ -173,17 +173,18 @@ TEST_F(BinConfiguration, RestoresEightRimsAndPreservesFixturesAndAttachments)
   EXPECT_EQ(restored.robot_state.attached_collision_objects.front().object.id, "held_tool");
   for (std::size_t i = 1; i < restored.world.collision_objects.size(); ++i)
     EXPECT_EQ(restored.world.collision_objects[i].primitives.size(), 1u);
-  EXPECT_NEAR(pose("pick_guess_pose").pose.position.x, -0.35, 1e-6);
-  EXPECT_NEAR(pose("pick_guess_pose").pose.position.y, 0.8, 1e-6);
+  EXPECT_NEAR(pose("pick_guess_pose").pose.position.x, 0.2, 1e-6);
+  EXPECT_NEAR(pose("pick_guess_pose").pose.position.y, 0.57, 1e-6);
   EXPECT_NEAR(pose("pick_crop_pose").pose.position.z, 0.4, 1e-6);
-  EXPECT_NEAR(pose("drop_pose").pose.position.x, 0.23, 1e-6);
-  EXPECT_NEAR(pose("drop_pose").pose.position.y, 0.54, 1e-6);
+  EXPECT_NEAR(pose("drop_pose").pose.position.x, 0.53, 1e-6);
+  EXPECT_NEAR(pose("drop_pose").pose.position.y, 0.46, 1e-6);
   EXPECT_NEAR(pose("drop_pose").pose.position.z, 0.65, 1e-6);
   constexpr double kHalfSqrt2 = 0.7071067811865476;
-  expectSameRotation(pose("pick_guess_pose").pose.orientation, 0.0, 0.0, 0.0, 1.0);
-  expectSameRotation(pose("pick_crop_pose").pose.orientation, 0.0, 0.0, kHalfSqrt2, kHalfSqrt2);
+  expectSameRotation(pose("pick_guess_pose").pose.orientation, 0.0, 0.0, -kHalfSqrt2, kHalfSqrt2);
+  expectSameRotation(pose("pick_crop_pose").pose.orientation, 0.0, 0.0, 0.0, 1.0);
   expectSameRotation(pose("drop_pose").pose.orientation, -0.70643, -0.70643, -0.03102, -0.03102);
-  expectSameRotation(restored.world.collision_objects[1].pose.orientation, 0.0, 0.0, kHalfSqrt2, kHalfSqrt2);
+  expectSameRotation(restored.world.collision_objects[1].pose.orientation, 0.0, 0.0, 0.0, 1.0);
+  expectSameRotation(restored.world.collision_objects[5].pose.orientation, 0.0, 0.0, kHalfSqrt2, kHalfSqrt2);
   ASSERT_EQ(run(), BT::NodeStatus::SUCCESS) << log->messages;
   EXPECT_EQ(scene().world.collision_objects.size(), 9u);
 }
@@ -197,8 +198,8 @@ TEST_F(BinConfiguration, MovingBinsMovesRimsAndDependentPoses)
   const auto crop = pose("pick_crop_pose");
   const auto drop = pose("drop_pose");
   // WHEN both bins translate 0.4 m along world x.
-  documents[0]["pose"]["position"]["x"] = 0.15;
-  documents[1]["pose"]["position"]["x"] = 0.65;
+  for (auto& document : documents)
+    document["pose"]["position"]["x"] = document["pose"]["position"]["x"].as<double>() + 0.4;
   saveConfiguration();
   ASSERT_EQ(run(), BT::NodeStatus::SUCCESS) << log->messages;
   // THEN all rim and dependent target positions translate by the same amount.
@@ -227,18 +228,18 @@ TEST_F(BinConfiguration, RotatingBinsRotatesRimsAndDependentOffsets)
   const auto restored = scene();
   ASSERT_EQ(restored.world.collision_objects.size(), 9u);
   EXPECT_EQ(restored.world.collision_objects[1].id, "pick_bin/x_positive");
-  EXPECT_NEAR(restored.world.collision_objects[1].pose.position.x, 0.0423, 1e-6);
-  EXPECT_NEAR(restored.world.collision_objects[1].pose.position.y, 0.6, 1e-6);
+  EXPECT_NEAR(restored.world.collision_objects[1].pose.position.x, 0.2923, 1e-6);
+  EXPECT_NEAR(restored.world.collision_objects[1].pose.position.y, 0.47, 1e-6);
   EXPECT_NEAR(restored.world.collision_objects[1].pose.position.z, 0.42, 1e-6);
   expectSameRotation(restored.world.collision_objects[1].pose.orientation, 0.0, 0.0, 0.0, 1.0);
   EXPECT_EQ(restored.world.collision_objects[3].id, "pick_bin/y_positive");
-  EXPECT_NEAR(restored.world.collision_objects[3].pose.position.x, -0.25, 1e-6);
-  EXPECT_NEAR(restored.world.collision_objects[3].pose.position.y, 0.778, 1e-6);
-  EXPECT_NEAR(pose("pick_guess_pose").pose.position.x, -0.05, 1e-6);
-  EXPECT_NEAR(pose("pick_guess_pose").pose.position.y, 0.7, 1e-6);
+  EXPECT_NEAR(restored.world.collision_objects[3].pose.position.x, 0.0, 1e-6);
+  EXPECT_NEAR(restored.world.collision_objects[3].pose.position.y, 0.648, 1e-6);
+  EXPECT_NEAR(pose("pick_guess_pose").pose.position.x, 0.2, 1e-6);
+  EXPECT_NEAR(pose("pick_guess_pose").pose.position.y, 0.57, 1e-6);
   EXPECT_NEAR(pose("pick_crop_pose").pose.orientation.w, 1.0, 1e-6);
-  EXPECT_NEAR(pose("drop_pose").pose.position.x, 0.19, 1e-6);
-  EXPECT_NEAR(pose("drop_pose").pose.position.y, 0.62, 1e-6);
+  EXPECT_NEAR(pose("drop_pose").pose.position.x, 0.49, 1e-6);
+  EXPECT_NEAR(pose("drop_pose").pose.position.y, 0.54, 1e-6);
 }
 
 TEST_F(BinConfiguration, SubtreeUsesDefaultConfigurationFile)
@@ -260,7 +261,7 @@ TEST_F(BinConfiguration, SubtreeUsesDefaultConfigurationFile)
   EXPECT_EQ(tree.tickWhileRunning(std::chrono::milliseconds(1)), BT::NodeStatus::SUCCESS) << log->messages;
   // THEN the installed default configuration, not the temporary file, supplies the eight rims.
   EXPECT_EQ(scene().world.collision_objects.size(), 9u);
-  EXPECT_NEAR(board->get<geometry_msgs::msg::PoseStamped>("guess").pose.position.x, -0.35, 1e-6);
+  EXPECT_NEAR(board->get<geometry_msgs::msg::PoseStamped>("guess").pose.position.x, 0.2, 1e-6);
 }
 
 TEST_F(BinConfiguration, MissingFileFailsBeforeSceneChanges)

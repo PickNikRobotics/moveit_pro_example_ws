@@ -5,12 +5,12 @@
 header:
   frame_id: world
 pose:
-  position: {x: -0.25, y: 0.6, z: 0.25}
-  orientation: {x: 0.0, y: 0.0, z: 0.7071067811865476, w: 0.7071067811865476}
+  position: {x: 0.0, y: 0.47, z: 0.25}
+  orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
 ---
 # Place bin pose in the planning frame.
 header:
   frame_id: world
 pose:
-  position: {x: 0.25, y: 0.6, z: 0.25}
+  position: {x: 0.55, y: 0.52, z: 0.25}
   orientation: {x: 0.0, y: 0.0, z: 0.7071067811865476, w: 0.7071067811865476}

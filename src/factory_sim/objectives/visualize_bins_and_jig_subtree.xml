@@ -30,7 +30,7 @@
         crop_box_centroid_pose="{bin_table_center}"
         point_cloud="{scene_point_cloud}"
         point_cloud_cropped="{bin_table_cloud}"
-        crop_box_size="1;0.7;0.5"
+        crop_box_size="1.6;0.7;0.5"
       />
       <Action
         ID="CropPointsInBox"
