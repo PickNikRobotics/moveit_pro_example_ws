@@ -40,7 +40,7 @@ Frames, one publisher per edge:
     odom -> ... -> base_link     robot_state_publisher, through planar_x, planar_y, planar_theta
     base_link -> lidar_*_ROS     static; the frames the flattened scans are stamped in
 
-The odometry bridge publishes the planar joints from Fuse's /odom_filtered.
+The odometry bridge publishes the planar joints from the EKF's /odom_filtered.
 """
 
 import math
@@ -329,7 +329,7 @@ def generate_launch_description():
         executable="reset_controller_guard.py",
         name="reset_controller_guard",
     )
-    # Reset synchronization holds Nav2 commands until Fuse, planar TF and
+    # Reset synchronization holds Nav2 commands until the EKF, planar TF and
     # (outside SLAM) AMCL agree.
     relocalizer = Node(
         package="market_sim",
@@ -371,12 +371,21 @@ def generate_launch_description():
     )
 
     state_estimator = Node(
-        package="fuse_optimizers",
-        executable="fixed_lag_smoother_node",
+        package="robot_localization",
+        executable="ekf_node",
         name="state_estimator",
         parameters=[
-            os.path.join(share, "config", "fuse", "fuse.yaml"),
+            os.path.join(share, "config", "robot_localization", "ekf.yaml"),
             {"use_sim_time": False},
+        ],
+        # robot_localization advertises its services in the node's namespace (/set_pose, /reset, ...), so keep them
+        # under the node name, where reset_relocalizer.py calls set_pose, and clear of generic names.
+        remappings=[
+            ("odometry/filtered", "/odom_filtered"),
+            ("/set_pose", "/state_estimator/set_pose"),
+            ("/reset", "/state_estimator/reset"),
+            ("/enable", "/state_estimator/enable"),
+            ("/toggle", "/state_estimator/toggle"),
         ],
     )
 

@@ -28,7 +28,7 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-"""Synchronize Fuse, planar TF and AMCL after a simulation reset, never during ordinary driving.
+"""Synchronize the EKF, planar TF and AMCL after a simulation reset, never during ordinary driving.
 
 Reset Objectives call /market_sim/synchronize_localization before restoring controllers. Teleports from the MuJoCo viewer also trigger synchronization. The command bridge requires this node's readiness heartbeat and holds zero throughout a reset or failure. Ground truth seeds the estimators only at these explicit simulation discontinuities; subsequent navigation uses encoders, IMU and lidar. Outside a reset, missing or invalid ground truth holds commands until it is continuous again, without reseeding; a failed reset stays held until the next explicit synchronization.
 """
@@ -38,7 +38,6 @@ import math
 import time
 
 import rclpy
-from fuse_msgs.srv import SetPose
 from geometry_msgs.msg import PoseWithCovarianceStamped
 from nav_msgs.msg import Odometry
 from rclpy.callback_groups import ReentrantCallbackGroup
@@ -47,6 +46,7 @@ from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.task import Future
 from rclpy.time import Time
+from robot_localization.srv import SetPose
 from std_msgs.msg import Bool
 from std_srvs.srv import Empty, Trigger
 from tf2_ros import Buffer, TransformException, TransformListener
@@ -54,6 +54,8 @@ from tf2_ros import Buffer, TransformException, TransformListener
 from odometry_joint_state_publisher import is_jump, yaw_from_quaternion
 
 RESET_PLANAR_VARIANCE = 0.01
+# How long AMCL may report a pose off the seed before the seed is sent again (s).
+RESEED_PERIOD_SEC = 1.0
 WAITING = "waiting_for_truth"
 IDLE_STATES = ("ready", "failed", WAITING)
 
@@ -98,9 +100,10 @@ class ResetRelocalizer(Node):
         self._seeded_at = None
         self._future = None
         self._waiters = []
-        self._fuse = self.create_client(SetPose, "/state_estimator/set_pose")
+        self._ekf = self.create_client(SetPose, "/state_estimator/set_pose")
         self._nomotion = self.create_client(Empty, "/request_nomotion_update")
         self._next_nomotion_update = 0.0
+        self._seed_sent = 0.0
         self._seed = self.create_publisher(
             PoseWithCovarianceStamped, "/initialpose", 10
         )
@@ -167,7 +170,7 @@ class ResetRelocalizer(Node):
             and Time.from_msg(msg.header.stamp) > self._requested_at
         ):
             self._target = copy.deepcopy(msg.pose.pose)
-            self._state = "fuse_service"
+            self._state = "ekf_service"
 
     def _truth_invalid(self, message):
         self._valid_since = None
@@ -203,7 +206,7 @@ class ResetRelocalizer(Node):
         self._state = "truth"
         self._ready.publish(Bool(data=False))
         self.get_logger().info(
-            "Simulation reset: holding Nav2 commands while synchronizing Fuse, planar TF and localization."
+            "Simulation reset: holding Nav2 commands while synchronizing the EKF, planar TF and localization."
         )
 
     async def _synchronize(self, _request, response):
@@ -281,7 +284,7 @@ class ResetRelocalizer(Node):
                 f"Localization reset timed out waiting for {self._state}; Nav2 commands remain held. Check /state_estimator/set_pose, /odom_filtered, TF and Beluga /pose, then run Reset MuJoCo Sim.",
             )
             return
-        if self._state == "fuse_service" and self._fuse.service_is_ready():
+        if self._state == "ekf_service" and self._ekf.service_is_ready():
             request = SetPose.Request()
             request.pose.header.frame_id = "odom"
             request.pose.header.stamp = self.get_clock().now().to_msg()
@@ -296,17 +299,16 @@ class ResetRelocalizer(Node):
             ):
                 request.pose.pose.covariance[index] = variance
             self._requested_at = Time.from_msg(request.pose.header.stamp)
-            self._future = self._fuse.call_async(request)
-            self._state = "fuse_response"
-        if self._state == "fuse_response" and self._future.done():
+            self._future = self._ekf.call_async(request)
+            self._state = "ekf_response"
+        if self._state == "ekf_response" and self._future.done():
+            # robot_localization's reply carries no status; the fused pose and TF check below shows the pose took effect.
             try:
-                result = self._future.result()
-                if not result.success:
-                    raise RuntimeError(result.message)
+                self._future.result()
             except Exception as error:
                 self._finish(
                     False,
-                    f"Localization reset: /state_estimator/set_pose failed ({error}); Nav2 commands remain held. Check Fuse and run Reset MuJoCo Sim.",
+                    f"Localization reset: /state_estimator/set_pose failed ({error}); Nav2 commands remain held. Check the EKF and run Reset MuJoCo Sim.",
                 )
                 return
             self._future = None
@@ -326,18 +328,10 @@ class ResetRelocalizer(Node):
             if not self._use_amcl:
                 self._finish(
                     True,
-                    "Simulation reset: Fuse and planar TF synchronized; SLAM retains its own map state.",
+                    "Simulation reset: EKF and planar TF synchronized; SLAM retains its own map state.",
                 )
                 return
-            seed = PoseWithCovarianceStamped()
-            seed.header.frame_id = "map"
-            seed.header.stamp = self.get_clock().now().to_msg()
-            seed.pose.pose = copy.deepcopy(self._target)
-            seed.pose.covariance[0] = seed.pose.covariance[7] = seed.pose.covariance[
-                35
-            ] = RESET_PLANAR_VARIANCE
-            self._seeded_at = Time.from_msg(seed.header.stamp)
-            self._seed.publish(seed)
+            self._publish_seed()
             self._next_nomotion_update = 0.0
             self._state = "amcl_pose_and_tf"
         if self._state == "amcl_pose_and_tf":
@@ -370,8 +364,24 @@ class ResetRelocalizer(Node):
                 ):
                     self._finish(
                         True,
-                        "Simulation reset: Fuse, planar TF and AMCL synchronized with the reset pose.",
+                        "Simulation reset: EKF, planar TF and AMCL synchronized with the reset pose.",
                     )
+                elif time.monotonic() - self._seed_sent >= RESEED_PERIOD_SEC:
+                    # Beluga can apply the reset's odom jump to the seeded particles as motion when its odom reference
+                    # predates the seed; a seed sent after that update holds.
+                    self._publish_seed()
+
+    def _publish_seed(self):
+        seed = PoseWithCovarianceStamped()
+        seed.header.frame_id = "map"
+        seed.header.stamp = self.get_clock().now().to_msg()
+        seed.pose.pose = copy.deepcopy(self._target)
+        seed.pose.covariance[0] = seed.pose.covariance[7] = seed.pose.covariance[35] = (
+            RESET_PLANAR_VARIANCE
+        )
+        self._seeded_at = Time.from_msg(seed.header.stamp)
+        self._seed_sent = time.monotonic()
+        self._seed.publish(seed)
 
 
 def main():

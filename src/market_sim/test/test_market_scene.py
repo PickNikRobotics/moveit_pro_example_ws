@@ -360,7 +360,7 @@ def test_imu_reports_body_orientation_and_rotation(model):
     assert np.isfinite(readings[mujoco.mjtSensor.mjSENS_ACCELEROMETER]).all()
 
 
-def test_fuse_parameters_parse_with_ros() -> None:
+def test_ekf_parameters_parse_with_ros() -> None:
     """ROS YAML uses different scalar rules than PyYAML, notably the Y axis."""
     subprocess.run(
         [
@@ -369,7 +369,7 @@ def test_fuse_parameters_parse_with_ros() -> None:
             "import rclpy; rclpy.init(); rclpy.shutdown()",
             "--ros-args",
             "--params-file",
-            str(PACKAGE / "config/fuse/fuse.yaml"),
+            str(PACKAGE / "config/robot_localization/ekf.yaml"),
         ],
         check=True,
         capture_output=True,

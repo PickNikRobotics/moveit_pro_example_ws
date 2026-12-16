@@ -35,24 +35,29 @@ from pathlib import Path
 
 import pytest
 import rclpy
-from fuse_msgs.srv import SetPose
 from geometry_msgs.msg import PoseWithCovarianceStamped, TransformStamped
 from nav_msgs.msg import Odometry
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 from rclpy.qos import qos_profile_sensor_data
+from robot_localization.srv import SetPose
 from std_msgs.msg import Bool
 from std_srvs.srv import Empty, Trigger
 from tf2_ros import TransformBroadcaster
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from reset_relocalizer import ResetRelocalizer, is_jump, planar_pose  # noqa: E402
+from reset_relocalizer import (  # noqa: E402
+    RESET_PLANAR_VARIANCE,
+    ResetRelocalizer,
+    is_jump,
+    planar_pose,
+)
 
 
 class ResetHarness:
-    """An isolated simulation/Fuse/AMCL peer exercising the deployed node's interface."""
+    """An isolated simulation/EKF/AMCL peer exercising the deployed node's interface."""
 
     def __init__(self):
         self.node = ResetRelocalizer(
@@ -73,7 +78,6 @@ class ResetHarness:
         self.seeds = []
         self.ready = []
         self.requests = []
-        self.accept = True
         self.amcl_age = 0
         self.update_requests = []
         self.nomotion_service = self.peer.create_service(
@@ -104,9 +108,8 @@ class ResetHarness:
         self.until(lambda: self.ready and self.ready[-1])
 
     def _set_pose(self, request, response):
+        # robot_localization's reply is empty; whether the pose took effect shows only in /odom_filtered.
         self.requests.append(request.pose)
-        response.success = self.accept
-        response.message = "test rejection" if not self.accept else "accepted"
         return response
 
     def _nomotion_update(self, request, response):
@@ -199,18 +202,6 @@ def test_reset_rejects_nonfinite_pose(value) -> None:
         planar_pose(pose)
 
 
-def test_rejected_fuse_reset_is_reported_and_holds_commands(reset) -> None:
-    """A service rejection reaches the caller and never seeds AMCL or releases the gate."""
-    reset.accept = False
-    result = reset.client.call_async(Trigger.Request())
-    reset.until(result.done)
-    assert not result.result().success
-    assert "/state_estimator/set_pose" in result.result().message
-    assert "test rejection" in result.result().message
-    reset.until(lambda: reset.ready and not reset.ready[-1])
-    assert reset.seeds == []
-
-
 @pytest.mark.parametrize("missing", ["service", "fused", "tf", "amcl"])
 def test_missing_reset_dependency_times_out_without_releasing_commands(
     reset, missing
@@ -233,8 +224,22 @@ def test_missing_reset_dependency_times_out_without_releasing_commands(
         assert reset.seeds == []
 
 
+def test_acknowledged_but_ignored_ekf_reset_times_out_and_holds_commands(reset) -> None:
+    """robot_localization replies to set_pose even when it drops the pose; only the fused pose shows the reset."""
+    reset.x = 4.0
+    reset.fused_x = 0.0
+    result = reset.client.call_async(Trigger.Request())
+    reset.until(lambda: bool(reset.requests))
+    reset.until(result.done)
+    assert not result.result().success
+    assert "fused_pose_and_tf" in result.result().message
+    assert "/state_estimator/set_pose" in result.result().message
+    reset.until(lambda: reset.ready and not reset.ready[-1])
+    assert reset.seeds == []
+
+
 def test_stale_fused_pose_cannot_acknowledge_a_reset(reset) -> None:
-    """Even a matching pose is unusable when its stamp predates the Fuse reset."""
+    """Even a matching pose is unusable when its stamp predates the EKF reset."""
     reset.fused_x = 0.0
     reset.fused_age = 2.0
     result = reset.client.call_async(Trigger.Request())
@@ -262,6 +267,8 @@ def test_explicit_reset_waits_for_fused_pose_tf_then_amcl(reset) -> None:
     reset.until(lambda: bool(reset.requests))
     assert reset.requests[-1].header.frame_id == "odom"
     assert reset.requests[-1].pose.pose.position.x == 4.0
+    covariance = reset.requests[-1].pose.covariance
+    assert [covariance[i] for i in (0, 7, 35)] == [RESET_PLANAR_VARIANCE] * 3
     reset.fused_x = 0.0
     reset.spin_for(0.1)
     assert reset.seeds == []
@@ -274,6 +281,22 @@ def test_explicit_reset_waits_for_fused_pose_tf_then_amcl(reset) -> None:
     reset.until(result.done)
     assert result.result().success
     reset.until(lambda: reset.ready[-1])
+
+
+def test_amcl_dragged_off_the_seed_is_seeded_again(reset, monkeypatch) -> None:
+    """AMCL can apply the reset's odom jump to the seeded particles; a later seed must still complete the reset."""
+    monkeypatch.setattr("reset_relocalizer.RESEED_PERIOD_SEC", 0.1)
+    reset.x = 4.0
+    result = reset.client.call_async(Trigger.Request())
+    reset.until(lambda: bool(reset.requests))
+    reset.fused_x = 4.0
+    reset.amcl_x = 0.0
+    reset.until(lambda: len(reset.seeds) >= 2)
+    assert not result.done()
+    assert all(seed.pose.pose.position.x == 4.0 for seed in reset.seeds)
+    reset.amcl_x = 4.0
+    reset.until(result.done)
+    assert result.result().success
 
 
 def test_viewer_teleport_resets_but_ordinary_motion_does_not(reset) -> None:
@@ -319,13 +342,12 @@ def test_lost_truth_during_reset_fails_closed(reset) -> None:
     assert reset.seeds == []
 
 
-def test_retry_after_rejection_can_complete(reset) -> None:
-    """A failed reset stays held until a subsequent explicit, successful handshake."""
-    reset.accept = False
+def test_retry_after_timeout_can_complete(reset) -> None:
+    """A reset the EKF never reflects stays held until a subsequent explicit, successful handshake."""
     first = reset.client.call_async(Trigger.Request())
     reset.until(first.done)
     assert not first.result().success
-    reset.accept = True
+    assert "/state_estimator/set_pose" in first.result().message
     reset.fused_x = reset.amcl_x = 0.0
     second = reset.client.call_async(Trigger.Request())
     reset.until(second.done)
