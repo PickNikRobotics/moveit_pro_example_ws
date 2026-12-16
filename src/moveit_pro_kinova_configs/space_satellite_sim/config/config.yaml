@@ -14,7 +14,7 @@ runtime_launch_file:
 # [Required]
 hardware:
   # Included with the main agent process. Hosts the AprilTag detectors and the
-  # fuse state estimator so /odom_filtered is published in dev — not just in
+  # satellite motion estimator so /odom_filtered is published in dev — not just in
   # prod / e2e where `agent_bridge.launch.xml` runs standalone.
   additional_agent_launch_file:
     package: "space_satellite_sim"

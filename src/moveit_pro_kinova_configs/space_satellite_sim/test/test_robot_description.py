@@ -25,8 +25,8 @@ def test_robot_description_expands(tmp_path) -> None:
     assert _robot_description(tmp_path).tag == "robot"
 
 
-def test_tag_detector_frames_and_sizes_match_the_scene_and_fuse_measurements() -> None:
-    """Keep detector, static-transform and fuse tag-frame names in sync."""
+def test_tag_detector_frames_and_sizes_match_the_scene_and_estimator() -> None:
+    """Keep detector, static-transform and estimator tag-frame names in sync."""
     package = Path(get_package_share_directory("space_satellite_sim"))
     detector_launches = ("launch/36h11.launch.yml", "launch/36h11_wrist.launch.yml")
     detector_configs = ("tags_36h11.yaml", "tags_36h11_wrist.yaml")
@@ -36,15 +36,12 @@ def test_tag_detector_frames_and_sizes_match_the_scene_and_fuse_measurements() -
         ]["tag"]
         for config in detector_configs
     ]
-    fuse_launch_spec = importlib.util.spec_from_file_location(
-        "fuse_launch", package / "launch/fuse.launch.py"
+    estimation_launch_spec = importlib.util.spec_from_file_location(
+        "estimation_launch", package / "launch/satellite_motion_estimation.launch.py"
     )
-    fuse_launch = importlib.util.module_from_spec(fuse_launch_spec)
-    fuse_launch_spec.loader.exec_module(fuse_launch)
+    estimation_launch = importlib.util.module_from_spec(estimation_launch_spec)
+    estimation_launch_spec.loader.exec_module(estimation_launch)
     sample_objective = ET.parse(package / "objectives/sample_april_tag.xml").getroot()
-    fuse_frames = yaml.safe_load((package / "config/fuse/fuse.yaml").read_text())[
-        "state_estimator"
-    ]["ros__parameters"]["transform_sensor"]["transforms"]
     scene = ET.parse(package / "description/mujoco/scene.xml").getroot()
     marker_bodies = [
         body
@@ -89,11 +86,11 @@ def test_tag_detector_frames_and_sizes_match_the_scene_and_fuse_measurements() -
             f"satellite_tag_{index}{suffix}",
             f"target_frame_satellite_tag_{index}{suffix}",
         )
-        for suffix in fuse_launch.TAG_SUFFIXES
-        for index, _ in enumerate(fuse_launch.TAG_OFFSETS)
+        for suffix in estimation_launch.TAG_SUFFIXES
+        for index, _ in enumerate(estimation_launch.TAG_OFFSETS)
     }
     for offset, position in zip(
-        fuse_launch.TAG_OFFSETS, expected_tag_positions, strict=True
+        estimation_launch.TAG_OFFSETS, expected_tag_positions, strict=True
     ):
         assert [float(value) for value in offset] == pytest.approx(position)
     expected_tag_frames = {
@@ -104,11 +101,18 @@ def test_tag_detector_frames_and_sizes_match_the_scene_and_fuse_measurements() -
     assert static_transform_frames == {
         (tag_frame, f"target_frame_{tag_frame}") for tag_frame in expected_tag_frames
     }
-    assert set(fuse_frames) == {
-        f"satellite_tag_{index}{suffix}"
-        for suffix in ("", "_wrist")
-        for index in range(3)
+    # The estimator only fuses tag frames with the prefix the launch file passes it, seen by its cameras.
+    assert all(
+        frame.startswith(estimation_launch.TAG_FRAME_PREFIX)
+        for tag in detector_tags
+        for frame in tag["frames"]
+    )
+    mjcf_sites = {
+        site.get("name")
+        for mjcf in (package / "description/mujoco").glob("*.xml")
+        for site in ET.parse(mjcf).getroot().iter("site")
     }
+    assert set(estimation_launch.CAMERA_FRAMES) <= mjcf_sites
     assert marker_sizes == [["0.125", "0.125", "0.005"]] * 3
 
 

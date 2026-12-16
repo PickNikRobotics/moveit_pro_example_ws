@@ -15,44 +15,20 @@
 # limitations under the License.
 
 from launch import LaunchDescription
-from launch.substitutions import PathJoinSubstitution
-from launch_ros.substitutions import FindPackageShare
 from moveit_studio_utils_py.launch_common import NodeWithAnsiLogging
 
 
 TAG_OFFSETS = (("0", "-0.2"), ("0.2", "0.2"), ("-0.2", "0.2"))
 TAG_SUFFIXES = ("", "_wrist")
+TAG_FRAME_PREFIX = "satellite_tag_"
+TARGET_FRAME_PREFIX = "target_frame_"
+# Optical frames of the cameras whose detectors publish the tags, in the order of the estimator's variances.
+CAMERA_FRAMES = ["servicer_camera_optical_frame", "wrist_camera_optical_frame"]
 
 
 def generate_launch_description():
-    pkg_dir = FindPackageShare("space_satellite_sim")
-
     return LaunchDescription(
         [
-            # Create a fixed transform between odom and world.
-            NodeWithAnsiLogging(
-                package="tf2_ros",
-                executable="static_transform_publisher",
-                output="log",
-                arguments=[
-                    "--x",
-                    "0",
-                    "--y",
-                    "0",
-                    "--z",
-                    "0",
-                    "--roll",
-                    "0",
-                    "--pitch",
-                    "0",
-                    "--yaw",
-                    "0",
-                    "--frame-id",
-                    "world",
-                    "--child-frame-id",
-                    "odom",
-                ],
-            ),
             # Set the rigid transforms between the AR tags and the target frame to be tracked. Each
             # camera's detector names its tags differently, so each gets its own copy of the offsets.
             *(
@@ -74,35 +50,27 @@ def generate_launch_description():
                         "--yaw",
                         "0",
                         "--frame-id",
-                        f"satellite_tag_{tag}{suffix}",
+                        f"{TAG_FRAME_PREFIX}{tag}{suffix}",
                         "--child-frame-id",
-                        f"target_frame_satellite_tag_{tag}{suffix}",
+                        f"{TARGET_FRAME_PREFIX}{TAG_FRAME_PREFIX}{tag}{suffix}",
                     ],
                 )
                 for suffix in TAG_SUFFIXES
                 for tag, (x, y) in enumerate(TAG_OFFSETS)
             ),
-            # run our estimator
+            # Estimates the target frame's pose and twist from the tag detections and publishes them
+            # on /odom_filtered for the grapple Objective.
             NodeWithAnsiLogging(
-                package="fuse_optimizers",
-                executable="fixed_lag_smoother_node",
-                name="state_estimator",
+                package="space_satellite_sim",
+                executable="satellite_motion_estimator.py",
+                name="satellite_motion_estimator",
                 parameters=[
-                    PathJoinSubstitution([pkg_dir, "config", "fuse", "fuse.yaml"])
+                    {
+                        "tag_frame_prefix": TAG_FRAME_PREFIX,
+                        "target_frame_prefix": TARGET_FRAME_PREFIX,
+                        "camera_frames": CAMERA_FRAMES,
+                    }
                 ],
             ),
-            # run visualization
-            # Node(
-            #     package="rviz2",
-            #     executable="rviz2",
-            #     name="rviz",
-            #     arguments=[
-            #         "-d",
-            #         [PathJoinSubstitution([pkg_dir, "config", "fuse", "fuse.rviz"])],
-            #         "--ros-args",
-            #         "--log-level",
-            #         "warn",
-            #     ],
-            # ),
         ]
     )
