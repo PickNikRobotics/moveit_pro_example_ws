@@ -262,7 +262,7 @@ def generate_launch_description():
                 name="behavior_server",
                 parameters=[configured_params],
                 remappings=remappings
-                + [("cmd_vel", "platform_velocity_controller_nav2/cmd_vel_unstamped")],
+                + [("cmd_vel", "platform_velocity_controller_nav2/reference")],
             ),
             ComposableNode(
                 package="nav2_bt_navigator",
@@ -288,7 +288,7 @@ def generate_launch_description():
                     ("cmd_vel", "cmd_vel_nav"),
                     (
                         "cmd_vel_smoothed",
-                        "platform_velocity_controller_nav2/cmd_vel_unstamped",
+                        "platform_velocity_controller_nav2/reference",
                     ),
                 ],
             ),

@@ -78,6 +78,8 @@ bt_navigator_navigate_to_pose_rclcpp_node:
 controller_server:
   ros__parameters:
     use_sim_time: True
+    # The velocity smoother reads cmd_vel_nav with its own message type, so both must stamp.
+    enable_stamped_cmd_vel: true
     # Not inherited from bt_navigator.
     odom_topic: /odom_filtered
     controller_frequency: 20.0
@@ -421,6 +423,7 @@ smoother_server:
 
 behavior_server:
   ros__parameters:
+    enable_stamped_cmd_vel: true
     costmap_topic: local_costmap/costmap_raw
     footprint_topic: local_costmap/published_footprint
     cycle_frequency: 10.0
@@ -462,6 +465,11 @@ waypoint_follower:
 velocity_smoother:
   ros__parameters:
     use_sim_time: True
+    enable_stamped_cmd_vel: true
+    # Advance each output's stamp by the time since the last input. A repeated stamp goes stale
+    # past the mecanum controller's reference_timeout while the smoother ramps down, and the
+    # controller drops it and stops the base at once.
+    stamp_smoothed_velocity_with_smoothing_time: true
     smoothing_frequency: 20.0
     scale_velocities: False
     feedback: "OPEN_LOOP"

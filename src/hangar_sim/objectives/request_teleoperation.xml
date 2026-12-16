@@ -53,7 +53,7 @@
                 />
                 <Action
                   ID="BaseJog"
-                  cmd_vel_topic="/platform_velocity_controller_base_jog/cmd_vel"
+                  cmd_vel_topic="/platform_velocity_controller_base_jog/reference"
                 />
               </Control>
             </Control>

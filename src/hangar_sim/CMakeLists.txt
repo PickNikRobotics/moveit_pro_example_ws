@@ -3,7 +3,9 @@ project(hangar_sim)
 
 find_package(ament_cmake REQUIRED)
 find_package(picknik_accessories REQUIRED)
-find_package(clearpath_mecanum_drive_controller REQUIRED)
+# 4.43.1 writes zero, not NaN, to the wheels on deactivate and has the velocity and acceleration limits
+# config/control/picknik_ur.ros2_control.yaml sets; older releases ignore those limits without an error.
+find_package(mecanum_drive_controller 4.43.1 REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
@@ -11,7 +13,7 @@ find_package(std_srvs REQUIRED)
 
 add_executable(wheel_odometry src/wheel_odometry.cpp)
 target_compile_features(wheel_odometry PRIVATE cxx_std_20)
-target_link_libraries(wheel_odometry clearpath_mecanum_drive_controller::clearpath_mecanum_drive_controller)
+target_link_libraries(wheel_odometry mecanum_drive_controller::mecanum_drive_controller)
 ament_target_dependencies(wheel_odometry rclcpp sensor_msgs nav_msgs std_srvs)
 install(TARGETS wheel_odometry DESTINATION lib/${PROJECT_NAME})
 
