@@ -36,6 +36,13 @@ import pytest
 import yaml
 
 OBJECTIVES = Path(__file__).resolve().parents[1] / "objectives"
+NAV2_PARAMS = Path(__file__).resolve().parents[1] / "params" / "nav2_params.yaml"
+
+
+def _localized_base_frame() -> str:
+    """The base frame Nav2 localizes, which the pickers draw as the robot's current pose."""
+    params = yaml.safe_load(NAV2_PARAMS.read_text())
+    return params["bt_navigator"]["ros__parameters"]["robot_base_frame"]
 
 
 @pytest.mark.parametrize(
@@ -59,6 +66,8 @@ def test_navigation_uses_confirmed_planar_goal(
         picker is not None
     ), "Navigation must request an editable position and heading."
     assert picker.get("reference_frame") == "map"
+    # base_link is the arm's base here, so the picker must draw the Ridgeback's frame instead.
+    assert picker.get("robot_frame") == _localized_base_frame()
     assert picker.get("view_name") == "Visualization"
     assert picker.get("user_pose") == "{goal}"
     navigation = tree.find(f".//Action[@ID='{consumer}']")
@@ -120,6 +129,7 @@ def test_localization_uses_shared_picker_and_preserves_restore_flow() -> None:
         picker is not None
     ), "Localization must use the same planar pose control as navigation."
     assert picker.get("reference_frame") == "world"
+    assert picker.get("robot_frame") == _localized_base_frame()
     assert picker.get("initial_pose") == "{robot_pose}"
     assert picker.get("user_pose") == "{clicked_pose}"
     seed = tree.find(".//Action[@ID='ConvertTransformStampedToPoseStamped']")
@@ -174,6 +184,7 @@ def test_queued_navigation_reuses_confirmed_collection_and_nav2_configuration() 
     )
     assert navigation is not None
     assert navigation.get("reference_frame") == "map"
+    assert navigation.get("robot_frame") == _localized_base_frame()
     assert navigation.get("waypoint_count") == "{waypoint_count}"
     assert navigation.get("planner_action_name") == "/compute_path_to_pose"
     assert navigation.get("controller_action_name") == "/follow_path"

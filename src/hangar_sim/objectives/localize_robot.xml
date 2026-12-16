@@ -24,6 +24,7 @@
         ID="GetPlanarPoseFromUser"
         name="Ask the operator to place the robot"
         reference_frame="world"
+        robot_frame="ridgeback_base_link"
         initial_pose="{robot_pose}"
         pose_prompt="Click and drag to place the robot and set its forward direction, then confirm the pose."
         view_name="Visualization"
