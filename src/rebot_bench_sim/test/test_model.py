@@ -30,7 +30,7 @@ from math import radians
 from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
-from moveit_pro_base import planning_scene, robot_model, robot_state
+from moveit_pro import PlanningScene, RobotModel, RobotState
 import numpy as np
 import pytest
 import yaml
@@ -46,7 +46,7 @@ def model(tmp_path_factory):
             str(share / "description/rebot_bench_sim.urdf.xacro"),
         ).toxml()
     )
-    return robot_model.RobotModel(
+    return RobotModel(
         str(urdf),
         str(share / "config/moveit/rebot.srdf"),
     )
@@ -59,7 +59,7 @@ def test_measured_motor_limits(model):
     )
     assert np.allclose(high, np.radians([145, 203, 239, 86, 108, 175]))
     # The gripper group has two dependent sliders and one commanded motor coordinate.
-    state = robot_state.RobotState(model)
+    state = RobotState(model)
     state.set_to_default_values()
     state.joint_positions = {"joint7": radians(310)}
     state.update()
@@ -82,11 +82,11 @@ def test_saved_waypoints_and_interpolated_moves_are_collision_free(model):
         w["name"]: dict(zip(w["joint_state"]["name"], w["joint_state"]["position"]))
         for w in waypoints
     }
-    scene = planning_scene.PlanningScene(model)
+    scene = PlanningScene(model)
     # Keep the real unpadded meshes checked despite their padding exclusions.
     scene.allowed_collision_matrix.set_entry("link5", "gripper_end", False)
     scene.allowed_collision_matrix.set_entry("gripper_left", "gripper_right", False)
-    state = robot_state.RobotState(model)
+    state = RobotState(model)
     state.set_to_default_values()
     for start, goal in [("Zeroed Rest", "Raised"), ("Raised", "Gripper Open")]:
         for fraction in np.linspace(0, 1, 51):
@@ -121,7 +121,7 @@ def test_wrist_mount_meshes_stay_separated_across_roll(model):
         meshes[name] = np.fromfile(path, dtype=triangle, offset=84)["vertices"].reshape(
             -1, 3
         )
-    state = robot_state.RobotState(model)
+    state = RobotState(model)
     state.set_to_default_values()
     for roll in np.radians([-175, 0, 175]):
         state.joint_positions = {"joint6": roll}
@@ -157,7 +157,7 @@ def test_open_waypoint_increases_jaw_separation(model):
         )["vertices"].reshape(-1, 3)
         for side in ["left", "right"]
     }
-    state = robot_state.RobotState(model)
+    state = RobotState(model)
     state.set_to_default_values()
     gaps = []
     closed, opened = poses["Gripper Closed"], poses["Gripper Open"]

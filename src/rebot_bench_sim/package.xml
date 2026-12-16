@@ -59,7 +59,7 @@
   <test_depend>behaviortree_cpp_picknik</test_depend>
   <test_depend>tinyxml2_vendor</test_depend>
   <test_depend>yaml-cpp</test_depend>
-  <test_depend>moveit_pro_base_py</test_depend>
+  <test_depend>moveit_pro_py</test_depend>
   <test_depend>urdf</test_depend>
   <test_depend>srdfdom</test_depend>
   <test_depend>moveit_pro_test_utils</test_depend>
