@@ -103,8 +103,9 @@
           </Control>
         </Decorator>
       </Control>
+      <!-- Fallible steps run first. Clearing publishes before marking because Nav2 raytraces its retained clearing cloud first, and the previous scan's rays would erase marks the new depth does not cover. -->
       <Control ID="Sequence" name="PublishObservations">
-        <Control ID="Sequence" name="PublishMarkedObstacles">
+        <Control ID="Sequence" name="PrepareMarkedObstacles">
           <Action
             ID="MergePointClouds"
             point_clouds="{obstacle_clouds}"
@@ -119,11 +120,6 @@
             target_frame="world"
             output_cloud="{obstacles}"
             use_latest_transform="true"
-          />
-          <Action
-            ID="PublishPointCloud"
-            point_cloud="{obstacles}"
-            point_cloud_topic="/sam3/obstacle_points"
           />
         </Control>
         <Action
@@ -156,6 +152,11 @@
           ID="PublishPointCloud"
           point_cloud="{clearing_cloud}"
           point_cloud_topic="/sam3/clearing_points"
+        />
+        <Action
+          ID="PublishPointCloud"
+          point_cloud="{obstacles}"
+          point_cloud_topic="/sam3/obstacle_points"
         />
       </Control>
     </Control>
