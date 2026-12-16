@@ -648,17 +648,19 @@ def validate_vendor_manifest(path: Path) -> list[str]:
     return errors
 
 
-def file_is_lfs_tracked(path: Path) -> bool:
-    """Resolve effective Git LFS attributes; distrust paths outside the repository."""
+def file_is_lfs_tracked(path: Path, *, repository_root: Path | None = None) -> bool:
+    """Resolve effective LFS attributes in the checkout that contains the file."""
+    if repository_root is None:
+        repository_root = REPOSITORY_ROOT
     try:
-        repository_relative_path = path.relative_to(REPOSITORY_ROOT)
+        repository_relative_path = path.relative_to(repository_root)
     except ValueError:
         return False
     result = subprocess.run(
         [
             "git",
             "-C",
-            str(REPOSITORY_ROOT),
+            str(repository_root),
             "check-attr",
             "-z",
             "filter",
@@ -713,9 +715,9 @@ def snapshot_files(
 ) -> dict[Path, tuple[str, int]]:
     """Return effective content identities for a source snapshot.
 
-    Set verify_lfs_tracking for a tree inside this repository, where
-    .gitattributes decides which files git smudges from a pointer. The upstream
-    fetch sets GIT_LFS_SKIP_SMUDGE=1, so every pointer there is genuine.
+    Set verify_lfs_tracking for either checkout: skip-smudge also leaves ordinary
+    pointer-shaped text untouched, so only that checkout's effective attributes
+    establish whether its embedded digest is trustworthy.
     """
     snapshot: dict[Path, tuple[str, int]] = {}
     for path in root.rglob("*"):
@@ -726,7 +728,7 @@ def snapshot_files(
             continue
         trust_lfs_pointer = True
         if verify_lfs_tracking:
-            trust_lfs_pointer = file_is_lfs_tracked(path)
+            trust_lfs_pointer = file_is_lfs_tracked(path, repository_root=root)
         snapshot[relative_path] = effective_file_digest(
             path, trust_lfs_pointer=trust_lfs_pointer
         )
@@ -782,7 +784,7 @@ def validate_upstream_snapshot(manifest_path: Path, upstream_root: Path) -> list
     ):
         return symlink_errors
     candidate_files = snapshot_files(manifest_path.parent, verify_lfs_tracking=True)
-    upstream_files = snapshot_files(upstream_root)
+    upstream_files = snapshot_files(upstream_root, verify_lfs_tracking=True)
 
     errors = [
         f"{relative_manifest} retains a file outside vendored_paths: {path}"

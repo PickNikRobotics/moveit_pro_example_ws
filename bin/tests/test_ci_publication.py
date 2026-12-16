@@ -63,5 +63,10 @@ const github = {rest: {issues: {createComment: async ({body}) => console.log(bod
     )
     assert "31 passed" in result.stdout
     assert ("github.io" in result.stdout) is (outcome == "success")
-    if outcome != "success":
-        assert "https://github.com/Example/workspace/actions/runs/123" in result.stdout
+    assert "https://github.com/Example/workspace/actions/runs/123" in result.stdout
+    if outcome == "success":
+        assert "unverified Pages link" in result.stdout
+        assert "pushed to gh-pages" in result.stdout
+        assert "view HTML report</a>" not in result.stdout
+    else:
+        assert "not pushed to gh-pages" in result.stdout

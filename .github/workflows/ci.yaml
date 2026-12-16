@@ -1002,10 +1002,12 @@ jobs:
               const counts = failed > 0
                 ? `${failed} failed, ${s.passed} passed`
                 : `${s.passed} passed`;
+              // Action success confirms a branch push, not that Pages serves it.
+              const report = `[run artifacts and logs](${runUrl})`;
               if (process.env.DEPLOY_OUTCOME !== 'success') {
-                return `  - ${icon} **${distro}**: ${counts} — HTML report not published; see [run artifacts and logs](${runUrl})`;
+                return `  - ${icon} **${distro}**: ${counts} — ${report}; HTML report not pushed to gh-pages`;
               }
-              return `  - ${icon} **${distro}**: <a href="${pagesUrl(config, distro)}" target="_blank" rel="noopener noreferrer">view HTML report</a> — ${counts}`;
+              return `  - ${icon} **${distro}**: ${counts} — ${report}; HTML report pushed to gh-pages (<a href="${pagesUrl(config, distro)}" target="_blank" rel="noopener noreferrer">unverified Pages link</a>)`;
             };
             const sections = Object.entries(statusMap).map(([config, distros]) => {
               const lines = Object.entries(distros).map(([distro, s]) => distroLine(config, distro, s));

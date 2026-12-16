@@ -545,7 +545,7 @@ def test_escaping_upstream_symlink_fails_comparison(
     candidate = tmp_path / "candidate"
     upstream = tmp_path / "upstream"
     (candidate / "description").mkdir(parents=True)
-    (upstream / "description").mkdir(parents=True)
+    (upstream / "description").mkdir(parents=True, exist_ok=True)
     (candidate / "description" / "model.txt").write_text("model", encoding="utf-8")
     (upstream / "description" / "escape").symlink_to("/etc/passwd")
     manifest_path = candidate / "UPSTREAM.yaml"
@@ -613,7 +613,7 @@ def upstream_comparison_errors(
     candidate = tmp_path / "candidate"
     upstream = tmp_path / "upstream"
     (candidate / "description").mkdir(parents=True)
-    (upstream / "description").mkdir(parents=True)
+    (upstream / "description").mkdir(parents=True, exist_ok=True)
     (candidate / "description" / "model.txt").write_bytes(candidate_content)
     (upstream / "description" / "model.txt").write_bytes(upstream_content)
     if outside_content is not None:
@@ -838,6 +838,50 @@ def test_untracked_lfs_pointer_shape_is_not_trusted(
     assert any("omits a modified upstream path" in error for error in errors)
 
 
+def test_untracked_upstream_pointer_shape_is_not_trusted(tmp_path, monkeypatch):
+    """The upstream side must not treat ordinary pointer-shaped text as content."""
+    content = b"binary content"
+    pointer = (
+        "version https://git-lfs.github.com/spec/v1\n"
+        f"oid sha256:{hashlib.sha256(content).hexdigest()}\n"
+        f"size {len(content)}\n"
+    ).encode()
+    errors = upstream_comparison_errors(
+        tmp_path,
+        monkeypatch,
+        candidate_content=content,
+        upstream_content=pointer,
+    )
+    assert any("omits a modified upstream path" in error for error in errors)
+
+
+@mark.parametrize("tracked", [False, True])
+def test_upstream_lfs_attributes_are_independent(tmp_path, monkeypatch, tracked):
+    """An upstream checkout uses its own attributes, not the candidate's rules."""
+    content = b"binary content"
+    pointer = (
+        "version https://git-lfs.github.com/spec/v1\n"
+        f"oid sha256:{hashlib.sha256(content).hexdigest()}\n"
+        f"size {len(content)}\n"
+    ).encode()
+    upstream = tmp_path / "upstream"
+    (upstream / "description").mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-q", str(upstream)], check=True)
+    (upstream / ".gitattributes").write_text(
+        "*.txt filter=lfs\n" if tracked else "*.txt -filter\n"
+    )
+    errors = upstream_comparison_errors(
+        tmp_path,
+        monkeypatch,
+        candidate_content=content,
+        upstream_content=pointer,
+        lfs_tracked=True,
+    )
+    assert any("omits a modified upstream path" in error for error in errors) is (
+        not tracked
+    )
+
+
 def test_lfs_pointer_size_must_match_upstream_binary(
     tmp_path: Path, monkeypatch: MonkeyPatch
 ) -> None:
@@ -942,7 +986,8 @@ def test_dependency_policy_ci_is_offline() -> None:
     assert "--verify-upstream" not in dependency_job
     assert "  verify-upstream-snapshots:" not in workflow
     assert "  upstream-drift-issue:" not in workflow
-    assert "lfs: true" not in dependency_job
+    assert "lfs: true" in dependency_job
+    assert "run: git lfs fsck --objects" in dependency_job
 
 
 class FakeMetadataResponse:

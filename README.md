@@ -120,4 +120,6 @@ python3 bin/validate_workspace_dependencies.py                    # offline stru
 python3 bin/validate_workspace_dependencies.py --verify-upstream  # compare against pinned upstream commits
 ```
 
-Run the upstream comparison manually after re-vendoring. It requires network access. The PR dependency-policy check validates structure only; upstream drift reporting is non-blocking, and the weekly refresh jobs remain separate from the PR gate.
+Run the upstream comparison manually after re-vendoring. It requires network access. The PR dependency-policy check validates structure only; upstream drift reporting is non-blocking, and the weekly refresh jobs remain separate from the PR gate. Git LFS checkout and object integrity checks still gate the PR.
+
+Integration report comments always link to the run's artifacts and logs. A successful report push also adds an explicitly unverified Pages link: the push confirms the report reached `gh-pages`, not that GitHub Pages is serving it. Report publication and cleanup share a repository-wide writer lock.
