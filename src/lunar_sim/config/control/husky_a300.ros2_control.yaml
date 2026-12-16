@@ -60,9 +60,9 @@ platform_velocity_controller:
     # comment), so the controller publishes odom->footprint - the REP105 ground frame the xacro
     # wrapper adds as base_link's parent - not odom->base_link directly.
     base_frame_id: footprint
-    # fuse (config/fuse/fuse.yaml) owns odom -> footprint; this controller's odometry is its input.
+    # The robot_localization EKF (config/robot_localization/ekf.yaml) owns odom -> footprint; this controller's odometry is its input.
     enable_odom_tf: false
-    # Real robot's values. fuse rejects the controller's all-zero default as not positive definite.
+    # Real robot's values. The EKF weights the fused twist by them; an all-zero default would make it over-trust the wheels.
     pose_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
     twist_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
 
@@ -94,7 +94,7 @@ imu_sensor_broadcaster:
   ros__parameters:
     sensor_name: imu_site
     frame_id: imu_link
-    # Row-major 3x3. fuse uses only yaw rate and forward acceleration.
+    # Row-major 3x3. The EKF uses only yaw rate and forward acceleration.
     static_covariance_orientation: [0.001, 0.0, 0.0, 0.0, 0.001, 0.0, 0.0, 0.0, 0.001]
     static_covariance_angular_velocity: [0.0001, 0.0, 0.0, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0001]
     static_covariance_linear_acceleration: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]

@@ -26,11 +26,11 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-# Lidar scan filtering, fuse state estimation, and Nav2 for lunar_sim, launched with the persistent
+# Lidar scan filtering, robot_localization state estimation, and Nav2 for lunar_sim, launched with the persistent
 # drivers (config.yaml additional_driver_launch_file).
 #
 # TF: mj_world -> map (static, at the spawn pose) -> odom (source selected below)
-# -> footprint (fuse) -> base_link ... (robot_state_publisher).
+# -> footprint (robot_localization EKF) -> base_link ... (robot_state_publisher).
 
 import math
 import os
@@ -328,15 +328,24 @@ def generate_launch_description():
             output="log",
         )
 
-    fuse_state_estimator = NodeWithAnsiLogging(
-        package="fuse_optimizers",
-        executable="fixed_lag_smoother_node",
+    state_estimator = NodeWithAnsiLogging(
+        package="robot_localization",
+        executable="ekf_node",
         name="state_estimator",
         respawn=use_respawn,
         respawn_delay=2.0,
         parameters=[
-            os.path.join(config_dir, "config", "fuse", "fuse.yaml"),
+            os.path.join(config_dir, "config", "robot_localization", "ekf.yaml"),
             {"use_sim_time": use_sim_time},
+        ],
+        # robot_localization advertises its services in the node's namespace (/set_pose, /reset, ...), so keep them
+        # under the node name, clear of generic names.
+        remappings=[
+            ("odometry/filtered", "/odom_filtered"),
+            ("/set_pose", "/state_estimator/set_pose"),
+            ("/reset", "/state_estimator/reset"),
+            ("/enable", "/state_estimator/enable"),
+            ("/toggle", "/state_estimator/toggle"),
         ],
     )
 
@@ -384,7 +393,7 @@ def generate_launch_description():
             laser_filter("rear"),
             scan_relay("front"),
             scan_relay("rear"),
-            fuse_state_estimator,
+            state_estimator,
         ]
         + optional_vo_actions
     )

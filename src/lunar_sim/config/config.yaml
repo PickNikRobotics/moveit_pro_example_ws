@@ -44,7 +44,7 @@ hardware:
       # Example: - vo_bundle_manifest: "/home/moveit-pro-user/user_ws/vo_models/lunar_stereo/manifest.yaml"
       - vo_bundle_manifest: ""
 
-  # Additional launch file included with the persistent driver process: lidar filters, fuse, and Nav2.
+  # Additional launch file included with the persistent driver process: lidar filters, the robot_localization EKF, and Nav2.
   # [Optional, defaults to a blank launch file if not specified]
   additional_driver_launch_file:
     package: "lunar_sim"

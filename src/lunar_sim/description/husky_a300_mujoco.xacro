@@ -125,7 +125,7 @@
       <param name="mujoco_model_package">lunar_sim</param>
       <param name="mujoco_viewer">$(arg mujoco_viewer)</param>
       <param name="mujoco_keyframe">$(arg mujoco_keyframe)</param>
-      <!-- TF ownership: robot_state_publisher owns every link below footprint, fuse owns odom -> footprint, and robot_drivers_to_persist_sim.launch.py publishes mj_world -> map -> odom. publish_mj_world_tf is off so MuJoCo does not give odom a second parent; base_link_name stops the site TF fill-in at the chassis body. -->
+      <!-- TF ownership: robot_state_publisher owns every link below footprint, the robot_localization EKF owns odom -> footprint, and robot_drivers_to_persist_sim.launch.py publishes mj_world -> map -> odom. publish_mj_world_tf is off so MuJoCo does not give odom a second parent; base_link_name stops the site TF fill-in at the chassis body. -->
       <param name="publish_mj_world_tf">false</param>
       <param name="base_link_name">chassis_link</param>
       <param name="tf_publish_rate">60</param>
