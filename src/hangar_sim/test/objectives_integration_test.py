@@ -347,7 +347,7 @@ def test_base_link_has_single_tf_parent(
     Regression guard for the three-parent TF conflict (MuJoCo lidar fill-in
     chain, MuJoCo odom TF, and robot_state_publisher all claiming the frame),
     which made the robot oscillate below base_link in the web UI.
-    Fuse's state_estimator owns the edge, since the URDF is rooted at
+    The EKF's state_estimator owns the edge, since the URDF is rooted at
     ridgeback_base_link; a second parent appearing here means a MuJoCo TF
     publisher was re-enabled (check odom_publish_tf and base_link_name in the
     ros2_control xacro).
@@ -395,7 +395,7 @@ def test_base_link_has_single_tf_parent(
     node.destroy_subscription(subscription)
     node.destroy_subscription(odom_subscription)
     assert parents == {"odom"}, (
-        f"Expected Fuse's odom as the sole TF parent of {BASE_LINK_FRAME}, "
+        f"Expected the EKF's odom as the sole TF parent of {BASE_LINK_FRAME}, "
         f"saw parents: {sorted(parents)}"
     )
     assert (

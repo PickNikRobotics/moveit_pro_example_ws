@@ -106,7 +106,7 @@ def _xacro_property(source: Path, name: str) -> float:
 def _base_anchor_z() -> float:
     """z of the MJCF base body, which the odom TF hands to the URDF root.
 
-    The URDF is rooted at `ridgeback_base_link` and placed only by Fuse's
+    The URDF is rooted at `ridgeback_base_link` and placed only by the EKF's
     odom -> ridgeback_base_link edge, which starts at this z and is re-seeded from
     MuJoCo's ground-truth odometry, so the MJCF anchor is the URDF's height too.
     `test_odom_tf_carries_the_ride_height` holds the ground-truth publisher to that.

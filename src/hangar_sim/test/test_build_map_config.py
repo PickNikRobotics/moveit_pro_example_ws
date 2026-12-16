@@ -65,15 +65,12 @@ LAUNCH_BOOLEANS = [
 
 @pytest.mark.parametrize("slam, slam_enabled", LAUNCH_BOOLEANS)
 @pytest.mark.parametrize("localization, localization_enabled", LAUNCH_BOOLEANS)
-@pytest.mark.parametrize("use_fuse", ["false", "true"])
 def test_idle_mapping_requires_localization(
-    driver_launch, slam, slam_enabled, localization, localization_enabled, use_fuse
+    driver_launch, slam, slam_enabled, localization, localization_enabled
 ):
     """The truth-only fallback cannot start Build Map; localized operation can."""
     context = LaunchContext()
-    context.launch_configurations.update(
-        slam=slam, localization=localization, use_fuse=use_fuse
-    )
+    context.launch_configurations.update(slam=slam, localization=localization)
     actions = [
         child
         for group in driver_launch.entities

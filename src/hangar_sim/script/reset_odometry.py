@@ -28,9 +28,10 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-"""Seed wheel odometry and Fuse from simulation ground truth at startup and on each simulation reset."""
+"""Seed wheel odometry and the EKF from simulation ground truth at startup and on each simulation reset."""
 
 import copy
+import math
 
 import rclpy
 from rclpy.node import Node
@@ -40,14 +41,25 @@ from rclpy.task import Future
 from rclpy.time import Time
 from nav_msgs.msg import Odometry
 from std_srvs.srv import Trigger
-from fuse_msgs.srv import SetPose
+from robot_localization.srv import SetPose
+
+# How close the first post-reset estimate must be to the seeded ground truth (m, rad). The base is at rest after a
+# keyframe reset, so a correctly applied pose lands within millimetres.
+SEED_POSITION_TOLERANCE = 0.05
+SEED_YAW_TOLERANCE = 0.05
 
 
-class ResetFuseOdometry(Node):
+def yaw_of(q):
+    return math.atan2(
+        2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
+    )
+
+
+class ResetOdometry(Node):
     """Reset both odometry sources and wait for a post-reset filtered estimate."""
 
     def __init__(self):
-        super().__init__("reset_fuse_odometry")
+        super().__init__("reset_odometry")
         self.truth = None
         self.filtered = None
         self.resetting = False
@@ -57,15 +69,28 @@ class ResetFuseOdometry(Node):
         self.wheel_reset = self.create_client(
             Trigger, "/wheel_odometry/reset", callback_group=self.group
         )
-        self.fuse_reset = self.create_client(
+        self.ekf_reset = self.create_client(
             SetPose, "/state_estimator/set_pose", callback_group=self.group
         )
         self.create_service(Trigger, "~/reset", self.reset, callback_group=self.group)
-        # Fuse starts at its configured origin, not the simulated pose, so seed it once both are up.
+        # The EKF starts at its configured origin, not the simulated pose, so seed it once both are up.
         self.startup_seed = self.create_timer(
             1.0, self.seed_at_startup, callback_group=self.group
         )
         self.startup_waits = 0
+
+    @staticmethod
+    def matches_seed(estimate, seed):
+        """Whether `estimate` sits at `seed`, both nav_msgs/Odometry, within the seed tolerances."""
+        e, t = estimate.pose.pose, seed.pose.pose
+        yaw_error = abs(
+            math.remainder(yaw_of(e.orientation) - yaw_of(t.orientation), 2.0 * math.pi)
+        )
+        return (
+            math.hypot(e.position.x - t.position.x, e.position.y - t.position.y)
+            <= SEED_POSITION_TOLERANCE
+            and yaw_error <= SEED_YAW_TOLERANCE
+        )
 
     def on_truth(self, message):
         self.truth = message
@@ -91,7 +116,7 @@ class ResetFuseOdometry(Node):
             if self.startup_waits % 10 == 0:
                 self.get_logger().warning(
                     "Startup odometry seed is still waiting for /ground_truth/odom and /odom_filtered. "
-                    "Check that MuJoCo and the Fuse state_estimator are running."
+                    "Check that MuJoCo and the EKF state_estimator are running."
                 )
             return
         success, message = await self.reset_odometry()
@@ -100,7 +125,7 @@ class ResetFuseOdometry(Node):
             return
         if self.cancel_startup_seed():
             self.get_logger().info(
-                "Seeded wheel odometry and Fuse from simulation ground truth."
+                "Seeded wheel odometry and the EKF from simulation ground truth."
             )
 
     def cancel_startup_seed(self):
@@ -142,11 +167,11 @@ class ResetFuseOdometry(Node):
             )
         if (
             not self.wheel_reset.service_is_ready()
-            or not self.fuse_reset.service_is_ready()
+            or not self.ekf_reset.service_is_ready()
         ):
             return (
                 False,
-                "Wheel odometry or Fuse reset service is unavailable. Check both nodes and retry.",
+                "Wheel odometry or EKF reset service is unavailable. Check both nodes and retry.",
             )
         self.resetting = True
         try:
@@ -174,17 +199,18 @@ class ResetFuseOdometry(Node):
             for index in (14, 21, 28):
                 pose_request.pose.pose.covariance[index] = 0.000001
             pose_request.pose.pose.covariance[35] = 0.003
-            future = self.fuse_reset.call_async(pose_request)
+            future = self.ekf_reset.call_async(pose_request)
             while not future.done() and self.get_clock().now().nanoseconds < deadline:
                 await self.tick()
             if not future.done():
-                self.fuse_reset.remove_pending_request(future)
-            if not future.done() or not future.result().success:
+                self.ekf_reset.remove_pending_request(future)
+            if not future.done():
                 return (
                     False,
-                    "Fuse reset failed or timed out. Check /state_estimator/set_pose before navigating.",
+                    "EKF reset timed out. Check /state_estimator/set_pose before navigating.",
                 )
-            # Fuse replies after applying the pose, so only a later estimate reflects it.
+            # robot_localization's SetPose reply carries no status, and the EKF drops a pose it cannot apply, so
+            # only a later estimate that matches the seeded pose shows the reset took effect.
             reset_stamp = self.get_clock().now().nanoseconds
             self.filtered = None
             while self.get_clock().now().nanoseconds < deadline:
@@ -192,15 +218,18 @@ class ResetFuseOdometry(Node):
                     self.filtered is not None
                     and Time.from_msg(self.filtered.header.stamp).nanoseconds
                     > reset_stamp
+                    and self.matches_seed(self.filtered, truth)
                 ):
                     return (
                         True,
-                        "Wheel odometry and Fuse reset; a new filtered estimate is available.",
+                        "Wheel odometry and EKF reset; a new filtered estimate is available.",
                     )
                 await self.tick()
             return (
                 False,
-                "No post-reset Fuse estimate arrived. Check /odom_filtered before navigating.",
+                "No post-reset EKF estimate matching simulation ground truth arrived within "
+                f"{SEED_POSITION_TOLERANCE} m and {SEED_YAW_TOLERANCE} rad. Check /odom_filtered and "
+                "/state_estimator/set_pose before navigating.",
             )
         finally:
             self.resetting = False
@@ -208,7 +237,7 @@ class ResetFuseOdometry(Node):
 
 def main():
     rclpy.init()
-    node = ResetFuseOdometry()
+    node = ResetOdometry()
     try:
         rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):

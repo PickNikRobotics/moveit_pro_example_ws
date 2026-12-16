@@ -1,0 +1,38 @@
+# Mobile base state estimation with robot_localization's EKF: wheel odometry + IMU.
+# Publishes the fused estimate on /odom_filtered (remapped in the launch file) and owns odom -> ridgeback_base_link.
+state_estimator:
+  ros__parameters:
+    frequency: 50.0
+    sensor_timeout: 0.1
+    # Off: the odom edge carries the base's ride height, which two_d_mode would force to zero.
+    two_d_mode: false
+    publish_tf: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: ridgeback_base_link
+    world_frame: odom
+
+    # The launch file replaces z with the MJCF base anchor height.
+    # Order: x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az
+    initial_state: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+    # Wheel odometry (src/wheel_odometry.cpp): the mecanum base's x and y velocity in its own frame.
+    odom0: /odom
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true, true, false,
+                   false, false, false,
+                   false, false, false]
+    odom0_differential: false
+    odom0_queue_size: 10
+
+    # IMU: absolute orientation and yaw rate. The simulated IMU is exact, so it owns yaw.
+    imu0: /imu_sensor_broadcaster/imu
+    imu0_config: [false, false, false,
+                  true, true, true,
+                  false, false, false,
+                  false, false, true,
+                  false, false, false]
+    imu0_differential: false
+    imu0_queue_size: 10

@@ -53,18 +53,18 @@ mj_world ── map ── odom ── ridgeback_base_link ── (robot_state_p
 | --- | --- | --- |
 | `mj_world → map` | static identity | Anchors the Nav2 map to the simulated world. |
 | `map → odom` | beluga AMCL (default), slam_toolbox with `slam:=true`, or a static identity when both are off | The localization correction. |
-| `odom → ridgeback_base_link` | Fuse `state_estimator` (`config/fuse/fuse.yaml`, `publish_tf`) | Wheel odometry fused with the IMU, so it drifts from ground truth as the base drives. The only edge that places the robot. |
+| `odom → ridgeback_base_link` | robot_localization EKF `state_estimator` (`config/robot_localization/ekf.yaml`, `publish_tf`) | Wheel odometry fused with the IMU, so it drifts from ground truth as the base drives. The only edge that places the robot. |
 | `odom → world` | static identity | Alias for Objectives and the UI that still name `world`. Not a separate frame. |
 
-The odom edge carries the base's 0.0251 m ride height: the launch file sets Fuse's initial z from the MJCF base anchor, and resets copy it from MuJoCo's ground truth, which has `odom_planar` off. The MJCF base moves only in x, y and yaw, so the pose stays planar without it. With `odom_planar` on, every link would sit 2.5 cm below where the MoveIt Pro Simulator has it after a reset; `test/test_base_geometry.py` fails on that.
+The odom edge carries the base's 0.0251 m ride height: the launch file sets the EKF's initial z from the MJCF base anchor, and resets copy it from MuJoCo's ground truth, which has `odom_planar` off. The MJCF base moves only in x, y and yaw, so the pose stays planar without it. With `odom_planar` on, every link would sit 2.5 cm below where the MoveIt Pro Simulator has it after a reset; `test/test_base_geometry.py` fails on that.
 
 Odometry topics:
 
-- `/odom`: `src/wheel_odometry.cpp` integrates the measured wheel velocities from `/joint_states`, so it runs whichever controller drives the wheels. Fuse fuses it with `/imu_sensor_broadcaster/imu`.
-- `/odom_filtered`: Fuse's estimate, which Nav2's `bt_navigator` and `controller_server` consume (`params/nav2_params.yaml`).
-- `/ground_truth/odom`: MuJoCo's exact base pose, published without TF. It initializes the wheel odometry, and `Reset MuJoCo Sim` calls `/reset_fuse_odometry/reset` to re-seed the wheel odometry and Fuse from it after the keyframe reset; the node also seeds both once at startup. Reset the simulation only through that Objective, and run it after a `state_estimator` respawn (`use_respawn:=true`), which restarts Fuse at its configured origin.
+- `/odom`: `src/wheel_odometry.cpp` integrates the measured wheel velocities from `/joint_states`, so it runs whichever controller drives the wheels. The EKF fuses its velocity with the `/imu_sensor_broadcaster/imu` orientation and yaw rate.
+- `/odom_filtered`: the EKF's estimate, which Nav2's `bt_navigator` and `controller_server` consume (`params/nav2_params.yaml`).
+- `/ground_truth/odom`: MuJoCo's exact base pose, published without TF. It initializes the wheel odometry, and `Reset MuJoCo Sim` calls `/reset_odometry/reset` to re-seed the wheel odometry and the EKF from it after the keyframe reset; the node also seeds both once at startup. Reset the simulation only through that Objective, and run it after a `state_estimator` respawn (`use_respawn:=true`), which restarts the EKF at its configured origin.
 
-AMCL corrects `map → odom` against the map; Fuse's drift in `odom` is what it corrects.
+AMCL corrects `map → odom` against the map; the EKF's drift in `odom` is what it corrects.
 
 ## Whole-body motion
 
@@ -98,7 +98,7 @@ The Nav Objectives (`Navigate Hangar Loop`, `Navigate to Clicked Point`, `Naviga
 
 Step 4 is what lets a whole-body Objective run right after navigation. After a failed clicked-point navigation, the next whole-body Objective's own `SwitchController` hands the wheels back. Planning reads the robot pose from TF, so it starts wherever Nav2 left the base, with no state to reset.
 
-`Localize Robot` asks the operator to place the robot with a planar pose picker in `world`, the alias of the robot model frame `odom`. In sim it starts at `odom → ridgeback_base_link`, Fuse's estimate, which `Reset MuJoCo Sim` re-seeds from the simulated ground truth, so right after a reset accepting it unmoved seeds AMCL with the true pose.
+`Localize Robot` asks the operator to place the robot with a planar pose picker in `world`, the alias of the robot model frame `odom`. In sim it starts at `odom → ridgeback_base_link`, the EKF's estimate, which `Reset MuJoCo Sim` re-seeds from the simulated ground truth, so right after a reset accepting it unmoved seeds AMCL with the true pose.
 
 ## Base teleoperation
 
