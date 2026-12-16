@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root BTCPP_format="4" main_tree_to_execute="Stack Red Cube on Blue Cube">
+  <BehaviorTree
+    ID="Stack Red Cube on Blue Cube"
+    _description="Reset the MuJoCo bench, pick the red cube with the SO-101 jaw and stack it on the blue cube, then return Home. Taught joint waypoints, no perception: the cubes start where the scene's default keyframe puts them."
+    _favorite="true"
+  >
+    <!--
+      The planning scene knows the bench but not the cubes, so these moves run
+      with no link padding: at Grasp Red Cube the jaw passes 3 mm above the
+      bench. The jaw stalls on the cube short of Gripper Closed and keeps
+      squeezing at the servo's torque limit while the arm carries it.
+    -->
+    <Control ID="Sequence" name="root">
+      <SubTree ID="Reset MuJoCo Sim" _collapsed="true" />
+      <SubTree
+        ID="Move to Named Waypoint"
+        _collapsed="true"
+        waypoint_name="Above Red Cube"
+        joint_group_name="manipulator"
+        velocity_scale_factor="0.5"
+        acceleration_scale_factor="0.5"
+        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
+        seed="0"
+        controller_names="joint_trajectory_controller"
+        controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
+        execution_pipeline="jtc"
+      />
+      <SubTree
+        ID="Move to Named Waypoint"
+        _collapsed="true"
+        waypoint_name="Gripper Open"
+        joint_group_name="gripper"
+        velocity_scale_factor="0.5"
+        acceleration_scale_factor="0.5"
+        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
+        seed="0"
+        controller_names="joint_trajectory_controller"
+        controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
+        execution_pipeline="jtc"
+      />
+      <SubTree
+        ID="Move to Named Waypoint"
+        _collapsed="true"
+        waypoint_name="Grasp Red Cube"
+        joint_group_name="manipulator"
+        velocity_scale_factor="0.5"
+        acceleration_scale_factor="0.5"
+        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
+        seed="0"
+        controller_names="joint_trajectory_controller"
+        controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
+        execution_pipeline="jtc"
+      />
+      <SubTree ID="Close Gripper" _collapsed="true" />
+      <SubTree
+        ID="Move to Named Waypoint"
+        _collapsed="true"
+        waypoint_name="Above Red Cube"
+        joint_group_name="manipulator"
+        velocity_scale_factor="0.5"
+        acceleration_scale_factor="0.5"
+        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
+        seed="0"
+        controller_names="joint_trajectory_controller"
+        controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
+        execution_pipeline="jtc"
+      />
+      <SubTree
+        ID="Move to Named Waypoint"
+        _collapsed="true"
+        waypoint_name="Above Blue Cube"
+        joint_group_name="manipulator"
+        velocity_scale_factor="0.5"
+        acceleration_scale_factor="0.5"
+        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
+        seed="0"
+        controller_names="joint_trajectory_controller"
+        controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
+        execution_pipeline="jtc"
+      />
+      <SubTree
+        ID="Move to Named Waypoint"
+        _collapsed="true"
+        waypoint_name="Place On Blue Cube"
+        joint_group_name="manipulator"
+        velocity_scale_factor="0.5"
+        acceleration_scale_factor="0.5"
+        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
+        seed="0"
+        controller_names="joint_trajectory_controller"
+        controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
+        execution_pipeline="jtc"
+      />
+      <SubTree ID="Open Gripper" _collapsed="true" />
+      <SubTree
+        ID="Move to Named Waypoint"
+        _collapsed="true"
+        waypoint_name="Above Blue Cube"
+        joint_group_name="manipulator"
+        velocity_scale_factor="0.5"
+        acceleration_scale_factor="0.5"
+        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
+        seed="0"
+        controller_names="joint_trajectory_controller"
+        controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
+        execution_pipeline="jtc"
+      />
+      <SubTree
+        ID="Move to Named Waypoint"
+        _collapsed="true"
+        waypoint_name="Home"
+        joint_group_name="manipulator"
+        velocity_scale_factor="0.5"
+        acceleration_scale_factor="0.5"
+        collision_check_params="[{override_scene_link_padding: true, link_padding: 0.0}]"
+        seed="0"
+        controller_names="joint_trajectory_controller"
+        controller_action_server="/joint_trajectory_controller/follow_joint_trajectory"
+        execution_pipeline="jtc"
+      />
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Stack Red Cube on Blue Cube">
+      <MetadataFields>
+        <Metadata runnable="true" />
+        <Metadata subcategory="SO-101" />
+      </MetadataFields>
+    </SubTree>
+  </TreeNodesModel>
+</root>

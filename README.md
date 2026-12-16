@@ -1,6 +1,6 @@
 # MoveIt Pro Example Workspace
 
-This workspace contains reference materials for using MoveIt Pro, including example robot configurations, simulated environments, and reusable behaviors. Most robot configurations are simulation-only, and hardware-only dependencies are intentionally excluded to reduce build time and avoid maintaining complex dependencies that the simulation examples do not use. This workspace now also includes the hardware-capable `so101_base_config`, whose driver dependency is vendored under `src/external_dependencies`.
+This workspace contains reference materials for using MoveIt Pro, including example robot configurations, simulated environments, and reusable behaviors. Most robot configurations are simulation-only, and hardware-only dependencies are intentionally excluded to reduce build time and avoid maintaining complex dependencies that the simulation examples do not use.
 
 ## Cloning
 
@@ -12,7 +12,7 @@ git lfs install
 git clone <repo-url>
 ```
 
-Robot descriptions and simulation assets are vendored under `src/external_dependencies`, along with `feetech_ros2_driver`, the hardware driver `so101_base_config` uses to command real SO-101 hardware; each vendored source has an `UPSTREAM.yaml` file recording its repository, commit, and pruned paths. The workspace has no Git submodules.
+Robot descriptions and simulation assets are vendored under `src/external_dependencies`; each vendored source has an `UPSTREAM.yaml` file recording its repository, commit, and pruned paths. The workspace has no Git submodules.
 
 The `moveit_pro_sam2` package contains the SAM 2.1 perception models used by ML demonstration Objectives. Its ONNX files, about 869 MB, are stored in Git LFS and check out with the rest of the workspace. To skip them, clone with `git clone --config lfs.fetchexclude='src/moveit_pro_sam2/models/**' <repo-url>`. The SAM2 Objectives need the models; to fetch them later, run `git config --unset lfs.fetchexclude; git lfs pull` and rebuild `moveit_pro_sam2`. Before updating a clone that has the old `moveit_pro_sam2` submodule checked out, run `git submodule deinit src/moveit_pro_sam2`, or the checkout aborts. `deinit` empties that directory, including ignored files such as local build output, and refuses only on tracked changes or untracked files, so first copy out any local files you need from `src/moveit_pro_sam2`. A clone that had the old submodule keeps a second copy of the models in `.git/modules/src/moveit_pro_sam2`. Before you delete that directory to reclaim the space, publish or back up any local commits and stashes in it; deleting it cannot be undone.
 
@@ -25,6 +25,8 @@ The MuJoCo configurations select their RGB camera renderer with `MOVEIT_PRO_CAME
 - `opengl`, unset or empty: MuJoCo OpenGL on each camera's normal colour topic. This is the default.
 - `nyx`: Nyx replaces MuJoCo colour on each camera's normal colour topic; MuJoCo still publishes depth and point clouds.
 - `both`: MuJoCo publishes under `<camera>/opengl/*` and Nyx under `<camera>/nyx/*`, for side-by-side comparison. Nothing publishes on `<camera>/color` in this mode.
+
+`so101_sim` is the exception: it renders its scene camera with MuJoCo OpenGL only and does not read `MOVEIT_PRO_CAMERA_RENDERER`.
 
 Use an image provisioned with the Nyx runtime. Before launching a configuration in `nyx` or `both` mode, export its scene into `$USER_WS/.nyx_scenes/<config>`; re-export after any scene or asset change. For example, lab_sim uses:
 
@@ -48,7 +50,6 @@ This directory is gitignored. The configuration's `runtime.launch.xml` starts Ny
 - `lunar_sim`
 - `market_sim`
 - `rebot_bench_sim`
-- `so101_base_config`
 - `so101_sim`
 - `vla_sim`
 - `moveit_pro_kinova_configs/kinova_gen3_base_config`
@@ -59,6 +60,8 @@ This directory is gitignored. The configuration's `runtime.launch.xml` starts Ny
 - `moveit_pro_ur_configs/picknik_ur_base_config`
 
 `rebot_bench_sim` is a standalone MuJoCo configuration with local, driver-free description assets, planning config, waypoints and pick/stack Objectives. It does not include motor or camera drivers; see its [README](src/rebot_bench_sim/README.md).
+
+`so101_sim` is a standalone MuJoCo bench for the stock LeRobot SO-101 arm, with local, driver-free description assets and a cube-stacking Objective; see its [README](src/so101_sim/README.md). The physical SO-101 and its Feetech driver are supported by [`moveit_pro_so-101_ws`](https://github.com/PickNikRobotics/moveit_pro_so-101_ws).
 
 `dual_arm_sim` has been retired. Use [`market_sim`](src/market_sim/README.md) for the Mobile Duo simulation. The retired configuration and its demos remain available in Git history.
 

@@ -295,9 +295,9 @@ count on it. A headless stand-in therefore has to *subscribe* to the request top
 
 ## Config inheritance (`based_on_package`)
 
-`based_on_package` in `config.yaml` merges the child over the parent (`merge()` in `moveit_studio_utils_py/system_config.py`). Dicts merge key-by-key, recursively. A list of scalars is replaced wholesale. A list of single-key dicts — which is how `urdf_params` and every other MoveIt Pro list-of-options field is shaped — merges **by key**: an override entry like `- hardware_interface: "mock"` finds the parent's entry with that same key and replaces only its value, leaving every other `urdf_params` entry (`usb_port`, `calibration_file`, ...) inherited untouched. You do not need to repeat the whole list to override one xacro arg.
+`based_on_package` in `config.yaml` merges the child over the parent (`merge()` in `moveit_studio_utils_py/system_config.py`). Dicts merge key-by-key, recursively. A list of scalars is replaced wholesale. A list of single-key dicts — which is how `urdf_params` and every other MoveIt Pro list-of-options field is shaped — merges **by key**: an override entry like `- hardware_interface: "mock"` finds the parent's entry with that same key and replaces only its value, leaving every other `urdf_params` entry inherited untouched. You do not need to repeat the whole list to override one xacro arg.
 
-`so101_sim` over `so101_base_config` relies on this: it inherits the base description untouched and overrides a single xacro arg. `rebot_bench_sim` is standalone: its MuJoCo wrapper includes local driver-free geometry and uses its own SRDF, controllers and Objectives. The other overlays that touch the description (`mock_sim`, `lab_sim`, `hangar_sim`, `kitchen_sim`, ...) redeclare `hardware.robot_description` wholesale with its own URDF/SRDF — the heavier-weight form, used when the child's description differs structurally rather than by one hardware toggle. `behavior_hub_catalog` (over `lab_sim`) declares no `hardware:` block at all and inherits the description untouched. `src/so101_sim/test/test_config_inheritance.py` shows how to assert the merged result through the real loader (`load_system_config`).
+`rebot_bench_sim` and `so101_sim` are standalone: each MuJoCo description uses local driver-free geometry and its own SRDF, controllers and Objectives. The other overlays that touch the description (`mock_sim`, `lab_sim`, `hangar_sim`, `kitchen_sim`, ...) redeclare `hardware.robot_description` wholesale with its own URDF/SRDF — the heavier-weight form, used when the child's description differs structurally rather than by one hardware toggle. `behavior_hub_catalog` (over `lab_sim`) declares no `hardware:` block at all and inherits the description untouched. `src/moveit_pro_kinova_configs/space_satellite_sim/test/test_robot_description.py` shows how to assert the merged result through the real loader (`load_system_config`).
 
 The **last** `objective_library_paths` entry is where the UI saves new Objectives, and the agent resolves it in the user workspace's `src/` at launch: if it names a package that is not there (say a child appends `moveit_pro_objectives`' `objectives/mujoco`), the runtime exits with `Could not find source directory for a ROS package named <pkg>`. A child that adds libraries ends with one of its own.
 
@@ -502,8 +502,7 @@ interface restarts the trajectory on every message, so an action goal from a
 plan is accepted and then never converges — or aborts on a path tolerance the
 still-moving robot violated. Such a publisher has to yield: gate it on a
 heartbeat the driving Objective ticks, and on the controller's
-`follow_joint_trajectory/_action/status`. `so101_base_config`'s
-`script/so101_arm_bridge.py` does both.
+`follow_joint_trajectory/_action/status`.
 
 ## The objective_server heartbeat does not mean the controllers are up
 
