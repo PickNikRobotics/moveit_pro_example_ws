@@ -15,7 +15,7 @@
 # limitations under the License.
 
 from launch import LaunchDescription
-from moveit_studio_utils_py.launch_common import NodeWithAnsiLogging
+from moveit_pro_utils_py.launch_common import NodeWithAnsiLogging
 
 
 TAG_OFFSETS = (("0", "-0.2"), ("0.2", "0.2"), ("-0.2", "0.2"))

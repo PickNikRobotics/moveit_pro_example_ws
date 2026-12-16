@@ -11,11 +11,11 @@
 #include <Eigen/Geometry>
 #include <geometry_msgs/msg/pose_stamped.hpp>
 #include <lab_sim_behaviors/compute_tray_place_positions_using_apriltags.hpp>
+#include <moveit_pro/vision/cv_bridge.hpp>
+#include <moveit_pro/vision/image_utils.hpp>
 #include <moveit_pro_behavior_interface/get_required_ports.hpp>
 #include <moveit_pro_behavior_interface/metadata_fields.hpp>
-#include <moveit_studio_vision/cv_bridge.hpp>
-#include <moveit_studio_vision/image_utils.hpp>
-#include <moveit_studio_vision_msgs/msg/object_detection_array.hpp>
+#include <moveit_pro_vision_msgs/msg/object_detection_array.hpp>
 #include <opencv2/opencv.hpp>
 #include <sensor_msgs/msg/camera_info.hpp>
 #include <sensor_msgs/msg/image.hpp>
@@ -65,9 +65,9 @@ ComputeTrayPlacePositionsUsingAprilTags::ComputeTrayPlacePositionsUsingAprilTags
 BT::PortsList ComputeTrayPlacePositionsUsingAprilTags::providedPorts()
 {
   return {
-    BT::InputPort<moveit_studio_vision_msgs::msg::ObjectDetectionArray>(kPortIDDetections, "{detections}",
-                                                                        "Array of AprilTag detections from "
-                                                                        "DetectAprilTags. Must include the tray tag."),
+    BT::InputPort<moveit_pro_vision_msgs::msg::ObjectDetectionArray>(kPortIDDetections, "{detections}",
+                                                                     "Array of AprilTag detections from "
+                                                                     "DetectAprilTags. Must include the tray tag."),
     BT::InputPort<sensor_msgs::msg::CameraInfo>(kPortIDCameraInfo, "{camera_info}",
                                                 "Camera intrinsics used to project 3D positions to pixel coordinates "
                                                 "for visualization."),
@@ -101,7 +101,7 @@ BT::KeyValueVector ComputeTrayPlacePositionsUsingAprilTags::metadata()
 BT::NodeStatus ComputeTrayPlacePositionsUsingAprilTags::tick()
 {
   const auto ports = moveit_pro::behaviors::getRequiredInputs(
-      getInput<moveit_studio_vision_msgs::msg::ObjectDetectionArray>(kPortIDDetections),
+      getInput<moveit_pro_vision_msgs::msg::ObjectDetectionArray>(kPortIDDetections),
       getInput<sensor_msgs::msg::CameraInfo>(kPortIDCameraInfo));
 
   if (!ports.has_value())
@@ -249,7 +249,7 @@ BT::NodeStatus ComputeTrayPlacePositionsUsingAprilTags::tick()
 
         const std::string label = fmt::format("P{}", i);
         const cv::Rect bbox(u - pixel_radius, v - pixel_radius, pixel_radius * 2, pixel_radius * 2);
-        moveit_studio::vision::overlayText(label, bbox, green, cv_image);
+        moveit_pro::vision::overlayText(label, bbox, green, cv_image);
       }
 
       sensor_msgs::msg::Image annotated_image;

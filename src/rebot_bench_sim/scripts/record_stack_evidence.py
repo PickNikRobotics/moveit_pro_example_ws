@@ -43,7 +43,7 @@ import numpy as np
 import rclpy
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from cv_bridge import CvBridge
-from moveit_studio_internal_msgs.msg import MujocoQpos, MujocoQposSchema
+from moveit_pro_internal_msgs.msg import MujocoQpos, MujocoQposSchema
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import (

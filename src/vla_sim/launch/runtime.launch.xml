@@ -6,7 +6,7 @@
   />
   <arg name="http_timeout" default="$(env MOVEIT_INFERENCE_HTTP_TIMEOUT 9.0)" />
   <include
-    file="$(find-pkg-share moveit_studio_agent)/launch/runtime_services.launch.xml"
+    file="$(find-pkg-share moveit_pro_agent)/launch/runtime_services.launch.xml"
   />
   <!-- Bridges ExecutePolicy's /get_action_chunk service to the inference server over
        HTTP. Lightweight (no ML dependencies), so it always runs with the config; when

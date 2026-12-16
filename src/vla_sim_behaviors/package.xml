@@ -21,7 +21,7 @@
   <depend>fmt</depend>
   <depend>geometry_msgs</depend>
   <depend>moveit_pro_behavior_interface</depend>
-  <depend>moveit_studio_internal_msgs</depend>
+  <depend>moveit_pro_internal_msgs</depend>
   <depend>nlohmann-json-dev</depend>
   <depend>pluginlib</depend>
   <depend>rclcpp_action</depend>

@@ -27,7 +27,7 @@ namespace lab_sim_behaviors
  *
  * | Data Port Name          | Port Type | Object Type                                         |
  * | ----------------------- | --------- | --------------------------------------------------- |
- * | detections              | input     | moveit_studio_vision_msgs::msg::ObjectDetectionArray |
+ * | detections              | input     | moveit_pro_vision_msgs::msg::ObjectDetectionArray |
  * | camera_info             | input     | sensor_msgs::msg::CameraInfo                        |
  * | input_image             | input     | sensor_msgs::msg::Image (optional)                  |
  * | tray_apriltag_id        | input     | int                                                 |

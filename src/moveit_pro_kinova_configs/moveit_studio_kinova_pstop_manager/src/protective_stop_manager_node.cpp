@@ -34,7 +34,7 @@ ProtectiveStopManager::ProtectiveStopManager(const rclcpp::NodeOptions& options)
         rclcpp::ServicesQoS(), reentrant_callback_group_))
   , switch_controller_client_(
         create_client<SwitchController>(kSwitchControllerService, rclcpp::ServicesQoS(), reentrant_callback_group_))
-  , fault_status_publisher_(create_publisher<moveit_studio_agent_msgs::msg::FaultStatus>(kFaultStatusTopic, 1))
+  , fault_status_publisher_(create_publisher<moveit_pro_agent_msgs::msg::FaultStatus>(kFaultStatusTopic, 1))
   , fault_status_timer_(create_wall_timer(kFaultStatusPeriod, [this] { this->publishFaultStatus(); }))
   , in_fault_(false)
   , last_fault_status_update_(0, 0, this->now().get_clock_type())
@@ -181,13 +181,13 @@ bool ProtectiveStopManager::indicateUnavailableService(rclcpp::ClientBase::Share
 
 void ProtectiveStopManager::publishFaultStatus()
 {
-  auto msg = moveit_studio_agent_msgs::msg::FaultStatus();
-  msg.status = in_fault_ ? moveit_studio_agent_msgs::msg::FaultStatus::RECOVERABLE_FAULT :
-                           moveit_studio_agent_msgs::msg::FaultStatus::NORMAL;
+  auto msg = moveit_pro_agent_msgs::msg::FaultStatus();
+  msg.status = in_fault_ ? moveit_pro_agent_msgs::msg::FaultStatus::RECOVERABLE_FAULT :
+                           moveit_pro_agent_msgs::msg::FaultStatus::NORMAL;
 
   msg.status = ((this->now() - last_fault_status_update_).seconds() < kWatchdogPeriodSec) ?
                    msg.status :
-                   moveit_studio_agent_msgs::msg::FaultStatus::NONRECOVERABLE_FAULT;
+                   moveit_pro_agent_msgs::msg::FaultStatus::NONRECOVERABLE_FAULT;
 
   fault_status_publisher_->publish(msg);
 }

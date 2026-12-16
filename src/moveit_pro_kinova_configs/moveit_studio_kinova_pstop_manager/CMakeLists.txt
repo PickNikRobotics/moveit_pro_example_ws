@@ -12,7 +12,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_ros REQUIRED)
 find_package(controller_manager_msgs REQUIRED)
-find_package(moveit_studio_agent_msgs)
+find_package(moveit_pro_agent_msgs)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
@@ -21,7 +21,7 @@ find_package(example_interfaces REQUIRED)
 
 set(THIS_PACKAGE_INCLUDE_DEPENDS
   controller_manager_msgs
-  moveit_studio_agent_msgs
+  moveit_pro_agent_msgs
   pluginlib
   rclcpp
   rclcpp_components

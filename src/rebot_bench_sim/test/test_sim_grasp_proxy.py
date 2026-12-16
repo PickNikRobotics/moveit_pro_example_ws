@@ -37,7 +37,7 @@ import pytest
 import rclpy
 from ament_index_python.packages import get_package_prefix
 from control_msgs.msg import JointTrajectoryControllerState
-from moveit_studio_internal_msgs.msg import MujocoQpos
+from moveit_pro_internal_msgs.msg import MujocoQpos
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.qos import (
     DurabilityPolicy,

@@ -286,16 +286,16 @@ It is a simulator artefact, absent on hardware; do not tune it away.
 
 Objectives that prompt the user (`GetPoseFromUser`, `WaitForUserPathApproval`) do not use the
 same-named services — those exist but are vestigial. moveit_pro's `UIRequestResponseClient` speaks
-JSON (`moveit_studio_agent_msgs/msg/Json`) over
+JSON (`moveit_pro_agent_msgs/msg/Json`) over
 `/moveit_pro_ui/<interaction>/{request,response,cancel}`; the request topic is latched
 (transient_local, depth 1) and the behavior's "is a UI connected?" test is literally the subscriber
 count on it. A headless stand-in therefore has to *subscribe* to the request topic, then answer with
 `{"request_id": ..., "response": {...}}`. Run the Objective itself with a
-`moveit_studio_sdk_msgs/action/DoObjectiveSequence` goal on `/do_objective`.
+`moveit_pro_sdk_msgs/action/DoObjectiveSequence` goal on `/do_objective`.
 
 ## Config inheritance (`based_on_package`)
 
-`based_on_package` in `config.yaml` merges the child over the parent (`merge()` in `moveit_studio_utils_py/system_config.py`). Dicts merge key-by-key, recursively. A list of scalars is replaced wholesale. A list of single-key dicts — which is how `urdf_params` and every other MoveIt Pro list-of-options field is shaped — merges **by key**: an override entry like `- hardware_interface: "mock"` finds the parent's entry with that same key and replaces only its value, leaving every other `urdf_params` entry inherited untouched. You do not need to repeat the whole list to override one xacro arg.
+`based_on_package` in `config.yaml` merges the child over the parent (`merge()` in `moveit_pro_utils_py/system_config.py`). Dicts merge key-by-key, recursively. A list of scalars is replaced wholesale. A list of single-key dicts — which is how `urdf_params` and every other MoveIt Pro list-of-options field is shaped — merges **by key**: an override entry like `- hardware_interface: "mock"` finds the parent's entry with that same key and replaces only its value, leaving every other `urdf_params` entry inherited untouched. You do not need to repeat the whole list to override one xacro arg.
 
 `rebot_bench_sim` and `so101_sim` are standalone: each MuJoCo description uses local driver-free geometry and its own SRDF, controllers and Objectives. The other overlays that touch the description (`mock_sim`, `lab_sim`, `hangar_sim`, `kitchen_sim`, ...) redeclare `hardware.robot_description` wholesale with its own URDF/SRDF — the heavier-weight form, used when the child's description differs structurally rather than by one hardware toggle. `behavior_hub_catalog` (over `lab_sim`) declares no `hardware:` block at all and inherits the description untouched. `src/moveit_pro_kinova_configs/space_satellite_sim/test/test_robot_description.py` shows how to assert the merged result through the real loader (`load_system_config`).
 
@@ -421,7 +421,7 @@ USER_WS="$(docker run --rm --entrypoint sh moveit-pro-base:<tag> -c 'echo $USER_
 docker run --rm -v "$PWD:$USER_WS" -w "$USER_WS" \
   --entrypoint bash moveit-pro-base:<tag> -lc '
     source /opt/ros/jazzy/setup.bash
-    source /opt/overlay_ws/install/setup.bash   # moveit_studio_utils_py and friends
+    source /opt/overlay_ws/install/setup.bash   # moveit_pro_utils_py and friends
     colcon build --packages-up-to <pkg1> <pkg2>
     source install/setup.bash
     colcon test --packages-select <pkg1> <pkg2>
@@ -435,7 +435,7 @@ Two non-obvious parts:
   `Failed to create user moveit-pro-user` when that collides with an existing
   one - override the entrypoint (`--entrypoint bash`) rather than debug it for
   a one-off build/test.
-- `/opt/ros/jazzy/setup.bash` alone is not enough: `moveit_studio_utils_py`
+- `/opt/ros/jazzy/setup.bash` alone is not enough: `moveit_pro_utils_py`
   (used by `system_config.load_system_config`, see *Config inheritance* above)
   and other proprietary packages live in the separate overlay workspace at
   `/opt/overlay_ws/install/setup.bash`. Skipping it fails imports with

@@ -37,12 +37,8 @@ import yaml
 from geometry_msgs.msg import Pose
 from moveit_core_msgs.msg import CollisionObject
 from shape_msgs.msg import SolidPrimitive
-from moveit_pro_base import (
-    collision_detection,
-    planning_scene,
-    robot_model,
-    robot_state,
-)
+from moveit_pro import PlanningScene, RobotModel, RobotState
+from moveit_pro import collision as collision_detection
 
 PACKAGE = Path(__file__).resolve().parents[1]
 
@@ -61,13 +57,13 @@ def expanded_urdf(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def model(expanded_urdf):
-    return robot_model.RobotModel(
+    return RobotModel(
         str(expanded_urdf), str(PACKAGE / "config/moveit/mobile_fr3_duo.srdf")
     )
 
 
 def state_at(model, pose):
-    state = robot_state.RobotState(model)
+    state = RobotState(model)
     state.set_to_default_values("manipulator", "ready")
     if pose != "ready":
         waypoint = next(
@@ -101,14 +97,14 @@ def collision(scene, state, group="", padded=False):
 def test_fixed_sensor_does_not_invalidate_whole_robot_or_base(
     model, pose, group, padding
 ):
-    scene = planning_scene.PlanningScene(model)
+    scene = PlanningScene(model)
     scene.set_link_padding(padding)
     result = collision(scene, state_at(model, pose), group, padding > 0)
     assert not result.collision, result.contacts
 
 
 def test_sensor_acm_excludes_only_the_two_fixed_attachment_pairs(model, expanded_urdf):
-    scene = planning_scene.PlanningScene(model)
+    scene = PlanningScene(model)
     acm = scene.allowed_collision_matrix
     allowed = {
         frozenset(("franka_spine", "livox_mid360_mount")),
@@ -172,8 +168,8 @@ def test_fixed_attachment_exclusions_reach_fcl(
         contact_urdf = tmp_path / "with_plate_contact_witness.urdf"
         robot.write(contact_urdf)
 
-    attached = robot_model.RobotModel(str(contact_urdf), str(source_srdf))
-    scene = planning_scene.PlanningScene(attached)
+    attached = RobotModel(str(contact_urdf), str(source_srdf))
+    scene = PlanningScene(attached)
     scene.set_link_padding(padding)
     assert not collision(
         scene, state_at(attached, "stow"), padded=padding > 0
@@ -191,8 +187,8 @@ def test_fixed_attachment_exclusions_reach_fcl(
     root.remove(entries[0])
     srdf = tmp_path / "without_attachment.srdf"
     semantic.write(srdf)
-    without_attachment = robot_model.RobotModel(str(contact_urdf), str(srdf))
-    scene = planning_scene.PlanningScene(without_attachment)
+    without_attachment = RobotModel(str(contact_urdf), str(srdf))
+    scene = PlanningScene(without_attachment)
     scene.set_link_padding(padding)
     result = collision(scene, state_at(without_attachment, "stow"), padded=padding > 0)
     assert result.collision
@@ -202,7 +198,7 @@ def test_fixed_attachment_exclusions_reach_fcl(
 
 
 def test_sensor_collision_with_world_is_not_masked(model):
-    scene = planning_scene.PlanningScene(model)
+    scene = PlanningScene(model)
     state = state_at(model, "stow")
     assert scene.is_state_valid(state, "mobile_base", False)
     obstacle = CollisionObject()

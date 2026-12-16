@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <launch>
   <include
-    file="$(find-pkg-share moveit_studio_agent)/launch/runtime_services.launch.xml"
+    file="$(find-pkg-share moveit_pro_agent)/launch/runtime_services.launch.xml"
   />
   <!-- One Nyx node per color camera, using the same wall clock as ros_global_params. -->
   <let name="camera_renderer" value="$(env MOVEIT_PRO_CAMERA_RENDERER '')" />

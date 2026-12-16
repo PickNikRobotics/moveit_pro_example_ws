@@ -49,8 +49,8 @@ from launch.conditions import IfCondition, LaunchConfigurationEquals
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.descriptions import ParameterFile
-from moveit_studio_utils_py.launch_common import NodeWithAnsiLogging
-from moveit_studio_utils_py.system_config import SystemConfigParser
+from moveit_pro_utils_py.launch_common import NodeWithAnsiLogging
+from moveit_pro_utils_py.system_config import SystemConfigParser
 from nav2_common.launch import RewrittenYaml
 
 

@@ -16,7 +16,7 @@
   <depend>kortex_description</depend>
 
   <exec_depend>moveit_occupancy_map</exec_depend>
-  <exec_depend>moveit_studio_agent</exec_depend>
+  <exec_depend>moveit_pro_agent</exec_depend>
   <exec_depend>moveit_pro_behavior</exec_depend>
   <exec_depend>picknik_accessories</exec_depend>
   <exec_depend>realsense2_description</exec_depend>
@@ -33,7 +33,7 @@
   <test_depend>ros2bag</test_depend>
   <test_depend>rosbag2_storage_default_plugins</test_depend>
   <test_depend>ament_cmake_pytest</test_depend>
-  <test_depend>moveit_studio_utils_py</test_depend>
+  <test_depend>moveit_pro_utils_py</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

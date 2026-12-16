@@ -15,7 +15,7 @@
   <buildtool_depend>ros_environment</buildtool_depend>
 
   <depend>controller_manager_msgs</depend>
-  <depend>moveit_studio_agent_msgs</depend>
+  <depend>moveit_pro_agent_msgs</depend>
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
   <depend>rclcpp_components</depend>

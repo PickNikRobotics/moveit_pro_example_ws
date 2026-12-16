@@ -63,7 +63,7 @@ from launch.substitutions import (
     PythonExpression,
 )
 from launch_ros.parameter_descriptions import ParameterValue
-from moveit_studio_utils_py.launch_common import NodeWithAnsiLogging as Node
+from moveit_pro_utils_py.launch_common import NodeWithAnsiLogging as Node
 from nav2_common.launch import RewrittenYaml
 import yaml
 

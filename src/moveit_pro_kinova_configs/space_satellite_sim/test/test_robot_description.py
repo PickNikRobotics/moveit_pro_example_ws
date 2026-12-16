@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 import yaml
 from ament_index_python.packages import get_package_share_directory
-from moveit_studio_utils_py.create_urdf import create_xml_from_xacro
-from moveit_studio_utils_py.system_config import load_system_config
+from moveit_pro_utils_py.create_urdf import create_xml_from_xacro
+from moveit_pro_utils_py.system_config import load_system_config
 
 
 def _robot_description(tmp_path) -> ET.Element:

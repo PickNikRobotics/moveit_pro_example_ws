@@ -51,7 +51,7 @@ from moveit_core_msgs.msg import (
     PlanningSceneComponents,
 )
 from moveit_core_msgs.srv import GetPlanningScene
-from moveit_studio_sdk_msgs.action import DoObjectiveSequence
+from moveit_pro_sdk_msgs.action import DoObjectiveSequence
 from moveit_pro_test_utils.objective_test_fixture import (
     DEFAULT_OBJECTIVE_WAIT_S,
     EndStateSpec,

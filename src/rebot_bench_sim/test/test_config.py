@@ -36,8 +36,8 @@ import xml.etree.ElementTree as ET
 from ament_index_python.packages import get_package_share_directory
 from catkin_pkg.package import parse_package
 from launch_ros.actions import Node
-from moveit_studio_utils_py.create_urdf import create_xml_from_xacro
-from moveit_studio_utils_py.system_config import load_system_config
+from moveit_pro_utils_py.create_urdf import create_xml_from_xacro
+from moveit_pro_utils_py.system_config import load_system_config
 import pytest
 import yaml
 

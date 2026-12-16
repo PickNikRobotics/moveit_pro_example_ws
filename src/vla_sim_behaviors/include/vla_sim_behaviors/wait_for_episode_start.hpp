@@ -35,12 +35,12 @@
 
 #include <moveit_pro_behavior_interface/async_behavior_base.hpp>
 #include <moveit_pro_behavior_interface/service_client_interface.hpp>
-#include <moveit_studio_internal_msgs/srv/get_active_recording.hpp>
+#include <moveit_pro_internal_msgs/srv/get_active_recording.hpp>
 #include <tl_expected/expected.hpp>
 
 namespace vla_sim_behaviors
 {
-using GetActiveRecordingSrv = moveit_studio_internal_msgs::srv::GetActiveRecording;
+using GetActiveRecordingSrv = moveit_pro_internal_msgs::srv::GetActiveRecording;
 
 /**
  * @brief Blocks until the active Trainer recording session has opened an episode.

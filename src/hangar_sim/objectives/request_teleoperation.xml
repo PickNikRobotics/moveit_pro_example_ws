@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <root BTCPP_format="4" main_tree_to_execute="Request Teleoperation">
-  <!--The integer value used here for teleoperation mode comes from the moveit_studio_sdk_msgs/TeleoperationMode ROS message.-->
+  <!--The integer value used here for teleoperation mode comes from the moveit_pro_sdk_msgs/TeleoperationMode ROS message.-->
   <BehaviorTree
     ID="Request Teleoperation"
     _description="Handles the different variations of teleoperation from the web UI, with the option of interactive user prompts and choosing the initial mode. Should be used as a subtree with port remapping as part of an another Objective."
@@ -324,7 +324,7 @@
       <input_port
         name="collision_check_params"
         default="[{override_scene_link_padding: true, link_padding: 0.0}]"
-        type="moveit_studio_msgs::msg::CollisionCheckParams"
+        type="moveit_pro_msgs::msg::CollisionCheckParams"
       >
         Collision-check parameters for planned motions. Pose and joint jogging
         use only the padding fields. The default sets the link padding to 0 m,
@@ -334,7 +334,7 @@
       <input_port
         name="sampling_params"
         default=""
-        type="moveit_studio_msgs::msg::ProRRTSamplingParams"
+        type="moveit_pro_msgs::msg::ProRRTSamplingParams"
       >
         Planner step sizes. Empty uses the defaults. configuration_space_step is
         the joint-space step of the search. workspace_step is how far, in

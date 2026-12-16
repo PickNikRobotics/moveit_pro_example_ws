@@ -6,8 +6,8 @@ find_package(example_interfaces REQUIRED)
 moveit_pro_package()
 
 set(THIS_PACKAGE_INCLUDE_DEPENDS path_ik moveit_pro_behavior
-  moveit_pro_behavior_interface pluginlib moveit_studio_vision
-  moveit_studio_vision_msgs PCL pcl_conversions pcl_ros example_interfaces)
+  moveit_pro_behavior_interface pluginlib moveit_pro_vision
+  moveit_pro_vision_msgs PCL pcl_conversions pcl_ros example_interfaces)
 foreach(package IN ITEMS ${THIS_PACKAGE_INCLUDE_DEPENDS})
   find_package(${package} REQUIRED)
 endforeach()

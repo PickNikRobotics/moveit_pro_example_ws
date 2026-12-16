@@ -12,7 +12,7 @@
 #include <controller_manager_msgs/srv/switch_controller.hpp>
 #include <example_interfaces/msg/bool.hpp>
 #include <example_interfaces/srv/trigger.hpp>
-#include <moveit_studio_agent_msgs/msg/fault_status.hpp>
+#include <moveit_pro_agent_msgs/msg/fault_status.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <std_msgs/msg/bool.hpp>
 #include <std_srvs/srv/trigger.hpp>
@@ -72,7 +72,7 @@ private:
   rclcpp::Client<SwitchController>::SharedPtr switch_controller_client_;
 
   // generic moveit studio fault publisher
-  rclcpp::Publisher<moveit_studio_agent_msgs::msg::FaultStatus>::SharedPtr fault_status_publisher_;
+  rclcpp::Publisher<moveit_pro_agent_msgs::msg::FaultStatus>::SharedPtr fault_status_publisher_;
   rclcpp::TimerBase::SharedPtr fault_status_timer_;
   std::atomic<bool> in_fault_;
 

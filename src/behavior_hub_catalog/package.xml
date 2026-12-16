@@ -15,7 +15,7 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
 
   <exec_depend>lab_sim</exec_depend>
-  <exec_depend>moveit_studio_agent</exec_depend>
+  <exec_depend>moveit_pro_agent</exec_depend>
   <exec_depend>moveit_pro_behavior</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>

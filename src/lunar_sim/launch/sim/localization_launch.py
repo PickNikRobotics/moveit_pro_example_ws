@@ -38,7 +38,7 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import LoadComposableNodes
 from launch_ros.descriptions import ComposableNode, ParameterFile
 from nav2_common.launch import RewrittenYaml
-from moveit_studio_utils_py.launch_common import NodeWithAnsiLogging
+from moveit_pro_utils_py.launch_common import NodeWithAnsiLogging
 
 from launch_ros.utilities import to_parameters_list
 

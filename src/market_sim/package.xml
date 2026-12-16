@@ -26,8 +26,8 @@
   <exec_depend>moveit_pro_behavior</exec_depend>
   <exec_depend>moveit_pro_controllers_msgs</exec_depend>
   <exec_depend>moveit_pro_objectives</exec_depend>
-  <exec_depend>moveit_studio_agent</exec_depend>
-  <exec_depend>moveit_studio_utils_py</exec_depend>
+  <exec_depend>moveit_pro_agent</exec_depend>
+  <exec_depend>moveit_pro_utils_py</exec_depend>
   <depend>nav2_bt_navigator</depend>
   <!-- One entry per node the persist launch file starts, plus every plugin the params name.
        Not nav2_bringup: it is unused here and pulls a Gazebo stack into the user image. -->
@@ -68,9 +68,9 @@
   <test_depend>behaviortree_cpp_picknik</test_depend>
   <test_depend>controller_manager_msgs</test_depend>
   <test_depend>moveit_core_msgs</test_depend>
-  <test_depend>moveit_pro_base_py</test_depend>
   <test_depend>moveit_pro_behavior_interface</test_depend>
-  <test_depend>moveit_studio_internal_msgs</test_depend>
+  <test_depend>moveit_pro_internal_msgs</test_depend>
+  <test_depend>moveit_pro_py</test_depend>
   <test_depend>rclcpp</test_depend>
   <test_depend>pluginlib</test_depend>
   <test_depend>ament_lint_auto</test_depend>

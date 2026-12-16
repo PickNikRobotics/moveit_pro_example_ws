@@ -23,7 +23,7 @@
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>moveit_studio_kinova_pstop_manager</exec_depend>
-  <exec_depend>moveit_studio_utils_py</exec_depend>
+  <exec_depend>moveit_pro_utils_py</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>picknik_mujoco_ros</exec_depend>
   <exec_depend>picknik_accessories</exec_depend>
@@ -40,7 +40,7 @@
   <test_depend>joint_trajectory_admittance_controller</test_depend>
   <test_depend>path_ik</test_depend>
   <test_depend>ament_index_python</test_depend>
-  <test_depend>moveit_studio_utils_py</test_depend>
+  <test_depend>moveit_pro_utils_py</test_depend>
   <test_depend>python3-numpy</test_depend>
   <test_depend>python3-yaml</test_depend>
 

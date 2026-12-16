@@ -8,7 +8,7 @@
 
 #include <moveit_pro_behavior_interface/async_behavior_base.hpp>
 #include <moveit_pro_ml/sam2_segment.hpp>
-#include <moveit_studio_vision_msgs/msg/mask2_d.hpp>
+#include <moveit_pro_vision_msgs/msg/mask2_d.hpp>
 #include <sensor_msgs/msg/image.hpp>
 #include <tl/expected.hpp>
 

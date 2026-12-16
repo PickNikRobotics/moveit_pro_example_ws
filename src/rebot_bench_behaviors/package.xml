@@ -19,7 +19,7 @@
   <depend>sensor_msgs</depend>
   <depend>moveit_core_msgs</depend>
   <depend>geometry_msgs</depend>
-  <depend>moveit_studio_vision_msgs</depend>
+  <depend>moveit_pro_vision_msgs</depend>
   <depend>libopencv-dev</depend>
   <depend>ament_index_cpp</depend>
   <depend>yaml-cpp</depend>

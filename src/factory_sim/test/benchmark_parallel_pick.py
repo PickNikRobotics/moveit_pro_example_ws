@@ -35,9 +35,9 @@ import re
 import statistics
 import time
 
-from moveit_studio_agent_msgs.msg import Log
+from moveit_pro_agent_msgs.msg import Log
 
-from moveit_studio_sdk_msgs.action import DoObjectiveSequence
+from moveit_pro_sdk_msgs.action import DoObjectiveSequence
 
 import rclpy
 from rclpy.action import ActionClient

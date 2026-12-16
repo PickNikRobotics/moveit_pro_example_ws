@@ -7,7 +7,7 @@
 # which lab_sim's loader set omits (see picknik.ai#3086).
 #
 # The backend unions `behavior_loader_plugins` across the whole `based_on_package`
-# chain (moveit_studio_utils_py system_config.get_behavior_loader_plugins), so this
+# chain (moveit_pro_utils_py system_config.get_behavior_loader_plugins), so this
 # config only needs to ADD the missing loader — lab_sim's loaders, objectives, robot,
 # and everything else are inherited automatically and stay in sync with no edits here.
 #

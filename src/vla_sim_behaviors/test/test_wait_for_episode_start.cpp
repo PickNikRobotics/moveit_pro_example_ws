@@ -37,7 +37,7 @@
 
 #include <behaviortree_cpp/basic_types.h>
 #include <moveit_pro_behavior_interface/behavior_context.hpp>
-#include <moveit_studio_internal_msgs/srv/get_active_recording.hpp>
+#include <moveit_pro_internal_msgs/srv/get_active_recording.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 #include <vla_sim_behaviors/wait_for_episode_start.hpp>
@@ -45,7 +45,7 @@
 namespace
 {
 using vla_sim_behaviors::WaitForEpisodeStart;
-using GetActiveRecording = moveit_studio_internal_msgs::srv::GetActiveRecording;
+using GetActiveRecording = moveit_pro_internal_msgs::srv::GetActiveRecording;
 
 constexpr auto kServiceName = "/test_active_recording";
 
