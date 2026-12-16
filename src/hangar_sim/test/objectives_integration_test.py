@@ -104,6 +104,10 @@ skip_objectives = {
     # image does not ship (GetMasks2DFromExemplar fails to resolve the encoder
     # model path). Same ML-inference class as the skips above.
     "Calibrate SAM3 Mask Areas",
+    "Mark SAM3 Navigation Obstacles",  # Requires the SAM3 bundle absent from CI.
+    "SAM3 Navigation Demo",  # Requires the SAM3 bundle and operator goal/path approval.
+    "Set Up SAM3 Navigation Demo",  # Operator-controlled demo fixture, verified manually.
+    "Remove SAM3 Demo Obstacle",  # Operator-controlled demo fixture, verified manually.
     "Segment Image from Point",
     "Segment Image from Text Prompt",
     "Segment Point Cloud from Clicked Point",

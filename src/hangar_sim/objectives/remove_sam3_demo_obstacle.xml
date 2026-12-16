@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root BTCPP_format="4" main_tree_to_execute="Remove SAM3 Demo Obstacle">
+  <BehaviorTree
+    ID="Remove SAM3 Demo Obstacle"
+    _description="Park the dedicated low obstacle outside the hangar. Does not clear its costmap mark; rescan the former location with Mark SAM3 Navigation Obstacles afterward."
+    _favorite="false"
+  >
+    <SubTree
+      ID="Set Up SAM3 Navigation Demo"
+      _collapsed="true"
+      obstacle_position="-30;-10;0.05"
+    />
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Remove SAM3 Demo Obstacle">
+      <MetadataFields>
+        <Metadata runnable="true" />
+        <Metadata subcategory="Simulation - MuJoCo" />
+      </MetadataFields>
+    </SubTree>
+  </TreeNodesModel>
+</root>

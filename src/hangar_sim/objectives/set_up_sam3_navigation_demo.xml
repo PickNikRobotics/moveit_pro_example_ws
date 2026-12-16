@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root BTCPP_format="4" main_tree_to_execute="Set Up SAM3 Navigation Demo">
+  <BehaviorTree
+    ID="Set Up SAM3 Navigation Demo"
+    _description="With the robot stopped, place the dedicated low orange obstacle on clear floor away from the existing boxes. Does not move the robot or run perception."
+    _favorite="false"
+  >
+    <Control ID="Sequence" name="PlaceDemoObstacle">
+      <Action
+        ID="CreatePoseStamped"
+        reference_frame="mj_world"
+        position_xyz="{obstacle_position}"
+        pose_stamped="{obstacle_pose}"
+      />
+      <SubTree ID="CreateVector" _collapsed="true" vector="{obstacle_poses}" />
+      <Action
+        ID="PushBackVector"
+        element="{obstacle_pose}"
+        input_vector="{obstacle_poses}"
+        output_vector="{obstacle_poses}"
+      />
+      <Action
+        ID="SetMujocoFreeBodyPoses"
+        body_names="sam3_demo_obstacle"
+        poses="{obstacle_poses}"
+      />
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Set Up SAM3 Navigation Demo">
+      <MetadataFields>
+        <Metadata runnable="true" />
+        <Metadata subcategory="Simulation - MuJoCo" />
+      </MetadataFields>
+      <input_port name="obstacle_position" default="-8.75;6.15;0.05">
+        Obstacle center in MuJoCo world coordinates, in meters. Keep z at 0.05
+        to rest on the floor and choose clear space away from the stopped robot.
+      </input_port>
+    </SubTree>
+  </TreeNodesModel>
+</root>

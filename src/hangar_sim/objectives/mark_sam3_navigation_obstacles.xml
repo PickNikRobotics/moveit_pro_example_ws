@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root BTCPP_format="4" main_tree_to_execute="Mark SAM3 Navigation Obstacles">
+  <BehaviorTree
+    ID="Mark SAM3 Navigation Obstacles"
+    _description="While stationary, segment a text-prompted object with the wrist camera and mark it in the Nav2 costmaps. Run again after removal to supply fresh depth clearing observations."
+    _favorite="false"
+  >
+    <Control ID="Sequence" name="MarkNavigationObstacles">
+      <Control ID="Sequence" name="CaptureScene">
+        <Action
+          ID="GetSyncedImageAndPointCloud"
+          point_cloud_topic_name="/wrist_camera/points"
+          rgb_image_topic_name="/wrist_camera/color"
+          rgb_camera_info_topic_name="/wrist_camera/camera_info"
+          point_cloud="{camera_cloud}"
+          rgb_image="{image}"
+          rgb_camera_info="{camera_info}"
+        />
+        <Action
+          ID="TransformPointCloudFrame"
+          input_cloud="{camera_cloud}"
+          target_frame="wrist_camera_optical_frame"
+          output_cloud="{scene_cloud}"
+        />
+      </Control>
+      <Control ID="Sequence" name="SegmentObstacles">
+        <Action
+          ID="GetMasks2DFromExemplar"
+          model_package="moveit_pro_sam3"
+          model_bundle_manifest="models/model.yaml"
+          target_image="{image}"
+          text_prompt="{text_prompt}"
+          confidence_threshold="{confidence_threshold}"
+          masks2d="{masks2d}"
+          mask_count="{mask_count}"
+        />
+        <Action
+          ID="PublishMask2D"
+          image="{image}"
+          masks="{masks2d}"
+          masks_visualization_topic="/sam3/detected_masks"
+          opacity="0.45"
+          bounding_box_detection_class="SAM3 box"
+        />
+        <Action
+          ID="GetMasks3DFromMasks2D"
+          point_cloud="{scene_cloud}"
+          camera_info="{camera_info}"
+          masks2d="{masks2d}"
+          masks3d="{masks3d}"
+        />
+        <SubTree
+          ID="CreateVector"
+          _collapsed="true"
+          vector="{obstacle_clouds}"
+        />
+        <!-- A zero-volume crop at the optical origin supplies an empty, correctly typed cloud. -->
+        <Action
+          ID="CreatePoseStamped"
+          reference_frame="wrist_camera_optical_frame"
+          position_xyz="0;0;0"
+          pose_stamped="{empty_region}"
+        />
+        <Action
+          ID="CropPointsInBox"
+          point_cloud="{camera_cloud}"
+          crop_box_centroid_pose="{empty_region}"
+          crop_box_size="0;0;0"
+          point_cloud_cropped="{empty_cloud}"
+        />
+        <Action
+          ID="TransformPointCloudFrame"
+          input_cloud="{empty_cloud}"
+          target_frame="wrist_camera_optical_frame"
+          output_cloud="{empty_cloud}"
+          use_latest_transform="true"
+        />
+        <Action
+          ID="PushBackVector"
+          element="{empty_cloud}"
+          input_vector="{obstacle_clouds}"
+          output_vector="{obstacle_clouds}"
+        />
+        <Decorator
+          ID="ForEach"
+          vector_in="{masks3d}"
+          out="{mask3d}"
+          index="{mask_index}"
+        >
+          <Control ID="Sequence" name="ExtractObstacle">
+            <Action
+              ID="GetPointCloudFromMask3D"
+              point_cloud="{scene_cloud}"
+              mask3d="{mask3d}"
+              point_cloud_fragment="{fragment}"
+            />
+            <Action
+              ID="PushBackVector"
+              element="{fragment}"
+              input_vector="{obstacle_clouds}"
+              output_vector="{obstacle_clouds}"
+            />
+          </Control>
+        </Decorator>
+      </Control>
+      <Control ID="Sequence" name="PublishObservations">
+        <Control ID="Sequence" name="PublishMarkedObstacles">
+          <Action
+            ID="MergePointClouds"
+            point_clouds="{obstacle_clouds}"
+            grid_resolution_meters="0.025"
+            align_point_clouds="false"
+            merged_cloud="{obstacles}"
+          />
+          <!-- The robot stays stationary during inference; merged clouds use stamp zero. -->
+          <Action
+            ID="TransformPointCloudFrame"
+            input_cloud="{obstacles}"
+            target_frame="world"
+            output_cloud="{obstacles}"
+            use_latest_transform="true"
+          />
+          <Action
+            ID="PublishPointCloud"
+            point_cloud="{obstacles}"
+            point_cloud_topic="/sam3/obstacle_points"
+          />
+        </Control>
+        <Action
+          ID="GetPointCloud"
+          topic_name="/wrist_camera/points"
+          message_timeout_sec="5.0"
+          publisher_timeout_sec="5.0"
+          message_out="{clearing_cloud}"
+        />
+        <SubTree
+          ID="CreateVector"
+          _collapsed="true"
+          vector="{clearing_clouds}"
+        />
+        <Action
+          ID="PushBackVector"
+          element="{clearing_cloud}"
+          input_vector="{clearing_clouds}"
+          output_vector="{clearing_clouds}"
+        />
+        <!-- Retained depth rays use a 5 cm voxel grid and latest TF while stationary. -->
+        <Action
+          ID="MergePointClouds"
+          point_clouds="{clearing_clouds}"
+          grid_resolution_meters="0.05"
+          align_point_clouds="false"
+          merged_cloud="{clearing_cloud}"
+        />
+        <Action
+          ID="PublishPointCloud"
+          point_cloud="{clearing_cloud}"
+          point_cloud_topic="/sam3/clearing_points"
+        />
+      </Control>
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Mark SAM3 Navigation Obstacles">
+      <MetadataFields>
+        <Metadata runnable="true" />
+        <Metadata subcategory="Application - Navigation" />
+      </MetadataFields>
+      <input_port name="text_prompt" default="a small orange box" />
+      <input_port name="confidence_threshold" default="0.25" />
+    </SubTree>
+  </TreeNodesModel>
+</root>
