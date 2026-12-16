@@ -87,6 +87,7 @@ if(BUILD_TESTING)
                         moveit_pro_test_utils::test_utils)
   ament_add_pytest_test(parallel_pick_benchmark_test
                         test/test_parallel_pick_benchmark.py)
+  ament_add_pytest_test(bracket_pile_test test/test_bracket_pile.py TIMEOUT 300)
   target_compile_features(test_bin_configuration PRIVATE cxx_std_20)
   target_compile_definitions(test_bin_configuration PRIVATE
     FACTORY_CONFIG_DIR="${CMAKE_CURRENT_SOURCE_DIR}/config"

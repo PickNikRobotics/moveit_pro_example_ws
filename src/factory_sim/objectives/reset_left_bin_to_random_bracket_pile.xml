@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<root
+  BTCPP_format="4"
+  main_tree_to_execute="Reset Left Bin to a Random Bracket Pile"
+>
+  <!--//////////-->
+  <BehaviorTree
+    ID="Reset Left Bin to a Random Bracket Pile"
+    _description="Resets the MuJoCo simulation to one of the four settled bracket piles, pile_0 to pile_3, chosen at random, and discards the captured point clouds and octomap that described the scene before the reset. The robot returns to its start pose and the tools to the tool shelf, as with Reset MuJoCo Sim, which loads pile_0."
+    _favorite="false"
+  >
+    <Control ID="Sequence">
+      <!--Two fair coin flips choose pile 0 to 3 with equal odds.-->
+      <Action ID="Script" code="pile := 0" />
+      <Decorator ID="ForceSuccess">
+        <Control ID="Sequence">
+          <Action ID="BiasedCoinFlip" success_probability="0.5" />
+          <Action ID="Script" code="pile := pile + 1" />
+        </Control>
+      </Decorator>
+      <Decorator ID="ForceSuccess">
+        <Control ID="Sequence">
+          <Action ID="BiasedCoinFlip" success_probability="0.5" />
+          <Action ID="Script" code="pile := pile + 2" />
+        </Control>
+      </Decorator>
+      <Action
+        ID="ListControllers"
+        type="command"
+        state="active"
+        controller_list="{command_controllers}"
+        service_name="/controller_manager/list_controllers"
+      />
+      <Action
+        ID="SwitchController"
+        deactivate_controllers="{command_controllers}"
+      />
+      <Control ID="Fallback">
+        <Control ID="Sequence">
+          <Action
+            ID="ResetMujocoKeyframe"
+            keyframe_name="pile_0"
+            response_timeout="10.000000"
+            wait_for_server_available_timeout="3.000000"
+            _skipIf="pile != 0"
+          />
+          <Action
+            ID="ResetMujocoKeyframe"
+            keyframe_name="pile_1"
+            response_timeout="10.000000"
+            wait_for_server_available_timeout="3.000000"
+            _skipIf="pile != 1"
+          />
+          <Action
+            ID="ResetMujocoKeyframe"
+            keyframe_name="pile_2"
+            response_timeout="10.000000"
+            wait_for_server_available_timeout="3.000000"
+            _skipIf="pile != 2"
+          />
+          <Action
+            ID="ResetMujocoKeyframe"
+            keyframe_name="pile_3"
+            response_timeout="10.000000"
+            wait_for_server_available_timeout="3.000000"
+            _skipIf="pile != 3"
+          />
+          <Action ID="ClearSnapshot" />
+          <Action
+            ID="SwitchController"
+            controller_list_action_name="/controller_manager/list_controllers"
+            activate_controllers="{command_controllers}"
+          />
+        </Control>
+        <!--The controllers come back even when the reset fails, so the robot is not left without them.-->
+        <Control ID="Sequence">
+          <Action
+            ID="SwitchController"
+            controller_list_action_name="/controller_manager/list_controllers"
+            activate_controllers="{command_controllers}"
+          />
+          <Action ID="AlwaysFailure" />
+        </Control>
+      </Control>
+    </Control>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <SubTree ID="Reset Left Bin to a Random Bracket Pile">
+      <MetadataFields>
+        <Metadata runnable="true" />
+        <Metadata subcategory="Application - Advanced Examples" />
+      </MetadataFields>
+    </SubTree>
+  </TreeNodesModel>
+</root>

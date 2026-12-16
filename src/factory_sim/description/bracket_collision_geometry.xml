@@ -6,14 +6,14 @@
   <!-- margin="0.005" -->
   <!-- solref="0.02 2.0" -->
   <!-- solimp="0.95 0.999 0.01 0.5 2" -->
-  <!-- mass="0.5" -->
+  <!-- -->
   <!-- damping="0.0001" -->
   <!-- which were experimentally checked. There may be a better way to do it. -->
 
   <!-- 5 Box collision primitives -->
   <!-- starting from the left (pointy end) -->
   <!-- top cheek -->
-  <body name="bracket" pos="-0.42 0.5 0.35" mass="0.5">
+  <body name="bracket">
     <joint type="free" damping="0.0001" />
     <geom
       type="box"
