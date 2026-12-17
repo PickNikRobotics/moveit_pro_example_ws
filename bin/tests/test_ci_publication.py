@@ -33,6 +33,40 @@ def test_pages_writers_share_a_repository_wide_lock():
     assert groups[0] == groups[1]
 
 
+@mark.parametrize("state", ["open", "closed"])
+def test_cleanup_rechecks_live_pr_state_after_queueing(state):
+    workflow = (ROOT / ".github/workflows/cleanup-pr-reports.yaml").read_text()
+    step = workflow.split("      - name: Check current PR state\n", 1)[1].split(
+        "      - name: Check out gh-pages\n", 1
+    )[0]
+    script = textwrap.dedent(step.split("          script: |\n", 1)[1])
+    harness = """
+const context = {repo: {owner: 'Example', repo: 'workspace'}, issue: {number: 894}};
+const github = {rest: {pulls: {get: async (args) => {
+  if (args.pull_number !== 894) throw Error('wrong PR');
+  return {data: {state: process.env.PR_STATE}};
+}}}};
+const core = {setOutput: (name, value) => console.log(`${name}=${value}`)};
+(async () => { SCRIPT })().catch(e => {console.error(e); process.exit(1);});
+""".replace(
+        "SCRIPT", script
+    )
+    result = subprocess.run(
+        ["node", "-e", harness],
+        capture_output=True,
+        text=True,
+        check=True,
+        env={**os.environ, "PR_STATE": state},
+    )
+    assert f"closed={str(state == 'closed').lower()}" in result.stdout
+    for name in ("Check out gh-pages", "Remove pr-<num>/ subtree"):
+        guarded = workflow.split(f"      - name: {name}\n", 1)[1].split(
+            "      - name:", 1
+        )[0]
+        assert "if: steps.current-pr.outputs.closed == 'true'" in guarded
+    assert "pull-requests: read" in workflow
+
+
 @mark.parametrize("outcome", ["success", "failure", "cancelled", "skipped"])
 def test_report_comment_links_only_published_pages(outcome):
     workflow = (ROOT / ".github/workflows/ci.yaml").read_text()
