@@ -5,6 +5,7 @@
 // Proprietary and confidential.
 
 #include <cmath>
+#include <stdexcept>
 #include <vector>
 
 #include <fmt/format.h>
@@ -262,6 +263,11 @@ BT::NodeStatus ComputeTrayPlacePositionsUsingAprilTags::tick()
     {
       getBehaviorContext()->logger->publishFailureMessage(
           name(), fmt::format("cv_bridge error during visualization: {}", e.what()));
+    }
+    catch (const std::invalid_argument& e)
+    {
+      // ROSPublisherHandle reports a visualization topic that another Behavior uses with another message type.
+      getBehaviorContext()->logger->publishFailureMessage(name(), e.what());
     }
   }
 

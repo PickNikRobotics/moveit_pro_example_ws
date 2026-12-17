@@ -26,7 +26,7 @@ To inspect the result in the app:
 2. In the 3D pane's **View** menu, enable **Local Costmap** and **Global Costmap**. Enable **Global Plan** and **Local Plan** if you also want to watch navigation.
 3. Run **Mark SAM3 Navigation Obstacles** and wait for inference to finish. Inspect the newly marked cells in the costmaps, then run an existing navigation Objective separately.
 
-The mask image is a separate ROS image topic, `/sam3/detected_masks`, not a new 3D box overlay. Subscribe before running the Objective to see its one-shot image publication. Detection numbers label masks, not tracked objects.
+The mask image is a separate ROS image topic, `/sam3/detected_masks`. It stays available after the Objective ends, so an image pane opened later still shows the latest scan, and it shows its capture date and time in UTC, so an image from an earlier scan is recognizable. The detected points also appear in the 3D View under **Point Cloud Snapshot**. Each scan first removes the previous scan's points and mask image, and keeps the octomap the arm plans around. Detection numbers label masks, not tracked objects.
 
 The Objective captures synchronized camera data, segments the prompted objects, publishes numbered mask overlays on `/sam3/detected_masks`, and publishes the masked cloud on `/sam3/obstacle_points`. Both Nav2 costmaps consume this cloud through a separate stock `ObstacleLayer`, so lidar clearing cannot erase camera-only obstacles. Navigate with the existing navigation Objectives after perception finishes; this Objective does not move the robot or continuously update detections during navigation.
 
