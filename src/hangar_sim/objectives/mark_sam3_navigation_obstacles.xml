@@ -6,6 +6,8 @@
     _favorite="false"
   >
     <Control ID="Sequence" name="MarkNavigationObstacles">
+      <!-- Drop the previous scan's 3D points and latched mask image. Keep the octomap: it holds the arm's collision obstacles. -->
+      <Action ID="ClearSnapshot" clear_octomap="false" />
       <Control ID="Sequence" name="CaptureScene">
         <Action
           ID="GetSyncedImageAndPointCloud"
@@ -41,6 +43,7 @@
           masks_visualization_topic="/sam3/detected_masks"
           opacity="0.45"
           bounding_box_detection_class="SAM3 box"
+          show_capture_time="true"
         />
         <Action
           ID="GetMasks3DFromMasks2D"
@@ -121,6 +124,15 @@
             output_cloud="{obstacles}"
             use_latest_transform="true"
           />
+          <!-- Show the detected points in the 3D view under Point Cloud Snapshot. A scan that finds nothing has no points to show, and a display failure must not block the costmap update. -->
+          <Decorator ID="ForceSuccess">
+            <Action
+              ID="SendPointCloudToUI"
+              point_cloud="{obstacles}"
+              use_latest_transform="true"
+              _skipIf="mask_count == 0"
+            />
+          </Decorator>
         </Control>
         <Action
           ID="GetPointCloud"
