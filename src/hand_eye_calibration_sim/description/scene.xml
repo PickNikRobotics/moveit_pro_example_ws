@@ -73,18 +73,7 @@
       material="groundplane"
     />
 
-    <!-- Fixed scene cameras (eye-to-hand), a deliberately mixed pair like a
-         real multi-camera rig: scene_camera_narrow is a far, narrow-FOV
-         camera (fovy 40, RealSense D435-class) and scene_camera_wide is a
-         near, wide-FOV camera (fovy 54, D455/ZED-class). The wide camera
-         sits nearer the arm board than the narrow one, so the markers stay
-         large enough for ArUco detection. Distinct intrinsics per camera also
-         mean a camera_info mix-up between cameras corrupts results instead of
-         passing silently. Both sit on the +Y side, the hemisphere the wrist
-         plate faces at the calibration pose, aimed just above the wrist from
-         different azimuths so the world board stays below their frames. Each
-         optical-frame site is the camera pose rotated 180 degrees about its
-         x-axis (REP 103 optical convention). -->
+    <!-- Fixed scene cameras, eye-to-hand. scene_camera_narrow is far, fovy 40, RealSense D435-class. scene_camera_wide is near, fovy 70, ZED-class, so the markers stay large enough to detect. Distinct intrinsics make a camera_info mix-up corrupt results instead of passing silently. Both sit on the +Y side, which the wrist plate faces at the calibration pose. The narrow camera aims just above the wrist, with the world board below its frame. The wide camera aims lower, so it sees the world board as well as the arm board, which links the fixed cameras to the wrist camera in the bundle adjustment. Its pole stands 8 cm behind it, out of its view. Each optical-frame site is the camera pose rotated 180 degrees about its x-axis, the REP 103 optical convention. -->
     <site
       name="scene_camera_narrow_optical_frame"
       pos="0.917266 1.074437 1.861509"
@@ -110,20 +99,20 @@
     <site
       name="scene_camera_wide_optical_frame"
       pos="-0.111275 0.793605 1.684685"
-      quat="0.228371 -0.318467 0.747653 -0.536136"
+      quat="0.099886 -0.315346 0.876971 -0.348572"
     />
     <camera
       name="scene_camera_wide"
       pos="-0.111275 0.793605 1.684685"
-      fovy="54"
+      fovy="70"
       mode="fixed"
       resolution="1280 720"
-      quat="0.318467 0.228371 -0.536136 -0.747653"
+      quat="0.315346 0.099886 -0.348572 -0.876971"
     />
     <geom
       name="scene_camera_wide_pedestal"
       type="box"
-      pos="-0.111275 0.793605 0.556343"
+      pos="-0.158075 0.858485 0.556343"
       size="0.05 0.05 1.068343"
       rgba="0.3 0.3 0.3 1"
       contype="0"
