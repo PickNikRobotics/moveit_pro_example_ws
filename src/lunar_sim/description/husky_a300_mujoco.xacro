@@ -81,6 +81,11 @@
        "Reset Simulation" control and MujocoBehaviorsLoader's ResetMujocoKeyframe Behavior use by
        default - same pattern as moveit_pro_kinova_configs' space_satellite_sim.xacro. -->
   <xacro:arg name="mujoco_keyframe" default="default" />
+  <!-- Renders shadows in the camera images. Off by default because it slows every rendered
+       sensor, lidars included, which can stall localization and Nav2; the shadow_boundary and
+       persistent_shadow lighting setups need it. See README.md's "Lighting setups" for the
+       measured cost. -->
+  <xacro:arg name="camera_shadows" default="false" />
   <!-- LUNAR_SIM_ENABLE_VO overrides enable_vo before the Runtime expands this description. -->
   <xacro:arg name="enable_vo" default="false" />
   <xacro:property
@@ -133,6 +138,7 @@
            near 2.5 fps before the ground split made frames cheap. Worth re-measuring now that the
            two sweeping lidars add several offscreen renders per tick. -->
       <param name="render_publish_rate">30</param>
+      <param name="camera_shadows">${'$(arg camera_shadows)'.strip().lower()}</param>
       <param name="point_cloud_publish_rate">10</param>
       <!-- VO ground truth uses mj_world without publishing TF. Twist is not scored: MuJoCo reports it in world axes, not the Odometry child frame. -->
       <xacro:unless value="${vo_enabled}">

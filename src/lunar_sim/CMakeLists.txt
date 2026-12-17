@@ -44,6 +44,12 @@ if(BUILD_TESTING)
           base_jog_config_test test/test_base_jog_config.py
           TIMEOUT 30
           ENV ${LUNAR_SIM_UNIT_TEST_ENV})
+  # Renders offscreen: EGL needs no display, and the Runtime image does not set MUJOCO_GL.
+  # About 140 s on a CPU-only container, where EGL falls back to software rendering.
+  ament_add_pytest_test(
+          lighting_setups_test test/test_lighting_setups.py
+          TIMEOUT 600
+          ENV ${LUNAR_SIM_UNIT_TEST_ENV} MUJOCO_GL=egl)
   ament_add_pytest_test(
           keepout_mask_test test/test_keepout_mask.py
           TIMEOUT 30

@@ -33,6 +33,8 @@ hardware:
       - mujoco_model: "description/husky_scene.xml"
       - mujoco_viewer: false  # set to true locally to open the MuJoCo viewer window
       - mujoco_keyframe: "default"  # the MoveIt Pro UI's built-in "Reset Simulation" control needs this
+      # Shadows in camera images; the shadow_boundary and persistent_shadow lighting setups need true. Slows every rendered sensor, lidars included (README.md). Restart the Runtime after changing.
+      - camera_shadows: false
       # Publishes the OAK-D stereo pair and /ground_truth/odom, and loads native VO. Rebuild after changing.
       - enable_vo: false
       # Map -> odom source; with neither, a static identity and nothing corrects odometry drift. Restart the Runtime after changing.

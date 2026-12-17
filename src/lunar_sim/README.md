@@ -387,8 +387,9 @@ changes size - not if the far field does.
 
 ## Lighting and shadows
 
-A single directional light at ~28 deg elevation, casting the long hard shadows an airless scene is
-recognised by. An earlier revision held the sun near 74 deg because a lower angle was found to
+A single directional light at ~28 deg elevation in the `default` keyframe, casting the long hard
+shadows an airless scene is recognised by. Other keyframes pose the same light for the
+[lighting setups](#lighting-setups). An earlier revision held the sun near 74 deg because a lower angle was found to
 speckle: MuJoCo's shadow mapping has no slope-scaled bias, and the self-shadowing bias broke down
 at grazing viewing angles. That does not reproduce on the current scene - re-measured at 28 deg
 from both `chase_camera` and `oakd_color`, at the spawn pose and at the square's far corner, the
@@ -425,7 +426,8 @@ incidental:
 - **The robot's own shadow stays out of the OAK-D's frame.** A self-shadow moves rigidly with the
   camera, so it injects features that appear stationary in image space - a classic VO confound. At
   this mount height and `fovy` the ground only enters frame about 2 m ahead, past where the
-  self-shadow falls.
+  self-shadow falls. This holds for the `default` sun only: the `persistent_shadow` setup's 12 deg
+  sun behind the base throws the self-shadow into the lower part of the frame.
 
 Measured across the square's four headings by differencing renders with `castshadow` on and off,
 shadowed pixels in `oakd_color` run from 0.3% of frame (heading 0) to 5.3% (heading 90), all cast
@@ -439,6 +441,86 @@ semi-direct VO methods rely on, and has no counterpart on a real rover without l
 is physically more honest for an airless body - the only real fill is regolith interreflection - but
 it would leave shadowed regions near-black and featureless. Left as-is pending a decision on which
 matters more to VO evaluation.
+
+### Lighting setups
+
+The sun is the `sun` mocap body, so a keyframe chooses where it is. Six keyframes in
+`description/husky_scene.xml` set up lighting conditions for the lighting-hazard input; `default`
+keeps the original sun and renders identically to the fixed light it replaced. Every setup
+spawns the base exactly where `default` does, because the launch anchors the `map` frame at the
+spawn pose of the keyframe `mujoco_keyframe` names, and the saved map and filter masks are drawn
+in that frame. Each drive turns in place to its heading first.
+
+| Keyframe | Sun | Drive from the spawn | What the drive shows |
+| --- | --- | --- | --- |
+| `up_sun` | 8 deg up, ahead of the drive | Turn to 60 deg, then 6.0 m | The sun disk stays in `oakd_color`'s view and clips (about 570 px at 1280x720). |
+| `shadow_boundary` | 12 deg up, north-west | Turn to 30 deg, then 7.5 m | About 3 m of lit ground, then the moon base habitat's long shadow. |
+| `persistent_shadow` | 12 deg up, behind the drive | Turn to 313 deg, then 3.0 m | The fresh crater's floor stays in shadow, at intensity 40 or less of 255 in `oakd_color`. |
+| `high_sun` | 70 deg up | Turn to 30 deg, then 7.5 m | Short shadows: at least 95% of the ground and of the drive is lit. |
+| `grazing_sun` | 6 deg up, north-west | Turn to 30 deg, then 7.5 m | Long shadows: at most half of the ground is lit, about a third in practice. |
+| `no_sun` | Below the horizon | Turn to 30 deg, then 7.5 m | No sunlit ground; only the camera headlight, standing in for a rover lamp, lights it, at 80 or less of 255 in `oakd_color`. |
+
+`description/lighting_setups.yaml` holds the drive headings and lengths and each setup's threshold, and
+`test/test_lighting_setups.py` checks every row above by posing the base along the drive and
+rendering offscreen.
+
+The Runtime renders camera images without shadows unless `camera_shadows` is `true` in
+`config/config.yaml`'s `urdf_params`, and `shadow_boundary` and `persistent_shadow` show nothing
+without them. It is off by default because it slows every rendered sensor, and the lidars are
+rendered too. Measured on an Intel UHD 770, a render tick takes about 0.34 s instead of 0.033 s:
+`oakd_color` drops from about 13 Hz to 3-5 Hz and both lidars to about 2.4 Hz. At that scan
+rate `beluga_amcl`'s `map` -> `odom` transform lags, and Nav2 aborts goals with `Unable to
+transform goal pose into costmap frame`, so drive the shadow setups without Nav2 on such a GPU.
+`up_sun` does not need it. Restart the Runtime after changing it. The offscreen checks below
+always render shadows.
+
+To use a setup, set `mujoco_keyframe` in `config/config.yaml` to its name before launch, or reset
+a running simulation to it:
+
+```bash
+ros2 service call /mujoco_system/reset_keyframe moveit_pro_internal_msgs/srv/ResetMujocoKeyframe "{keyframe_name: up_sun}"
+```
+
+The `ResetMujocoKeyframe` Behavior does the same from an Objective. Unlike the stock
+`Reset MuJoCo Sim` Objective, neither deactivates the controllers around the reset, so stop any
+drive or navigation first. Like any reset, it does not reset the EKF; see [Navigation](#navigation)
+before navigating afterwards. The Desktop App's **Reset Simulation** control runs `Reset MuJoCo
+Sim`, which always returns to `default`.
+
+`description/lighting_ground_truth.py` writes a setup's ground-truth lit and shadow cells by
+ray-casting the sun direction from the drawn ground with `mj_ray`, ignoring the rover. Cells under
+a rock or a structure are not ground, though those geoms still cast shadows. On the ground cells
+the result agrees with the rendered shadows on 98.5% to 99.4% in every setup.
+
+```bash
+python3 description/lighting_ground_truth.py shadow_boundary --output /tmp/shadow_boundary
+python3 description/lighting_ground_truth.py up_sun --camera oakd_color --output /tmp/up_sun
+```
+
+The first writes `/tmp/shadow_boundary.png` (255 lit, 0 shadow, 128 no ground, such as under a
+rock; image row 0 at maximum y) and `/tmp/shadow_boundary.json` with the grid geometry and sun pose. `--camera` also
+writes that camera's image-space mask of the sun disk at the setup's spawn.
+
+Limits of these setups:
+
+- **No saturated ground.** MuJoCo shades with a diffuse `n.l` term and has no exposure, glare or
+  forward-scattering model. Driving toward a low sun darkens the ground the camera sees, so no sun
+  pose clips it. The up-sun setup's clipped pixels come from the `sun_disk` body, an emissive
+  2 deg disk 400 m out along the sun direction, about four times the real sun's size so the
+  camera resolves enough clipped pixels. Its saturated region is the disk's image-space mask, not
+  ground cells. White moon base modules also clip in every setup, `default` included.
+- **No polar sun.** A south-polar sun sits within about 2 deg of the horizon. Below about 5 deg,
+  the berm and the far horizon shadow the whole drivable area, but they lie outside the shadow
+  map's 17 m frustum (see `shadowclip` above), so the cameras would show lit ground that the
+  ground truth calls shadow. `grazing_sun`, at 6 deg, is the lowest sun this scene renders faithfully.
+- **No sun is a light pointed up.** A keyframe cannot switch the light off, so `no_sun` aims it
+  straight up. It then lights only downward-facing surfaces, such as the underside of an
+  overhang, which the rover's cameras rarely see.
+- **Not photometric.** The camera-attached headlight lights shadowed ground too, so shadow is not
+  black, and results do not transfer directly to real lunar lighting.
+- **The OpenGL renderer only.** `nyx_camera_node` mirrors the simulation from
+  `/mujoco/qpos_stamped`, which carries no mocap poses, so it draws every setup with the default
+  sun.
 
 ## Cameras
 

@@ -65,6 +65,7 @@
   <test_depend>nav2_msgs</test_depend>
   <test_depend>nav_msgs</test_depend>
   <test_depend>picknik_ament_copyright</test_depend>
+  <test_depend>picknik_mujoco</test_depend>
   <test_depend>python3-numpy</test_depend>
   <test_depend>python3-pil</test_depend>
   <test_depend>python3-scipy</test_depend>

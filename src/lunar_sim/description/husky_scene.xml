@@ -57,6 +57,16 @@
          ~2.4 mm/px, with no repeat pitch; the earlier texrepeat="0.3 0.3" single-photo map had a
          ~6.7 m repeat. The drivable band's strips use this material at the same pitch, so the map
          repeats there. -->
+    <!-- Emission saturates the disk whatever the sun light does, so the up-sun setup clips
+         pixels where the sun is in view. See the sun_disk body. -->
+    <material
+      name="sun_disk"
+      rgba="1 1 0.95 1"
+      emission="1"
+      reflectance="0"
+      specular="0"
+      shininess="0"
+    />
     <material
       name="regolith_ground"
       texture="regolith"
@@ -174,13 +184,41 @@
          past this the lit ground clips and lit-vs-shadow contrast falls again. -->
     <!-- A directional light's shadow map is centred on its pos, so pos sits back along dir far enough
          that the map covers the 30x30 m drivable area. -->
-    <light
+    <!-- The sun is a mocap body so each lighting-setup keyframe below can pose it; the light
+         shines along the body's -z. This pose is the default setup: zaxis negates the light's
+         original dir "0.6 0.25 -0.35" (sun elevation 28.3 deg, light heading 22.6 deg). -->
+    <body
+      name="sun"
+      mocap="true"
       pos="-14.73 -6.38 8.35"
-      dir="0.6 0.25 -0.35"
-      directional="true"
-      diffuse="1.85 1.85 1.75"
-      castshadow="true"
-    />
+      zaxis="-0.6 -0.25 0.35"
+    >
+      <light
+        name="sun_light"
+        pos="0 0 0"
+        dir="0 0 -1"
+        directional="true"
+        diffuse="1.85 1.85 1.75"
+        castshadow="true"
+      />
+    </body>
+    <!-- An emissive 2 deg disk 400 m out along the sun direction: MuJoCo has no glare or
+         exposure model, so this is what clips the camera in the up-sun setup. 400 m keeps the
+         parallax across the 30x30 m area under about 2 deg and stays inside the skybox; 2 deg
+         (about four times the real sun) gives the camera enough clipped pixels to measure.
+         Setups without a visible sun park it 50 m under the terrain, where no camera above the
+         ground can see it and it casts no shadow. -->
+    <body name="sun_disk" mocap="true" pos="0 0 -50">
+      <geom
+        name="sun_disk"
+        type="sphere"
+        size="6.98"
+        material="sun_disk"
+        contype="0"
+        conaffinity="0"
+        group="0"
+      />
+    </body>
 
     <geom
       name="far_horizon"
@@ -337,7 +375,64 @@
        datum. The solver settles that spread out over the first steps. Referencing the maximum of
        the four wheel cells instead would clear every wheel, at the cost of hanging the base up to
        36 mm above the terrain at the operator-visible spawn pose. -->
+  <!-- Lighting setups. Each key below spawns the base exactly where the default key does, so the
+       map frame, which robot_drivers_to_persist_sim.launch.py anchors at the spawn pose of the
+       keyframe mujoco_keyframe names, and the saved map and filter masks drawn in it stay valid.
+       Each key poses the sun and sun_disk mocap bodies (mpos/mquat list sun, then sun_disk). The
+       sun sits 18.1 m back along the light direction from the world origin, as the default pose
+       does, so its shadow map stays centred on the drivable area; mquat turns the body's z-axis
+       to point at the sun. The default key leaves both bodies at their body poses. Each setup's
+       drive turns to a heading and drives straight; lighting_setups.yaml holds both, README.md's
+       lighting-setups section describes them, and lighting_ground_truth.py writes the
+       ground-truth lit and shadow regions.
+       - up_sun: sun 8 deg up, ahead of the 60 deg drive heading; sun_disk is in view.
+       - shadow_boundary: sun 12 deg up in the north-west; the 30 deg drive leaves lit ground
+         for the habitat's long shadow.
+       - persistent_shadow: sun 12 deg up behind the 313 deg drive, which stops short of the
+         fresh crater at (3.19, -3.28); the crater floor stays in shadow.
+       - high_sun: sun 70 deg up; short shadows leave almost all the ground lit.
+       - grazing_sun: sun 6 deg up in the north-west; long shadows cover most of the ground.
+         Below about 5 deg the berm and far horizon shadow the whole area, which the shadow map
+         does not reach, so the cameras would show lit ground the ground truth calls shadow.
+       - no_sun: the light points straight up, so it lights nothing the cameras see; only the
+         camera headlight remains, standing in for a rover lamp. -->
   <keyframe>
     <key name="default" qpos="-0.30 0.50 0.15373 1 0 0 0 0 0 0 0" />
+    <key
+      name="up_sun"
+      qpos="-0.30 0.50 0.15373 1 0 0 0 0 0 0 0"
+      mpos="8.9619 15.5225 2.519 198.054 343.039 55.669"
+      mquat="0.75471 -0.568164 0.32803 0 1 0 0 0"
+    />
+    <key
+      name="shadow_boundary"
+      qpos="-0.30 0.50 0.15373 1 0 0 0 0 0 0 0"
+      mpos="-15.3325 8.8522 3.7632 0 0 -50"
+      mquat="0.777146 -0.31466 -0.545007 0 1 0 0 0"
+    />
+    <key
+      name="persistent_shadow"
+      qpos="-0.30 0.50 0.15373 1 0 0 0 0 0 0 0"
+      mpos="-8.8522 15.3325 3.7632 0 0 -50"
+      mquat="0.777146 -0.545007 -0.31466 0 1 0 0 0"
+    />
+    <key
+      name="high_sun"
+      qpos="-0.30 0.50 0.15373 1 0 0 0 0 0 0 0"
+      mpos="-5.3612 3.0953 17.0084 0 0 -50"
+      mquat="0.984808 -0.086824 -0.150384 0 1 0 0 0"
+    />
+    <key
+      name="grazing_sun"
+      qpos="-0.30 0.50 0.15373 1 0 0 0 0 0 0 0"
+      mpos="-15.5892 9.0004 1.892 0 0 -50"
+      mquat="0.743145 -0.334565 -0.579484 0 1 0 0 0"
+    />
+    <key
+      name="no_sun"
+      qpos="-0.30 0.50 0.15373 1 0 0 0 0 0 0 0"
+      mpos="0 0 -18.1 0 0 -50"
+      mquat="0 1 0 0 1 0 0 0"
+    />
   </keyframe>
 </mujoco>

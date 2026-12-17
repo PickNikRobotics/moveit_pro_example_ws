@@ -1,0 +1,37 @@
+# Lighting setups: each name is a keyframe in husky_scene.xml that poses the sun and spawns the
+# base where the default keyframe does. A setup's drive turns in place to heading_deg (0 deg is
+# the spawn heading, +x, counter-clockwise positive) and then drives straight for drive_m.
+# test/test_lighting_setups.py checks each drive against these values, and
+# lighting_ground_truth.py writes each setup's ground-truth lit and shadow regions.
+up_sun:
+  heading_deg: 60
+  # Toward an 8 deg sun; the emissive sun disk stays in oakd_color's view and clips.
+  drive_m: 6.0
+shadow_boundary:
+  heading_deg: 30
+  # Lit ground first, then into the moon base habitat's long shadow.
+  drive_m: 7.5
+persistent_shadow:
+  heading_deg: 313
+  # Stops 2.1 m short of the fresh crater (generate_landmarks.py's FRESH_CRATER_WORLD), whose
+  # floor stays in shadow and below max_intensity in oakd_color for the whole drive.
+  drive_m: 3.0
+  floor_radius_fraction: 0.8
+  max_intensity: 40
+high_sun:
+  heading_deg: 30
+  # Short shadows: at least min_lit_fraction of the ground and of the drive is lit.
+  drive_m: 7.5
+  min_lit_fraction: 0.95
+grazing_sun:
+  heading_deg: 30
+  # Long shadows: at most max_lit_fraction of the ground is lit, but some of it still is.
+  drive_m: 7.5
+  max_lit_fraction: 0.5
+no_sun:
+  heading_deg: 30
+  # Nothing lit by the sun; the ground stays at max_intensity or below in oakd_color for the
+  # drive. The camera headlight alone peaks at 67, while the default sun's ground averages 120.
+  drive_m: 7.5
+  sun_below_horizon: true
+  max_intensity: 80
