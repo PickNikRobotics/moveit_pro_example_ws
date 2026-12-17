@@ -27,6 +27,7 @@
           <Action
             ID="GetPlanarPoseFromUser"
             reference_frame="map"
+            robot_frame="ridgeback_base_link"
             pose_prompt="Click and drag on the map to set the goal and forward direction, then confirm the pose."
             user_pose="{goal}"
             view_name="Visualization"

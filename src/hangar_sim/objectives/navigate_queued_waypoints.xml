@@ -13,6 +13,7 @@
             ID="Navigate Planar Waypoints"
             _collapsed="true"
             reference_frame="map"
+            robot_frame="ridgeback_base_link"
             waypoint_count="{waypoint_count}"
             planner_action_name="/compute_path_to_pose"
             controller_action_name="/follow_path"
