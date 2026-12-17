@@ -8,7 +8,7 @@ set(THIS_PACKAGE_INCLUDE_DEPENDS
   control_msgs
   geometry_msgs
   moveit_pro_behavior_interface
-  moveit_studio_internal_msgs
+  moveit_pro_internal_msgs
   nlohmann_json
   pluginlib
   rclcpp_action)

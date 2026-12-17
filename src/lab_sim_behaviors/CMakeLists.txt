@@ -7,8 +7,8 @@ moveit_pro_package()
 set(THIS_PACKAGE_INCLUDE_DEPENDS
   moveit_pro_behavior
   moveit_pro_behavior_interface
-  moveit_studio_vision
-  moveit_studio_vision_msgs
+  moveit_pro_vision
+  moveit_pro_vision_msgs
   pluginlib)
 foreach(package IN ITEMS ${THIS_PACKAGE_INCLUDE_DEPENDS})
   find_package(${package} REQUIRED)

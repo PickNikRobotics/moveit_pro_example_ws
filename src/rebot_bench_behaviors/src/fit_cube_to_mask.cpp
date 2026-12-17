@@ -35,7 +35,7 @@
 #include <moveit_pro_behavior_interface/get_required_ports.hpp>
 #include <moveit_pro_behavior_interface/metadata_fields.hpp>
 #include <moveit_pro_behavior_interface/tf_tools.hpp>
-#include <moveit_studio_vision_msgs/msg/mask2_d.hpp>
+#include <moveit_pro_vision_msgs/msg/mask2_d.hpp>
 #include <numbers>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgproc.hpp>
@@ -142,7 +142,7 @@ fitCubeModel(const Eigen::Vector3d& initial, const Project& hull, const std::vec
 
 BT::PortsList FitCubeToMask::providedPorts()
 {
-  return { BT::InputPort<std::vector<moveit_studio_vision_msgs::msg::Mask2D>>("masks2d"),
+  return { BT::InputPort<std::vector<moveit_pro_vision_msgs::msg::Mask2D>>("masks2d"),
            BT::InputPort<sensor_msgs::msg::CameraInfo>("camera_info"),
            BT::InputPort<double>("support_height", 0.0,
                                  "World z of the surface the cube rests on: 0 on the mat, 0.05 on another cube."),
@@ -152,7 +152,7 @@ BT::PortsList FitCubeToMask::providedPorts()
                                  "Largest silhouette RMS, in pixels, accepted for a top face alone."),
            BT::OutputPort<geometry_msgs::msg::PoseStamped>("cube_top"),
            BT::OutputPort<double>("silhouette_rms_px"),
-           BT::OutputPort<std::vector<moveit_studio_vision_msgs::msg::Mask2D>>(
+           BT::OutputPort<std::vector<moveit_pro_vision_msgs::msg::Mask2D>>(
                "cube_masks", "The one mask the fitted cube came from, as a list for the mask Behaviors.") };
 }
 
@@ -172,7 +172,7 @@ BT::NodeStatus FitCubeToMask::tick()
     return BT::NodeStatus::FAILURE;
   };
   const auto inputs =
-      moveit_pro::behaviors::getRequiredInputs(getInput<std::vector<moveit_studio_vision_msgs::msg::Mask2D>>("masks2d"),
+      moveit_pro::behaviors::getRequiredInputs(getInput<std::vector<moveit_pro_vision_msgs::msg::Mask2D>>("masks2d"),
                                                getInput<sensor_msgs::msg::CameraInfo>("camera_info"));
   if (!inputs)
     return fail(inputs.error());
@@ -186,7 +186,7 @@ BT::NodeStatus FitCubeToMask::tick()
   {
     geometry_msgs::msg::PoseStamped pose;
     double rms;
-    moveit_studio_vision_msgs::msg::Mask2D mask;
+    moveit_pro_vision_msgs::msg::Mask2D mask;
   };
   std::vector<Candidate> candidates;
   std::string last_error;
@@ -392,7 +392,7 @@ BT::NodeStatus FitCubeToMask::tick()
   }
   setOutput("cube_top", best.pose);
   setOutput("silhouette_rms_px", best.rms);
-  setOutput("cube_masks", std::vector<moveit_studio_vision_msgs::msg::Mask2D>{ best.mask });
+  setOutput("cube_masks", std::vector<moveit_pro_vision_msgs::msg::Mask2D>{ best.mask });
   return BT::NodeStatus::SUCCESS;
 }
 }  // namespace rebot_bench_behaviors

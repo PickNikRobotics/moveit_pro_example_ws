@@ -34,7 +34,7 @@ import mujoco
 import rclpy
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from control_msgs.msg import JointTrajectoryControllerState
-from moveit_studio_internal_msgs.msg import MujocoQpos
+from moveit_pro_internal_msgs.msg import MujocoQpos
 from picknik_nyx_renderer.qpos_mirror import apply_qpos, qpos_model_hash
 from rclpy.node import Node
 from rclpy.qos import (

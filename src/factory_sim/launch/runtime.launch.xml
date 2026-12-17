@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <launch>
   <include
-    file="$(find-pkg-share moveit_studio_agent)/launch/runtime_services.launch.xml"
+    file="$(find-pkg-share moveit_pro_agent)/launch/runtime_services.launch.xml"
   />
 
   <!-- Nyx path-traced cameras for MOVEIT_PRO_CAMERA_RENDERER nyx or both, one node per camera. The robot description defines the values and the default, and fails on any other. picknik_nyx_renderer is an optional dependency: only images with the Nyx runtime ship it. -->

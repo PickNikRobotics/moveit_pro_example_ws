@@ -35,7 +35,7 @@ import re
 import statistics
 
 from benchmark_parallel_pick import Benchmark
-from moveit_studio_sdk_msgs.action import DoObjectiveSequence
+from moveit_pro_sdk_msgs.action import DoObjectiveSequence
 import rclpy
 
 

@@ -144,7 +144,7 @@
       <input_port
         name="bracket_mask3d"
         default="{bracket_mask3d}"
-        type="moveit_studio_vision_msgs::msg::Mask3D_&lt;std::allocator&lt;void&gt; &gt;"
+        type="moveit_pro_vision_msgs::msg::Mask3D_&lt;std::allocator&lt;void&gt; &gt;"
       >
         The 3D mask of the bracket to register.
       </input_port>

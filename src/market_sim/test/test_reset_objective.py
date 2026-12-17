@@ -39,7 +39,7 @@ import rclpy
 from ament_index_python.packages import get_package_prefix
 from controller_manager_msgs.msg import ControllerState
 from controller_manager_msgs.srv import ListControllers, SwitchController
-from moveit_studio_internal_msgs.srv import ResetMujocoKeyframe
+from moveit_pro_internal_msgs.srv import ResetMujocoKeyframe
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 from std_msgs.msg import Bool

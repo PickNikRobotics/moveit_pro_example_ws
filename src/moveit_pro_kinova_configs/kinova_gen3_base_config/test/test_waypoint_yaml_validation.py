@@ -7,7 +7,7 @@
 import unittest
 import yaml
 import os
-from moveit_studio_utils_py.jsonschema_wrapper import validate_waypoints_yaml
+from moveit_pro_utils_py.jsonschema_wrapper import validate_waypoints_yaml
 
 
 class TestYamlValidation(unittest.TestCase):

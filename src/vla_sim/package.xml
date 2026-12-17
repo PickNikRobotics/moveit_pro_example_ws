@@ -21,7 +21,7 @@
   <exec_depend>moveit_pro_behavior</exec_depend>
   <exec_depend>moveit_pro_vla_behaviors</exec_depend>
   <exec_depend>moveit_pro_mcp_contracts</exec_depend>
-  <exec_depend>moveit_studio_agent</exec_depend>
+  <exec_depend>moveit_pro_agent</exec_depend>
   <exec_depend>picknik_mujoco_ros</exec_depend>
   <exec_depend>robotiq_description</exec_depend>
   <exec_depend>velocity_force_controller</exec_depend>

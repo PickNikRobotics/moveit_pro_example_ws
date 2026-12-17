@@ -78,7 +78,7 @@
       <input_port name="cube_top" type="geometry_msgs::msg::PoseStamped" />
       <input_port
         name="cube_masks"
-        type="std::vector&lt;moveit_studio_vision_msgs::msg::Mask2D&gt;"
+        type="std::vector&lt;moveit_pro_vision_msgs::msg::Mask2D&gt;"
       />
     </SubTree>
   </TreeNodesModel>

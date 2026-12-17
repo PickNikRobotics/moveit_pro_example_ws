@@ -1,11 +1,11 @@
 <launch>
   <include
-    file="$(find-pkg-share moveit_studio_agent)/launch/robot_drivers.launch.py"
+    file="$(find-pkg-share moveit_pro_agent)/launch/robot_drivers.launch.py"
   />
   <include
-    file="$(find-pkg-share moveit_studio_agent)/launch/runtime_services.launch.xml"
+    file="$(find-pkg-share moveit_pro_agent)/launch/runtime_services.launch.xml"
   />
   <include
-    file="$(find-pkg-share moveit_studio_rest_api)/launch/rest_api.launch.xml"
+    file="$(find-pkg-share moveit_pro_rest_api)/launch/rest_api.launch.xml"
   />
 </launch>

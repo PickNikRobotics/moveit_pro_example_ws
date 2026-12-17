@@ -8,8 +8,8 @@
 from launch import LaunchDescription
 from launch_ros.actions import Node
 
-from moveit_studio_utils_py.launch_common import empty_gen
-from moveit_studio_utils_py.system_config import (
+from moveit_pro_utils_py.launch_common import empty_gen
+from moveit_pro_utils_py.system_config import (
     SystemConfigParser,
 )
 

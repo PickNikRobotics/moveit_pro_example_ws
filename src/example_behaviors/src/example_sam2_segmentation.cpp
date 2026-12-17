@@ -13,7 +13,7 @@
 #include <moveit_pro_behavior_interface/get_required_ports.hpp>
 #include <moveit_pro_ml/data_types.hpp>
 #include <moveit_pro_ml/sam2_segment.hpp>
-#include <moveit_studio_vision_msgs/msg/mask2_d.hpp>
+#include <moveit_pro_vision_msgs/msg/mask2_d.hpp>
 #include <sensor_msgs/msg/image.hpp>
 #include <std_msgs/msg/header.hpp>
 #include <tl/expected.hpp>
@@ -108,7 +108,7 @@ toImageTensor(const sensor_msgs::msg::Image& image_msg)
 }
 
 /// @brief Convert a single-channel mask of probabilities to a ROS mask message.
-moveit_studio_vision_msgs::msg::Mask2D
+moveit_pro_vision_msgs::msg::Mask2D
 toMaskMessage(const moveit_pro_ml::data::Tensor<float, moveit_pro_ml::data::format::HW>& mask,
               const std_msgs::msg::Header& header)
 {
@@ -124,7 +124,7 @@ toMaskMessage(const moveit_pro_ml::data::Tensor<float, moveit_pro_ml::data::form
     mask_image_msg.data[i] = mask.data[i] > 0.5f ? 255 : 0;
   }
 
-  moveit_studio_vision_msgs::msg::Mask2D mask_msg;
+  moveit_pro_vision_msgs::msg::Mask2D mask_msg;
   mask_msg.pixels = std::move(mask_image_msg);
   mask_msg.x = 0;
   mask_msg.y = 0;
@@ -154,9 +154,9 @@ BT::PortsList ExampleSAM2Segmentation::providedPorts()
            BT::InputPort<std::string>(kPortRuntimeId, kPortRuntimeIdDefault,
                                       "Which <code>runtimes:</code> section of the bundle manifest to load."),
 
-           BT::OutputPort<std::vector<moveit_studio_vision_msgs::msg::Mask2D>>(
+           BT::OutputPort<std::vector<moveit_pro_vision_msgs::msg::Mask2D>>(
                kPortMasks, kPortMasksDefault,
-               "The masks contained in a vector of <code>moveit_studio_vision_msgs::msg::Mask2D</code> messages.") };
+               "The masks contained in a vector of <code>moveit_pro_vision_msgs::msg::Mask2D</code> messages.") };
 }
 
 tl::expected<void, std::string> ExampleSAM2Segmentation::ensureLoaded(const std::filesystem::path& bundle_manifest,
@@ -248,8 +248,8 @@ tl::expected<bool, std::string> ExampleSAM2Segmentation::doWork()
     return tl::make_unexpected(fmt::format("SAM 2 segmentation failed: {}", result.error().message));
   }
 
-  setOutput<std::vector<moveit_studio_vision_msgs::msg::Mask2D>>(kPortMasks,
-                                                                 { toMaskMessage(result->mask, image_msg.header) });
+  setOutput<std::vector<moveit_pro_vision_msgs::msg::Mask2D>>(kPortMasks,
+                                                              { toMaskMessage(result->mask, image_msg.header) });
 
   return true;
 }

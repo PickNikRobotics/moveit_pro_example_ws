@@ -30,7 +30,7 @@
 #include <geometry_msgs/msg/pose_stamped.hpp>
 #include <limits>
 #include <moveit_pro_test_utils/ros_test.hpp>
-#include <moveit_studio_vision_msgs/msg/mask2_d.hpp>
+#include <moveit_pro_vision_msgs/msg/mask2_d.hpp>
 #include <numbers>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgproc.hpp>
@@ -96,10 +96,10 @@ public:
       rounded.emplace_back(cvRound(p.x), cvRound(p.y));
     cv::Mat image = cv::Mat::zeros(int(info.height), int(info.width), CV_8UC1);
     cv::fillConvexPoly(image, rounded, cv::Scalar(255));
-    mask = moveit_studio_vision_msgs::msg::Mask2D{};
+    mask = moveit_pro_vision_msgs::msg::Mask2D{};
     mask.pixels = *cv_bridge::CvImage(info.header, "mono8", image).toImageMsg();
   }
-  BT::NodeStatus run(std::vector<moveit_studio_vision_msgs::msg::Mask2D> candidates = {}, double support = 0.0,
+  BT::NodeStatus run(std::vector<moveit_pro_vision_msgs::msg::Mask2D> candidates = {}, double support = 0.0,
                      bool top_face_fallback = false)
   {
     config.blackboard->set("support_height", support);
@@ -114,7 +114,7 @@ public:
   BT::NodeConfiguration config;
   std::shared_ptr<moveit_pro::behaviors::BehaviorContext> context;
   sensor_msgs::msg::CameraInfo info;
-  moveit_studio_vision_msgs::msg::Mask2D mask;
+  moveit_pro_vision_msgs::msg::Mask2D mask;
   Eigen::Isometry3d world_camera;
 };
 

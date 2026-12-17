@@ -15,8 +15,8 @@
 
   <depend>moveit_pro_behavior</depend>
   <depend>moveit_pro_behavior_interface</depend>
-  <depend>moveit_studio_vision</depend>
-  <depend>moveit_studio_vision_msgs</depend>
+  <depend>moveit_pro_vision</depend>
+  <depend>moveit_pro_vision_msgs</depend>
   <depend>pluginlib</depend>
 
   <test_depend>ament_lint_auto</test_depend>

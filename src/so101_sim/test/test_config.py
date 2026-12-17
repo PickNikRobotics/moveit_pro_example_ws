@@ -44,7 +44,7 @@ import xacro
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from catkin_pkg.packages import find_packages
-from moveit_studio_utils_py.system_config import load_system_config
+from moveit_pro_utils_py.system_config import load_system_config
 
 SHARE = Path(get_package_share_directory("so101_sim"))
 USER_WS = Path(os.environ["USER_WS"])

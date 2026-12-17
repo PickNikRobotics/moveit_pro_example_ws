@@ -10,12 +10,12 @@
 #include <pcl_conversions/pcl_conversions.h>
 #include <example_behaviors/example_ransac_registration.hpp>
 #include <geometry_msgs/msg/pose_stamped.hpp>
+#include <moveit_pro/vision/common/get_all_indices.hpp>
+#include <moveit_pro/vision/common/select_point_indices.hpp>
+#include <moveit_pro/vision/pointcloud/point_cloud_tools.hpp>
 #include <moveit_pro_behavior_interface/async_behavior_base.hpp>
 #include <moveit_pro_behavior_interface/check_for_error.hpp>
-#include <moveit_studio_vision/common/get_all_indices.hpp>
-#include <moveit_studio_vision/common/select_point_indices.hpp>
-#include <moveit_studio_vision/pointcloud/point_cloud_tools.hpp>
-#include <moveit_studio_vision_msgs/msg/mask3_d.hpp>
+#include <moveit_pro_vision_msgs/msg/mask3_d.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
 #include <std_msgs/msg/header.hpp>
 #include <tf2_eigen/tf2_eigen.hpp>
@@ -33,8 +33,8 @@ getFilteredPointCloudFromMessage(const sensor_msgs::msg::PointCloud2& cloud_msg)
   pcl::fromROSMsg(cloud_msg, *cloud);
 
   const pcl::PointIndices valid_indices =
-      moveit_studio::selectPointIndices(*cloud, moveit_studio::point_cloud_tools::getAllIndices(cloud),
-                                        moveit_studio::NeitherNanNorNearZeroPointValidator<pcl::PointXYZRGB>);
+      moveit_pro::vision::selectPointIndices(*cloud, moveit_pro::vision::point_cloud_tools::getAllIndices(cloud),
+                                             moveit_pro::vision::NeitherNanNorNearZeroPointValidator<pcl::PointXYZRGB>);
   auto filtered_cloud = std::make_shared<pcl::PointCloud<pcl::PointXYZRGB>>();
   pcl::copyPointCloud(*cloud, valid_indices, *filtered_cloud);
 

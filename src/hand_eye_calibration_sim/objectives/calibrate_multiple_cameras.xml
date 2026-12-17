@@ -275,7 +275,7 @@
       <input_port
         name="collision_check_params"
         default="[{override_scene_link_padding: true, link_padding: 0.01}]"
-        type="moveit_studio_msgs::msg::CollisionCheckParams"
+        type="moveit_pro_msgs::msg::CollisionCheckParams"
       >
         Collision-check padding for each move to a waypoint. link_padding
         defaults to 0.01 m. Lower it for an arm whose links sit closer than
@@ -285,7 +285,7 @@
       <input_port
         name="sampling_params"
         default=""
-        type="moveit_studio_msgs::msg::ProRRTSamplingParams"
+        type="moveit_pro_msgs::msg::ProRRTSamplingParams"
       >
         Planner step sizes. Empty uses the defaults. configuration_space_step is
         the joint-space step of the search. workspace_step is how far, in
@@ -410,7 +410,7 @@
       <input_port
         name="world_board"
         default="[{squares_x: 7, squares_y: 5, square_length: 0.05, marker_length: 0.037143, dictionary: DICT_4X4_50}]"
-        type="moveit_studio_msgs::msg::CharucoBoard"
+        type="moveit_pro_msgs::msg::CharucoBoard"
       >
         The ChArUco board fixed in the workspace, seen by the camera on the
         arm: squares along x and y, square and marker side lengths in meters,
@@ -421,7 +421,7 @@
       <input_port
         name="arm_board"
         default="[{squares_x: 5, squares_y: 4, square_length: 0.045, marker_length: 0.033, dictionary: DICT_5X5_50}]"
-        type="moveit_studio_msgs::msg::CharucoBoard"
+        type="moveit_pro_msgs::msg::CharucoBoard"
       >
         The ChArUco board mounted on the arm, seen by the fixed cameras:
         squares along x and y, square and marker side lengths in meters, and

@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 from ament_index_python.packages import get_package_prefix
-from moveit_studio_utils_py.system_config import load_system_config
+from moveit_pro_utils_py.system_config import load_system_config
 
 PACKAGE = Path(__file__).resolve().parents[1]
 NODE_KINDS = {"Action", "Condition", "Control", "Decorator", "SubTree"}
