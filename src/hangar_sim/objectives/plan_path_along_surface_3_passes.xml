@@ -51,7 +51,7 @@
         crop_box_centroid_pose="{roi_1}"
         point_cloud="{full_cloud}"
         point_cloud_cropped="{crop_1}"
-        crop_box_size="5;2.5;0.2"
+        crop_box_size="5;8;0.2"
       />
       <Action
         ID="GetCentroidFromPointCloud"
@@ -81,7 +81,7 @@
         crop_box_centroid_pose="{roi_2}"
         point_cloud="{full_cloud}"
         point_cloud_cropped="{crop_2}"
-        crop_box_size="5;2.5;0.2"
+        crop_box_size="5;8;0.2"
       />
       <Action
         ID="GetCentroidFromPointCloud"
@@ -121,7 +121,7 @@
         crop_box_centroid_pose="{roi_3}"
         point_cloud="{full_cloud}"
         point_cloud_cropped="{crop_3}"
-        crop_box_size="5;2.5;0.2"
+        crop_box_size="5;8;0.2"
       />
       <Action
         ID="GetCentroidFromPointCloud"

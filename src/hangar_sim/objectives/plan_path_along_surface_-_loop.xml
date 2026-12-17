@@ -53,7 +53,7 @@
               crop_box_centroid_pose="{roi_frame}"
               point_cloud="{point_cloud}"
               point_cloud_cropped="{point_cloud}"
-              crop_box_size="5;2.5;0.2"
+              crop_box_size="5;8;0.2"
             />
             <!--Visualize the cropped point cloud-->
             <Action
