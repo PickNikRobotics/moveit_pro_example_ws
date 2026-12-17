@@ -1035,7 +1035,7 @@ jobs:
       - name: Check .gitmodules file for Git-over-SSH URLs
         run: "test ! -e .gitmodules || ! grep 'git@' .gitmodules"
 
-  # Offline manifest/path checks. Compare pinned contents manually after re-vendoring.
+  # Validate structure and compare re-vendored contents with pinned upstream commits.
   validate-workspace-dependencies:
     name: Validate workspace dependencies
     runs-on: ubuntu-22.04
@@ -1058,7 +1058,9 @@ jobs:
       - name: Test dependency policy validator
         run: python3 -m pytest bin/tests -v
       - name: Validate dependency policy
-        run: python3 bin/validate_workspace_dependencies.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 bin/validate_workspace_dependencies.py --verify-upstream
       # Drift is a report, not a gate. A failed lookup exits 1 and shows "?"
       # in its row; pipefail lets that reach continue-on-error, which marks
       # the step with a warning instead of failing the PR.

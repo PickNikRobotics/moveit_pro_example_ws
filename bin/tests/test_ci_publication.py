@@ -12,6 +12,19 @@ from pytest import mark
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def test_dependency_gate_verifies_pinned_upstream():
+    workflow = (ROOT / ".github/workflows/ci.yaml").read_text()
+    job = workflow.split("  validate-workspace-dependencies:\n", 1)[1]
+    step = job.split("      - name: Validate dependency policy\n", 1)[1].split(
+        "      - name:", 1
+    )[0]
+    assert (
+        "run: python3 bin/validate_workspace_dependencies.py --verify-upstream" in step
+    )
+    assert "GITHUB_TOKEN: ${{ github.token }}" in step
+    assert "continue-on-error:" not in step
+
+
 def test_pages_writers_share_a_repository_wide_lock():
     """Different PRs must not push the same branch concurrently."""
     groups = []

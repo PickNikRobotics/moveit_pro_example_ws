@@ -972,8 +972,8 @@ def test_upstream_budget_keeps_later_structural_checks(monkeypatch):
     assert fetched == manifests[:1]
 
 
-def test_dependency_policy_ci_is_offline() -> None:
-    """Keep upstream comparison out of the PR dependency-policy gate."""
+def test_dependency_policy_ci_retains_lfs_integrity() -> None:
+    """LFS integrity remains a gate alongside pinned-source verification."""
     workflow = (validator.REPOSITORY_ROOT / ".github/workflows/ci.yaml").read_text(
         encoding="utf-8"
     )
@@ -982,8 +982,6 @@ def test_dependency_policy_ci_is_offline() -> None:
         workflow.split("  validate-workspace-dependencies:", 1)[1],
         maxsplit=1,
     )[0]
-    assert "run: python3 bin/validate_workspace_dependencies.py\n" in dependency_job
-    assert "--verify-upstream" not in dependency_job
     assert "  verify-upstream-snapshots:" not in workflow
     assert "  upstream-drift-issue:" not in workflow
     assert "lfs: true" in dependency_job
