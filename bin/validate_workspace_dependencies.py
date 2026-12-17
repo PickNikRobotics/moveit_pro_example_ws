@@ -24,6 +24,7 @@ EXTERNAL_DEPENDENCIES_ROOT = Path("src/external_dependencies")
 RETIRED_PATHS = {
     "src/external_dependencies/ros2_kortex_vision",
     "src/external_dependencies/serial",
+    "src/external_dependencies/clearpath_mecanum_drive_controller",
     "src/external_dependencies/ros2_robotiq_gripper/robotiq_driver",
     "src/external_dependencies/ros2_robotiq_gripper/robotiq_hardware_tests",
     "src/external_dependencies/ridgeback/ridgeback_control",
@@ -57,13 +58,6 @@ VENDORED_PATHS_KEY = "vendored_paths"
 DEPENDENCY_TAG = re.compile(
     r"<[a-z_]*depend(?:\s[^>]*)?>\s*([^<]+?)\s*</[a-z_]*depend>"
 )
-CLEARPATH_PARAMETER_SCHEMA = Path(
-    "src/external_dependencies/clearpath_mecanum_drive_controller/"
-    "clearpath_mecanum_drive_controller/src/clearpath_mecanum_drive_controller.yaml"
-)
-CLEARPATH_CONTROLLER_CONFIGS = {
-    Path("src/hangar_sim/config/control/picknik_ur.ros2_control.yaml"),
-}
 UPSTREAM_FETCH_TIMEOUT_SECONDS = 300
 UPSTREAM_GIT_OPERATION_TIMEOUT_SECONDS = 300
 UPSTREAM_MAX_MANIFESTS = 16
@@ -1113,59 +1107,6 @@ def validate_retired_paths() -> list[str]:
     ]
 
 
-def validate_clearpath_timeout_parameters() -> list[str]:
-    """Validate Clearpath controller timeout keys against its generated schema."""
-    schema = (REPOSITORY_ROOT / CLEARPATH_PARAMETER_SCHEMA).read_text(encoding="utf-8")
-    if re.search(r"^  command_timeout:\s*{", schema, re.MULTILINE) is None:
-        return [
-            f"{CLEARPATH_PARAMETER_SCHEMA} does not declare the command_timeout parameter"
-        ]
-
-    errors: list[str] = []
-    for relative_path in CLEARPATH_CONTROLLER_CONFIGS:
-        content = (REPOSITORY_ROOT / relative_path).read_text(encoding="utf-8")
-        section_matches = list(
-            re.finditer(r"^([A-Za-z0-9_]+):\s*$", content, re.MULTILINE)
-        )
-        sections = {
-            match.group(1): content[
-                match.start() : (
-                    section_matches[index + 1].start()
-                    if index + 1 < len(section_matches)
-                    else len(content)
-                )
-            ]
-            for index, match in enumerate(section_matches)
-        }
-        controller_manager = sections.get("controller_manager", "")
-        controller_names = re.findall(
-            r"^    ([A-Za-z0-9_]+):\s*\n"
-            r"      type: clearpath_mecanum_drive_controller/MecanumDriveController\s*$",
-            controller_manager,
-            re.MULTILINE,
-        )
-        if not controller_names:
-            errors.append(
-                f"{relative_path} does not declare any Clearpath controller instances"
-            )
-        for controller_name in controller_names:
-            controller_config = sections.get(controller_name, "")
-            if re.search(r"^\s+cmd_vel_timeout:\s*", controller_config, re.MULTILINE):
-                errors.append(
-                    f"{relative_path} controller {controller_name} uses unsupported "
-                    "Clearpath parameter cmd_vel_timeout"
-                )
-            command_timeout_count = len(
-                re.findall(r"^\s+command_timeout:\s*", controller_config, re.MULTILINE)
-            )
-            if command_timeout_count != 1:
-                errors.append(
-                    f"{relative_path} controller {controller_name} must configure exactly "
-                    f"one command_timeout parameter, found {command_timeout_count}"
-                )
-    return errors
-
-
 def main(*, verify_upstream: bool = False) -> int:
     try:
         actual_submodules = tracked_submodules()
@@ -1179,7 +1120,6 @@ def main(*, verify_upstream: bool = False) -> int:
         validate_vendored_roots(vendoring_manifests, verify_upstream=verify_upstream)
     )
     errors.extend(validate_retired_paths())
-    errors.extend(validate_clearpath_timeout_parameters())
     if actual_submodules:
         errors.append(
             f"tracked submodules are not allowed: {sorted(actual_submodules)}; "

@@ -16,7 +16,7 @@
   <depend>tf2_ros</depend>
 
   <exec_depend>admittance_controller</exec_depend>
-  <depend>clearpath_mecanum_drive_controller</depend>
+  <depend version_gte="4.43.1">mecanum_drive_controller</depend>
   <depend>rclcpp</depend>
   <depend>nav_msgs</depend>
   <depend>std_srvs</depend>

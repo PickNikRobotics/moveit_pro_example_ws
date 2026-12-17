@@ -1630,123 +1630,6 @@ def test_retired_path_fails(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
     ]
 
 
-def test_clearpath_timeout_parameters_match_schema(
-    tmp_path: Path, monkeypatch: MonkeyPatch
-) -> None:
-    """Accept supported timeout keys for every Clearpath controller instance."""
-    schema = tmp_path / "schema.yaml"
-    schema.write_text("controller:\n  command_timeout: {\n    type: double\n  }\n")
-    config = tmp_path / "controllers.yaml"
-    config.write_text(
-        "controller_manager:\n  ros__parameters:\n    first:\n"
-        "      type: clearpath_mecanum_drive_controller/MecanumDriveController\n"
-        "    second:\n"
-        "      type: clearpath_mecanum_drive_controller/MecanumDriveController\n"
-        "first:\n  ros__parameters:\n    command_timeout: 1.0\n"
-        "second:\n  ros__parameters:\n    command_timeout: 2.0\n"
-    )
-    monkeypatch.setattr(validator, "REPOSITORY_ROOT", tmp_path)
-    monkeypatch.setattr(validator, "CLEARPATH_PARAMETER_SCHEMA", Path("schema.yaml"))
-    monkeypatch.setattr(
-        validator, "CLEARPATH_CONTROLLER_CONFIGS", {Path("controllers.yaml")}
-    )
-
-    assert validator.validate_clearpath_timeout_parameters() == []
-
-
-def test_unsupported_clearpath_timeout_parameter_fails(
-    tmp_path: Path, monkeypatch: MonkeyPatch
-) -> None:
-    """Reject the legacy timeout key that generated parameters ignore."""
-    schema = tmp_path / "schema.yaml"
-    schema.write_text("controller:\n  command_timeout: {\n    type: double\n  }\n")
-    config = tmp_path / "controllers.yaml"
-    config.write_text(
-        "controller_manager:\n  ros__parameters:\n    controller:\n"
-        "      type: clearpath_mecanum_drive_controller/MecanumDriveController\n"
-        "controller:\n  ros__parameters:\n    cmd_vel_timeout: 1.0\n"
-    )
-    monkeypatch.setattr(validator, "REPOSITORY_ROOT", tmp_path)
-    monkeypatch.setattr(validator, "CLEARPATH_PARAMETER_SCHEMA", Path("schema.yaml"))
-    monkeypatch.setattr(
-        validator, "CLEARPATH_CONTROLLER_CONFIGS", {Path("controllers.yaml")}
-    )
-
-    errors = validator.validate_clearpath_timeout_parameters()
-    assert any(
-        "unsupported Clearpath parameter cmd_vel_timeout" in error for error in errors
-    )
-    assert any(
-        "must configure exactly one command_timeout" in error for error in errors
-    )
-
-
-def test_missing_clearpath_controller_instance_fails(
-    tmp_path: Path, monkeypatch: MonkeyPatch
-) -> None:
-    """Reject a config that no longer exposes a discoverable Clearpath controller."""
-    schema = tmp_path / "schema.yaml"
-    schema.write_text("controller:\n  command_timeout: {\n    type: double\n  }\n")
-    config = tmp_path / "controllers.yaml"
-    config.write_text("controller_manager:\n  ros__parameters: {}\n")
-    monkeypatch.setattr(validator, "REPOSITORY_ROOT", tmp_path)
-    monkeypatch.setattr(validator, "CLEARPATH_PARAMETER_SCHEMA", Path("schema.yaml"))
-    monkeypatch.setattr(
-        validator, "CLEARPATH_CONTROLLER_CONFIGS", {Path("controllers.yaml")}
-    )
-
-    assert validator.validate_clearpath_timeout_parameters() == [
-        "controllers.yaml does not declare any Clearpath controller instances"
-    ]
-
-
-def test_missing_clearpath_timeout_schema_fails(
-    tmp_path: Path, monkeypatch: MonkeyPatch
-) -> None:
-    """Reject a parameter schema that no longer declares the configured timeout."""
-    schema = tmp_path / "schema.yaml"
-    schema.write_text("controller:\n  publish_rate: {\n    type: double\n  }\n")
-    config = tmp_path / "controllers.yaml"
-    config.write_text(
-        "controller_manager:\n  ros__parameters:\n    controller:\n"
-        "      type: clearpath_mecanum_drive_controller/MecanumDriveController\n"
-        "controller:\n  ros__parameters:\n    command_timeout: 1.0\n"
-    )
-    monkeypatch.setattr(validator, "REPOSITORY_ROOT", tmp_path)
-    monkeypatch.setattr(validator, "CLEARPATH_PARAMETER_SCHEMA", Path("schema.yaml"))
-    monkeypatch.setattr(
-        validator, "CLEARPATH_CONTROLLER_CONFIGS", {Path("controllers.yaml")}
-    )
-
-    assert "schema.yaml does not declare the command_timeout parameter" in (
-        validator.validate_clearpath_timeout_parameters()
-    )
-
-
-def test_missing_clearpath_timeout_parameter_fails(
-    tmp_path: Path, monkeypatch: MonkeyPatch
-) -> None:
-    """Reject a Clearpath controller instance with no command timeout."""
-    schema = tmp_path / "schema.yaml"
-    schema.write_text("controller:\n  command_timeout: {\n    type: double\n  }\n")
-    config = tmp_path / "controllers.yaml"
-    config.write_text(
-        "controller_manager:\n  ros__parameters:\n    controller:\n"
-        "      type: clearpath_mecanum_drive_controller/MecanumDriveController\n"
-        "controller:\n  ros__parameters:\n    publish_rate: 50.0\n"
-    )
-    monkeypatch.setattr(validator, "REPOSITORY_ROOT", tmp_path)
-    monkeypatch.setattr(validator, "CLEARPATH_PARAMETER_SCHEMA", Path("schema.yaml"))
-    monkeypatch.setattr(
-        validator, "CLEARPATH_CONTROLLER_CONFIGS", {Path("controllers.yaml")}
-    )
-
-    assert validator.validate_clearpath_timeout_parameters() == [
-        "controllers.yaml controller controller must configure exactly one "
-        "command_timeout parameter, found 0"
-    ]
-
-
 def test_main_reports_tracked_submodule_inspection_failure(
     monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]
 ) -> None:
@@ -1779,7 +1662,6 @@ def test_main_succeeds_for_valid_workspace(
         validator, "validate_vendored_roots", lambda manifests, **kwargs: []
     )
     monkeypatch.setattr(validator, "validate_retired_paths", lambda: [])
-    monkeypatch.setattr(validator, "validate_clearpath_timeout_parameters", lambda: [])
     assert validator.main() == 0
     assert "Validated 8 vendored sources." in capsys.readouterr().out
 
@@ -1799,7 +1681,6 @@ def test_main_fails_for_unexpected_submodule(
         validator, "validate_vendored_roots", lambda manifests, **kwargs: []
     )
     monkeypatch.setattr(validator, "validate_retired_paths", lambda: [])
-    monkeypatch.setattr(validator, "validate_clearpath_timeout_parameters", lambda: [])
     assert validator.main() == 1
     assert (
         "tracked submodules are not allowed: ['src/unexpected']"

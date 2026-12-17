@@ -37,7 +37,7 @@
 
 #include <tf2/LinearMath/Matrix3x3.h>
 #include <tf2/LinearMath/Quaternion.h>
-#include <clearpath_mecanum_drive_controller/odometry.hpp>
+#include <mecanum_drive_controller/odometry.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
@@ -94,7 +94,7 @@ public:
 private:
   void reset()
   {
-    odometry_ = clearpath_mecanum_drive_controller::Odometry();
+    odometry_ = mecanum_drive_controller::Odometry();
     odometry_.setWheelsParams(geometry_, radius_);
     odometry_.init(now(), { 0.0, 0.0, 0.0 });
     origin_ = truth_->pose.pose;
@@ -179,7 +179,7 @@ private:
     publisher_->publish(output);
   }
 
-  clearpath_mecanum_drive_controller::Odometry odometry_;
+  mecanum_drive_controller::Odometry odometry_;
   std::vector<std::string> wheel_names_;
   double radius_ = 0.0;
   double geometry_ = 0.0;

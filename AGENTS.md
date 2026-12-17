@@ -258,12 +258,11 @@ launch during startup kills the runtime container with `Endpoint reservation ...
 leaving drivers healthy, `/do_objective` absent, and no obvious error.
 ## Simulated sensors, controllers and state estimation
 
-### Controllers publish at the controller-manager rate, not their `publish_rate`
+### Controllers publish at the controller-manager rate
 
-`publish_rate: 50.0` in `config/control/picknik_ur.ros2_control.yaml` is not honoured: measured on a
-live stack, `platform_velocity_controller_nav2/odom` arrives at ~390 Hz and
-`imu_sensor_broadcaster/imu` at ~410 Hz — the controller manager's 600 Hz update rate, minus
-overruns. Anything that accumulates per-message state from those topics has to throttle for itself.
+Controller topics arrive at the controller manager's update rate, minus overruns: measured on a live
+`hangar_sim` stack, `imu_sensor_broadcaster/imu` arrives at ~410 Hz against the 600 Hz update rate.
+Anything that accumulates per-message state from those topics has to throttle for itself.
 robot_localization's EKF (`hangar_sim`, `lunar_sim`, `market_sim`) queues its inputs and processes them on its own `frequency` timer, so it needs no throttle.
 
 ### An empty YAML list aborts a ROS 2 node — omit the key instead

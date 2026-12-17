@@ -139,7 +139,7 @@ def generate_launch_description():
     remappings = [
         ("/tf", "tf"),
         ("/tf_static", "tf_static"),
-        ("/cmd_vel", "/platform_velocity_controller_nav2/cmd_vel_unstamped"),
+        ("/cmd_vel", "/platform_velocity_controller_nav2/reference"),
     ]
 
     # Create our own temporary YAML files that include substitutions.

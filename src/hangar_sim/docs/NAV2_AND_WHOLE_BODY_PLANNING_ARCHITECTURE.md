@@ -85,9 +85,9 @@ Nav2 runs in `nav2_container` from `launch/sim/navigation_launch.py`:
 
 - Localization: beluga AMCL on `/scan_interleaved`, the front and rear filtered lidar scans relayed onto one topic, against `maps/`.
 - Sensing: `script/lidar_flattener.py` turns the two simulated TIM571 point clouds into `/scan_front` and `/scan_rear`, which the laser filters, AMCL, slam_toolbox and the costmaps consume.
-- Control: MPPI (`FollowPath`). The velocity smoother publishes unstamped body-frame twists on `/platform_velocity_controller_nav2/cmd_vel_unstamped`.
+- Control: MPPI (`FollowPath`). The velocity smoother publishes body-frame `TwistStamped` commands (`enable_stamped_cmd_vel`) on `/platform_velocity_controller_nav2/reference`.
 
-`platform_velocity_controller_nav2` is a `clearpath_mecanum_drive_controller/MecanumDriveController` (vendored in `src/external_dependencies`) with `body_frame_control: true`. Its odometry output is unused: `/odom` comes from `wheel_odometry`, which keeps integrating while other controllers drive the wheels.
+`platform_velocity_controller_nav2` is ros2_controllers' `mecanum_drive_controller/MecanumDriveController`, which drives the base in its body frame and stops it `reference_timeout` after the last command. Its odometry output is unused: `/odom` comes from `wheel_odometry`, which keeps integrating while other controllers drive the wheels.
 
 The Nav Objectives (`Navigate Hangar Loop`, `Navigate to Clicked Point`, `Navigate to Clicked Point with Replanning`, and `Navigate Base to Pose`, the SubTree the manipulation Objectives drive the base with) follow one pattern:
 
@@ -102,7 +102,7 @@ Step 4 is what lets a whole-body Objective run right after navigation. After a f
 
 ## Base teleoperation
 
-`config/moveit/base_jog.yaml` points the Base tab at `platform_velocity_controller_base_jog`, a third `MecanumDriveController` instance on the same wheels with stamped commands and symmetric acceleration limits. `planning_group: ridgeback` names the `/base_jog/ridgeback` command topic; it is the `<mobile_base>` name, not an SRDF group.
+`config/moveit/base_jog.yaml` points the Base tab at `platform_velocity_controller_base_jog`, a second `MecanumDriveController` instance on the same wheels, with symmetric acceleration limits. `BaseJog` publishes to its `~/reference` input. `planning_group: ridgeback` names the `/base_jog/ridgeback` command topic; it is the `<mobile_base>` name, not an SRDF group.
 
 ## Known gaps
 
