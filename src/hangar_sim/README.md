@@ -44,7 +44,7 @@ For a route crossing the default block location, start near `(-7.5, 5.5)` and ch
 
 Navigation normally expects tucked arms, with the configured 2D footprint containing their ground-plane projection. This demo keeps the camera-view arm pose during outbound and return navigation; the configured base footprint does not cover the extended arm. Before approving each demo path, confirm clearance for the whole robot, especially near walls and tall objects.
 
-Clouds are published once per scan; publication does not confirm Nav2 received them. Inspect both costmaps before relying on marking or clearing. Use separate ROS domains for multiple simulations.
+Clouds are published once per scan, clearing before marking, to keep the previous scan's rays from erasing marks a rescan's depth does not cover; delivery order across the two topics is not guaranteed. Publication does not confirm Nav2 received them, and a failed depth capture publishes neither, so rerun the Objective before navigating. Inspect both costmaps before relying on marking or clearing. Use separate ROS domains for multiple simulations.
 
 A Runtime shutdown can interrupt cleanup; run removal after restarting if necessary. No fake detection points are published: the block has real simulated visual/collision geometry and SAM3 must detect its camera image. Costs aid navigation and are not a safety system.
 
