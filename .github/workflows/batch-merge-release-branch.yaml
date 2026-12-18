@@ -44,7 +44,7 @@ jobs:
 
       - name: Get current release branch
         id: get_current_release_branch
-        uses: PickNikRobotics/moveit_pro_ci/.github/actions/find_release_branch@d405154ade4e80481e64647674ea82da5fa0b443 # v0.11.0
+        uses: PickNikRobotics/moveit_pro_ci/.github/actions/find_release_branch@5c26bba08b4a5743ff47d0a9e86c5ab36612a8a9 # v0.11.1
 
       - name: Merge release branch into main
         id: merge
