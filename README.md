@@ -1,5 +1,8 @@
 # MoveIt Pro Example Workspace
 
+> [!NOTE]
+> This repository is a read-only mirror exported from MoveIt Pro's internal development. It does not accept pull requests; see [CONTRIBUTING.md](CONTRIBUTING.md) for how to report a problem or suggest a change.
+
 This workspace contains reference materials for using MoveIt Pro, including example robot configurations, simulated environments, and reusable behaviors. Most robot configurations are simulation-only, and hardware-only dependencies are intentionally excluded to reduce build time and avoid maintaining complex dependencies that the simulation examples do not use.
 
 ## Cloning
@@ -73,13 +76,13 @@ Each `UPSTREAM.yaml` file under `src/external_dependencies` records the exact up
 
 ### Checking drift
 
-Run `bin/vendored_dependency.py status` to see how many commits each pinned upstream branch has moved past its recorded commit. CI publishes the same table in the job summary of the `Validate workspace dependencies` job.
+Run `bin/vendored_dependency.py status` to see how many commits each pinned upstream branch has moved past its recorded commit.
 
-A source deliberately pinned off its branch head sets `drift_tracking: false` in `UPSTREAM.yaml` and records the reason in its `notes`. `status` still lists it, marked `(not tracked)`, but the weekly refresh skips it. Refresh such a source with `update <source> --to <commit>`, since `update` without `--to` moves the pin to the branch head.
+A source deliberately pinned off its branch head sets `drift_tracking: false` in `UPSTREAM.yaml` and records the reason in its `notes`. `status` still lists it, marked `(not tracked)`. Refresh such a source with `update <source> --to <commit>`, since `update` without `--to` moves the pin to the branch head.
 
 ### Refreshing a source
 
-Refresh one source per PR, and build and run the configs that consume it before committing.
+Refresh one source at a time, and build and run the configs that consume it before committing.
 
 `bin/vendored_dependency.py update <source>` (optionally `--to <commit>`) re-vendors the retained paths at the new commit, carries over every local difference from the pinned commit (edits and pruned files alike) as a three-way merge, updates `commit:`, and then runs the manifest checks (`modified_paths` ledger and license policy). It refuses to start while the source directory has uncommitted, untracked, or ignored files, so the result can always be discarded with `git restore` and `git clean`. Conflicts are left as ordinary conflict markers to resolve by hand.
 
@@ -96,19 +99,3 @@ The same refresh without the script:
 3. Reapply the documented pruning and local edits.
 4. Update `commit:` in `UPSTREAM.yaml`.
 5. Validate every config that consumes the package.
-
-### Weekly refresh PRs
-
-Every Sunday CI runs `update` for each drifted source and opens or updates a draft PR per source on the `vendored-refresh/<source>` branch. An update that stops on conflicts or a needed `UPSTREAM.yaml` edit still opens its PR, with the conflict markers and the update output, for a person to finish. An operational failure fails the job with its step log and opens no PR, even if it changed files.
-
-A refresh PR builds upstream code nobody has read yet, so pull-request CI does not run `integration-test`, which holds CI secrets, while the PR is a draft, and `Build Status` fails with `awaiting review`. To review a refresh PR:
-
-1. Read the upstream diff.
-2. Mark the PR ready for review. The `Vendored refresh review` workflow pushes an empty commit that runs the integration tests.
-
-A later weekly refresh that brings new upstream code returns a ready PR to draft before it pushes.
-
-If the PR is ready but `Build Status` still says `awaiting review`, convert it to draft and mark it ready again. Re-running CI or the failed `Run integration tests after review` job replays the old event and does not recover.
-
-> [!WARNING]
-> The hold covers `pull_request` events only. A `repository_dispatch` whose `base_branch` names a `vendored-refresh/` branch, or a `workflow_dispatch` run on that branch, still runs `integration-test` before review. Both triggers need repository write access, so do not dispatch CI against an unreviewed refresh branch.
