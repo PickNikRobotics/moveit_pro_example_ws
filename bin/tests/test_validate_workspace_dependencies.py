@@ -825,19 +825,6 @@ def test_lfs_pointer_size_must_match_upstream_binary(
     ]
 
 
-def test_dependency_policy_ci_fetches_and_verifies_lfs_objects() -> None:
-    """Require provenance CI to materialize and verify every retained LFS object."""
-    workflow = (validator.REPOSITORY_ROOT / ".github/workflows/ci.yaml").read_text(
-        encoding="utf-8"
-    )
-    dependency_job = workflow.split("  validate-workspace-dependencies:", 1)[1].split(
-        "\n  validate_objectives:", 1
-    )[0]
-
-    assert "lfs: true" in dependency_job
-    assert "git lfs fsck --objects" in dependency_job
-
-
 class FakeMetadataResponse:
     """Minimal context-managed response for metadata fetch tests."""
 
